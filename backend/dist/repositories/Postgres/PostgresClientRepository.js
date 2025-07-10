@@ -29,10 +29,6 @@ let PostgresClientRepository = exports.PostgresClientRepository = class Postgres
     async findById(id) {
         const client = await this.prisma.client.findUnique({
             where: { id },
-            include: {
-                name: true,
-                address: true,
-            },
         });
         return client ? ClientMapper_1.ClientMapper.toDomain(client) : null;
     }
@@ -42,12 +38,7 @@ let PostgresClientRepository = exports.PostgresClientRepository = class Postgres
         });
     }
     async findAll(paymentMethod) {
-        const clients = await this.prisma.client.findMany({
-            include: {
-                name: true,
-                address: true,
-            },
-        });
+        const clients = await this.prisma.client.findMany({});
         return clients.map(ClientMapper_1.ClientMapper.toDomain);
     }
     async deleteAll() {
@@ -82,10 +73,6 @@ let PostgresClientRepository = exports.PostgresClientRepository = class Postgres
                         status: EPaymentStatus_1.EPaymentStatus.PENDING,
                     },
                 },
-            },
-            include: {
-                name: true,
-                address: true,
             },
         });
         return clients.map(ClientMapper_1.ClientMapper.toDomain);

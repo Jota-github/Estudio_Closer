@@ -23,10 +23,6 @@ export class PostgresClientRepository implements IClientRepository {
   async findById(id: string): Promise<Client | null> {
     const client = await this.prisma.client.findUnique({
       where: { id },
-      include: {
-        name: true,
-        address: true,
-      },
     });
     return client ? ClientMapper.toDomain(client) : null;
   }
@@ -39,10 +35,6 @@ export class PostgresClientRepository implements IClientRepository {
 
   async findAll(paymentMethod?: EPaymentMethod): Promise<Client[]> {
     const clients = await this.prisma.client.findMany({
-      include: {
-        name: true,
-        address: true,
-      },
     });
     return clients.map(ClientMapper.toDomain);
   }
@@ -84,10 +76,6 @@ export class PostgresClientRepository implements IClientRepository {
             status: EPaymentStatus.PENDING,
           },
         },
-      },
-      include: {
-        name: true,
-        address: true,
       },
     });
     return clients.map(ClientMapper.toDomain);
