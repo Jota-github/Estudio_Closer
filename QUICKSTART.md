@@ -13,7 +13,13 @@ git clone <repository-url>
 cd Closer
 
 # Configure as variáveis de ambiente
+# Criar .env na raiz do projeto
 cp env.example .env
+
+# Criar .env no backend
+cd backend
+cp env.example .env
+cd ..
 ```
 
 ### 3. Executar a Aplicação

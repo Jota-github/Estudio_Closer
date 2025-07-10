@@ -19,8 +19,13 @@ Sistema completo de gerenciamento para estúdio fotográfico, incluindo controle
 
 2. **Configure as variáveis de ambiente:**
    ```bash
+   # Criar .env na raiz do projeto
    cp env.example .env
-   # Edite o arquivo .env conforme necessário
+   
+   # Criar .env no backend
+   cd backend
+   cp env.example .env
+   cd ..
    ```
 
 3. **Execute a aplicação:**
