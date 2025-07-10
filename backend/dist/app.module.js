@@ -17,12 +17,14 @@ const session_module_1 = require("./modules/session/session.module");
 const dashboard_module_1 = require("./modules/dashboard/dashboard.module");
 const invoice_module_1 = require("./modules/invoice/invoice.module");
 const report_module_1 = require("./modules/report/report.module");
+const PrismaModule_1 = require("./repositories/PrismaModule");
 let AppModule = exports.AppModule = class AppModule {
 };
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [
             config_1.ConfigModule.forRoot(),
+            PrismaModule_1.PrismaModule,
             client_module_1.ClientModule,
             payment_module_1.PaymentModule,
             session_module_1.SessionModule,

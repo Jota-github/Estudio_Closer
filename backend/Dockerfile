@@ -1,26 +1,42 @@
-# 1. Imagem base
+# --- Estágio de Desenvolvimento ---
 FROM node:18-alpine AS development
 
-# 2. Define o diretório de trabalho
+# Define o diretório de trabalho
 WORKDIR /usr/src/app
 
-# 3. Copia o package.json e package-lock.json
+# Copia o package.json e package-lock.json
 COPY package*.json ./
 
-# 4. Instala as dependências
+# Instala as dependências
 RUN npm install
 
-# 5. Copia o código da aplicação
+# Copia o código da aplicação
 COPY . .
 
-# 6. Gera o cliente Prisma
+# Gera o cliente Prisma
 RUN npx prisma generate
 
-# 7. Expõe a porta que a aplicação vai rodar
+# Expõe a porta que a aplicação vai rodar
 EXPOSE 3244
 
-# 8. Comando para iniciar a aplicação em modo de desenvolvimento
+# Comando para iniciar a aplicação em modo de desenvolvimento
 CMD ["npm", "run", "start:dev"]
+
+# --- Estágio de Build ---
+FROM node:18-alpine AS build
+
+WORKDIR /usr/src/app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+# Gera o cliente Prisma
+RUN npx prisma generate
+
+# Executa o build da aplicação
+RUN npm run build
 
 # --- Estágio de Produção ---
 FROM node:18-alpine AS production
@@ -31,7 +47,7 @@ COPY package*.json ./
 RUN npm install --only=production
 
 COPY . .
-COPY --from=development /usr/src/app/dist ./dist
+COPY --from=build /usr/src/app/dist ./dist
 
 # Gera o cliente Prisma para produção
 RUN npx prisma generate

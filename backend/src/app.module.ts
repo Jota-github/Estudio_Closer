@@ -8,10 +8,12 @@ import { SessionModule } from './modules/session/session.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { InvoiceModule } from './modules/invoice/invoice.module';
 import { ReportModule } from './modules/report/report.module';
+import { PrismaModule } from './repositories/PrismaModule';
 
 @Module({
   imports: [
     ConfigModule.forRoot(),
+    PrismaModule,
     ClientModule,
     PaymentModule,
     SessionModule,

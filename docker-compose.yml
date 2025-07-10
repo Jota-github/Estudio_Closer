@@ -18,12 +18,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   # Serviço da API (Backend)
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      target: development
     container_name: closer_backend
     depends_on:
       database:
@@ -33,9 +35,17 @@ services:
     environment:
       DATABASE_URL: "postgresql://${POSTGRES_USER:-closer}:${POSTGRES_PASSWORD:-closer123}@database:5432/${POSTGRES_DB:-closerdb}"
       NODE_ENV: development
+      PORT: 3244
     volumes:
       - ./backend:/usr/src/app
       - /usr/src/app/node_modules
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3244/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
     command: npm run start:dev
 
   # Serviço da Aplicação (Frontend)
@@ -47,13 +57,28 @@ services:
     ports:
       - "${FRONTEND_PORT:-3007}:3007"
     environment:
-      - VITE_API_BASE_URL=http://localhost:3244
+      - NEXT_PUBLIC_API_BASE_URL=http://localhost:3244
+      - NODE_ENV=development
     volumes:
       - ./frontend:/app
       - /app/node_modules
+      - /app/.next
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3007"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    command: npm run dev
 
 volumes:
   closer_db_data:
-    driver: local 
+    driver: local
+
+networks:
+  default:
+    name: closer_network 

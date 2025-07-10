@@ -1,216 +1,146 @@
-#  Closer - Sistema de Gerenciamento para Estúdios Fotográficos
+# Estudio Closer - Sistema de Gerenciamento
 
-![Closer](https://img.shields.io/badge/Closer-v1.0-blue?style=for-the-badge&logo=camera)
+Sistema completo de gerenciamento para estúdio fotográfico, incluindo controle de clientes, sessões, pagamentos e entrega de fotos.
 
-**Closer** é um sistema completo para gerenciamento de clientes, sessões fotográficas e pagamentos, desenvolvido para otimizar a rotina de estúdios fotográficos.
+## 🚀 Executando com Docker
 
----
+### Pré-requisitos
 
-## 📋 Índice
+- Docker
+- Docker Compose
 
-- [Visão Geral](#-visão-geral)
-- [Estrutura do Projeto](#-estrutura-do-projeto)
-- [Tecnologias Utilizadas](#-tecnologias-utilizadas)
-- [🚀 Como Executar o Projeto](#-como-executar-o-projeto)
-  - [Opção 1: Usando Docker (Recomendado)](#-opção-1-usando-docker-recomendado)
-  - [Opção 2: Configuração Manual](#-opção-2-configuração-manual)
-- [🗄️ Banco de Dados](#-banco-de-dados)
-- [🧪 Testes](#-testes)
-- [📝 Scripts Disponíveis](#-scripts-disponíveis)
-- [🤝 Contribuição](#-contribuição)
+### Configuração Inicial
 
----
+1. **Clone o repositório:**
+   ```bash
+   git clone <repository-url>
+   cd Closer
+   ```
 
-## ✨ Visão Geral
+2. **Configure as variáveis de ambiente:**
+   ```bash
+   cp env.example .env
+   # Edite o arquivo .env conforme necessário
+   ```
 
-Este sistema oferece as seguintes funcionalidades:
+3. **Execute a aplicação:**
+   ```bash
+   docker-compose up -d
+   ```
 
-- **Dashboard Intuitivo:** Métricas e estatísticas em tempo real sobre clientes, sessões e finanças.
-- **Gerenciamento de Clientes:** Cadastro, consulta e histórico completo de cada cliente.
-- **Controle de Sessões:** Agendamento, status, tipos de serviço e controle de entrega de fotos.
-- **Gestão de Pagamentos e Faturas:** Registro de pagamentos, controle de pendências e geração de faturas.
-- **Interface Moderna e Responsiva:** Construído com React e Tailwind CSS para uma ótima experiência em qualquer dispositivo.
+### Acessando a Aplicação
 
----
+- **Frontend:** http://localhost:3007
+- **Backend API:** http://localhost:3244
+- **Banco de Dados:** localhost:5433
 
-## 📁 Estrutura do Projeto
+### Comandos Úteis
 
-```
-.
-├── backend/          # API em NestJS + Prisma
-├── frontend/         # Aplicação em React + TypeScript
-└── docker-compose.yml # Orquestrador dos serviços
-```
-
----
-
-## 🛠️ Tecnologias Utilizadas
-
-| Área      | Tecnologia                                                                                               |
-| --------- | -------------------------------------------------------------------------------------------------------- |
-| **Backend**   | [NestJS](https://nestjs.com/), [Prisma ORM](https://www.prisma.io/), [PostgreSQL](https://www.postgresql.org/), [TypeScript](https://www.typescriptlang.org/)     |
-| **Frontend**  | [React 18](https://reactjs.org/), [TypeScript](https://www.typescriptlang.org/), [Tailwind CSS](https://tailwindcss.com/), [Vite](https://vitejs.dev/), [Radix UI](https://www.radix-ui.com/) |
-| **DevOps**    | [Docker](https://www.docker.com/), [Docker Compose](https://docs.docker.com/compose/)                                                                          |
-
----
-
-## 🚀 Como Executar o Projeto
-
-Você pode executar o projeto de duas maneiras: usando Docker (recomendado para simplicidade) ou configurando o ambiente manualmente.
-
-### Opção 1: Usando Docker (Recomendado)
-
-Este é o método mais fácil e rápido para ter o ambiente completo funcionando.
-
-**Pré-requisitos:**
-- [Docker](https://www.docker.com/get-started)
-- [Docker Compose](https://docs.docker.com/compose/install/)
-
-**Passos:**
-
-1.  **Clone o repositório:**
-    ```bash
-    git clone https://github.com/seu-usuario/closer.git
-    cd closer
-    ```
-
-2.  **Crie o arquivo de variáveis de ambiente para o backend:**
-    Navegue até a pasta `backend` e crie um arquivo `.env` a partir do exemplo:
-    ```bash
-    cd backend
-    cp .env.example .env
-    cd ..
-    ```
-    *O arquivo `.env` já vem pré-configurado para se conectar ao banco de dados do Docker.*
-
-3.  **Suba os serviços com Docker Compose:**
-    Na raiz do projeto, execute o comando:
-    ```bash
-    docker-compose up --build
-    ```
-
-    Isso irá:
-    - Construir as imagens do `backend` e do `frontend`.
-    - Iniciar os três serviços: `database` (PostgreSQL), `backend` e `frontend`.
-    - Aplicar as migrações do banco de dados automaticamente.
-
-4.  **Acesse a aplicação:**
-    - **Frontend:** [http://localhost:3007](http://localhost:3007)
-    - **Backend API:** [http://localhost:3244](http://localhost:3244)
-
-Para parar os serviços, pressione `Ctrl + C` no terminal e execute:
 ```bash
+# Iniciar todos os serviços
+docker-compose up -d
+
+# Ver logs de todos os serviços
+docker-compose logs -f
+
+# Ver logs de um serviço específico
+docker-compose logs -f frontend
+docker-compose logs -f backend
+docker-compose logs -f database
+
+# Parar todos os serviços
 docker-compose down
+
+# Parar e remover volumes (cuidado: isso apaga o banco de dados)
+docker-compose down -v
+
+# Reconstruir as imagens
+docker-compose build --no-cache
+
+# Executar comandos dentro dos containers
+docker-compose exec backend npm run start:dev
+docker-compose exec frontend npm run dev
+
+# Inserir dados de exemplo no banco
+./scripts/seed-database.sh
 ```
 
----
+## 🏗️ Estrutura do Projeto
 
-### Opção 2: Configuração Manual
+```
+Closer/
+├── frontend/          # Aplicação Next.js
+├── backend/           # API NestJS
+├── docker-compose.yml # Configuração Docker
+├── env.example        # Variáveis de ambiente
+└── README.md
+```
 
-Use esta opção se preferir não usar o Docker.
+## 🔧 Desenvolvimento
 
-**Pré-requisitos:**
-- [Node.js](https://nodejs.org/) (v18 ou superior)
-- [npm](https://www.npmjs.com/) ou [yarn](https://yarnpkg.com/)
-- Uma instância do [PostgreSQL](https://www.postgresql.org/download/) rodando localmente.
+### Frontend (Next.js)
+- **Porta:** 3007
+- **Tecnologias:** Next.js, TypeScript, Tailwind CSS, Radix UI
+- **Hot Reload:** Disponível em desenvolvimento
 
-**Passos:**
+### Backend (NestJS)
+- **Porta:** 3244
+- **Tecnologias:** NestJS, TypeScript, Prisma, PostgreSQL
+- **Hot Reload:** Disponível em desenvolvimento
 
-1.  **Clone o repositório:**
-    ```bash
-    git clone https://github.com/seu-usuario/closer.git
-    cd closer
-    ```
+### Banco de Dados
+- **PostgreSQL:** Porta 5433
+- **Persistência:** Volume Docker para dados
 
-2.  **Instale as dependências:**
-    Na raiz do projeto, instale as dependências do `backend` e do `frontend`:
-    ```bash
-    npm install
-    cd backend && npm install && cd ..
-    cd frontend && npm install && cd ..
-    ```
+## 📊 Funcionalidades
 
-3.  **Configure o Banco de Dados:**
-    - Garanta que seu PostgreSQL esteja ativo.
-    - Crie um banco de dados (ex: `closerdb`).
-    - Crie um arquivo `.env` na pasta `backend` e adicione a URL de conexão:
-      ```env
-      # backend/.env
-      DATABASE_URL="postgresql://SEU_USUARIO:SUA_SENHA@localhost:5432/closerdb"
-      ```
-    - Aplique as migrações do Prisma:
-      ```bash
-      cd backend
-      npx prisma migrate dev
-      cd ..
-      ```
+- ✅ Controle de Clientes
+- ✅ Gerenciamento de Sessões
+- ✅ Controle de Pagamentos
+- ✅ Status de Entrega de Fotos
+- ✅ Filtros e Busca
+- ✅ Interface Responsiva
 
-4.  **Execute a aplicação:**
-    Você pode iniciar os dois serviços com um único comando a partir da raiz do projeto:
-    ```bash
-    npm run dev
-    ```
-    Ou, em terminais separados:
-    ```bash
-    # Terminal 1: Iniciar o Backend
-    npm run dev:backend
+## 🔍 Troubleshooting
 
-    # Terminal 2: Iniciar o Frontend
-    npm run dev:frontend
-    ```
+### Problemas Comuns
 
-5.  **Acesse a aplicação:**
-    - **Frontend:** [http://localhost:3007](http://localhost:3007)
-    - **Backend API:** [http://localhost:3244](http://localhost:3244)
+1. **Porta já em uso:**
+   ```bash
+   # Verificar portas em uso
+   lsof -i :3007
+   lsof -i :3244
+   lsof -i :5433
+   ```
 
----
+2. **Container não inicia:**
+   ```bash
+   # Verificar logs
+   docker-compose logs [service-name]
+   ```
 
-## 🗄️ Banco de Dados
+3. **Banco de dados não conecta:**
+   ```bash
+   # Verificar se o PostgreSQL está rodando
+   docker-compose exec database psql -U closer -d closerdb
+   ```
 
-Usamos o **Prisma ORM** para gerenciar o banco de dados. Os comandos mais comuns são executados a partir da pasta `backend/`:
+4. **Reconstruir containers:**
+   ```bash
+   docker-compose down
+   docker-compose build --no-cache
+   docker-compose up -d
+   ```
 
-- `npx prisma migrate dev`: Aplica novas migrações e gera o Prisma Client.
-- `npx prisma generate`: Gera o Prisma Client manualmente após alterações no `schema.prisma`.
-- `npx prisma studio`: Abre uma interface visual para explorar e editar os dados no banco.
+## 🚀 Produção
 
----
-
-## 🧪 Testes
-
-Para executar os testes, utilize os seguintes comandos:
+Para deploy em produção, use os estágios de produção dos Dockerfiles:
 
 ```bash
-# Backend (na pasta backend/)
-npm run test
-
-# Frontend (na pasta frontend/)
-npm test
+# Build para produção
+docker-compose -f docker-compose.prod.yml up -d
 ```
 
----
+## 📝 Licença
 
-## 📝 Scripts Disponíveis
-
-| Script            | Descrição                                        |
-| ----------------- | -------------------------------------------------- |
-| `npm run dev`         | Inicia backend e frontend em modo de desenvolvimento. |
-| `npm run dev:backend`   | Inicia apenas o backend.                           |
-| `npm run dev:frontend`  | Inicia apenas o frontend.                          |
-| `npm run build`       | Gera os builds de produção para ambos os projetos. |
-| `npm start`         | Inicia a aplicação em modo de produção.            |
-
----
-
-## 🤝 Contribuição
-
-Contribuições são sempre bem-vindas! Siga os passos abaixo:
-
-1.  **Fork** o projeto.
-2.  Crie uma nova branch: `git checkout -b feature/minha-feature`.
-3.  Faça commit das suas alterações: `git commit -m 'Adiciona minha-feature'`.
-4.  Envie para a branch: `git push origin feature/minha-feature`.
-5.  Abra um **Pull Request**.
-
----
-
-© 2025 Estudio Closer. Todos os direitos reservados.
+Este projeto é privado e de uso exclusivo do Estudio Closer.
