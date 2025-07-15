@@ -4,25 +4,63 @@ export declare class InvoiceController {
     private readonly prisma;
     constructor(prisma: PrismaService);
     findAllInvoices(page?: string, limit?: string, status?: string, clientId?: string): Promise<{
-        invoices: any;
-        total: any;
+        invoices: {
+            id: string;
+            number: string;
+            amount: number;
+            status: string;
+            dueDate: Date;
+            issueDate: Date;
+            clientId: string;
+            client: {
+                firstName: string;
+                lastName: string;
+                street: string;
+                city: string;
+                state: string;
+                zipCode: string;
+                email: string;
+                phone: string;
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+            };
+            sessionId: string;
+            description: string;
+            serviceType: string;
+            createdAt: Date;
+            updatedAt: Date;
+        }[];
+        total: number;
         page: number;
         totalPages: number;
     }>;
     findOneInvoice(id: string): Promise<{
-        id: any;
+        id: string;
         number: string;
-        amount: any;
-        status: any;
-        dueDate: any;
-        issueDate: any;
-        clientId: any;
-        client: any;
-        sessionId: any;
+        amount: number;
+        status: string;
+        dueDate: Date;
+        issueDate: Date;
+        clientId: string;
+        client: {
+            firstName: string;
+            lastName: string;
+            street: string;
+            city: string;
+            state: string;
+            zipCode: string;
+            email: string;
+            phone: string;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+        sessionId: string;
         description: string;
-        serviceType: any;
-        createdAt: any;
-        updatedAt: any;
+        serviceType: string;
+        createdAt: Date;
+        updatedAt: Date;
     }>;
     createInvoice(createInvoiceData: {
         sessionId: string;
@@ -30,26 +68,38 @@ export declare class InvoiceController {
         dueDate?: string;
         description?: string;
     }): Promise<{
-        id: any;
+        id: string;
         number: string;
-        amount: any;
-        status: any;
-        dueDate: any;
-        issueDate: any;
-        clientId: any;
-        client: any;
-        sessionId: any;
+        amount: number;
+        status: string;
+        dueDate: Date;
+        issueDate: Date;
+        clientId: string;
+        client: {
+            firstName: string;
+            lastName: string;
+            street: string;
+            city: string;
+            state: string;
+            zipCode: string;
+            email: string;
+            phone: string;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+        sessionId: string;
         description: string;
-        serviceType: any;
-        createdAt: any;
-        updatedAt: any;
+        serviceType: string;
+        createdAt: Date;
+        updatedAt: Date;
     }>;
     updateInvoiceStatus(id: string, { status }: {
         status: string;
     }): Promise<{
-        id: any;
-        status: any;
-        updatedAt: any;
+        id: string;
+        status: string;
+        updatedAt: Date;
     }>;
     generateInvoicePdf(id: string, res: Response): Promise<Response<any, Record<string, any>>>;
     sendInvoiceByEmail(id: string, { email }: {

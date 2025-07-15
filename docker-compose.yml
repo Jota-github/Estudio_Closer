@@ -47,6 +47,8 @@ services:
       start_period: 40s
     restart: unless-stopped
     command: npm run start:dev
+    entrypoint: [ "sh", "-c", "npx prisma migrate deploy && node dist/main.js" ]
+
 
   # Serviço da Aplicação (Frontend)
   frontend:

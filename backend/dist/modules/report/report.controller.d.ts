@@ -15,14 +15,23 @@ export declare class ReportController {
         revenue: number;
         averageValue: number;
     }[]>;
-    getTopClients(limit?: string): Promise<any>;
+    getTopClients(limit?: string): Promise<{
+        id: string;
+        name: string;
+        email: string;
+        phone: string;
+        totalSessions: number;
+        completedSessions: number;
+        totalRevenue: number;
+        averageSessionValue: number;
+    }[]>;
     getSystemMetrics(): Promise<{
-        totalClients: any;
-        totalSessions: any;
-        totalRevenue: any;
-        pendingPayments: any;
-        overduePayments: any;
-        recentSessions: any;
+        totalClients: number;
+        totalSessions: number;
+        totalRevenue: number;
+        pendingPayments: number;
+        overduePayments: number;
+        recentSessions: number;
         monthlyGrowth: number;
         averageSessionValue: number;
     }>;
