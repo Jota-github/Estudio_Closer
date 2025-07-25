@@ -29,8 +29,6 @@ export class SessionController {
   }) {
     return this.prisma.session.create({
       data: {
-        date: new Date(createSessionData.date),
-        duration: createSessionData.duration,
         status: createSessionData.status,
         serviceType: createSessionData.serviceType,
         photoDeliveryStatus: createSessionData.photoDeliveryStatus || 'NOT_DELIVERED',

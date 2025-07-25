@@ -160,10 +160,8 @@ const ServicosPage: React.FC = () => {
   const filteredSessions = Array.isArray(sessions) ? sessions.filter(session => {
     const clientName = session.client?.name ? `${session.client.name.firstName} ${session.client.name.lastName}`.toLowerCase() : '';
     const serviceType = getServiceTypeLabel(session.serviceType).toLowerCase();
-    const location = session.location?.toLowerCase() || '';
     const searchMatch = clientName.includes(searchTerm.toLowerCase()) || 
-                       serviceType.includes(searchTerm.toLowerCase()) ||
-                       location.includes(searchTerm.toLowerCase());
+                       serviceType.includes(searchTerm.toLowerCase());
     
     const statusMatch = statusFilter === 'all' || session.status === statusFilter;
     const serviceMatch = serviceFilter === 'all' || session.serviceType === serviceFilter;
@@ -318,8 +316,6 @@ const ServicosPage: React.FC = () => {
                 <TableRow className="border-b border-border hover:bg-muted/50">
                   <TableHead className="text-foreground font-semibold">Cliente</TableHead>
                   <TableHead className="text-foreground font-semibold">Tipo de Serviço</TableHead>
-                  <TableHead className="text-foreground font-semibold">Data & Hora</TableHead>
-                  <TableHead className="text-foreground font-semibold">Local</TableHead>
                   <TableHead className="text-foreground font-semibold">Status</TableHead>
                   <TableHead className="text-foreground font-semibold">Fotos</TableHead>
                   <TableHead className="text-foreground font-semibold">Valor</TableHead>
@@ -329,7 +325,7 @@ const ServicosPage: React.FC = () => {
               <TableBody>
             {filteredSessions.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                       {loading ? 'Carregando...' : 'Nenhuma sessão encontrada'}
                     </TableCell>
                   </TableRow>
@@ -350,24 +346,7 @@ const ServicosPage: React.FC = () => {
                         <TableCell>
                           <div>
                             <div className="font-medium text-foreground">{getServiceTypeLabel(session.serviceType)}</div>
-                            <div className="text-sm text-muted-foreground">
-                              {session.duration}min
-                            </div>
-              </div>
-                        </TableCell>
-                        <TableCell className="text-foreground">
-                          <div>
-                            <div className="font-medium">{formatDate(session.date)}</div>
-                            <div className="text-sm text-muted-foreground">
-                              {formatDateTime(session.date).split(' ')[1]}
-                    </div>
-                      </div>
-                        </TableCell>
-                        <TableCell className="text-foreground">
-                          <div className="flex items-center gap-1">
-                            <MapPin className="h-3 w-3 text-muted-foreground" />
-                            <span className="text-sm">{session.location || 'Não informado'}</span>
-                      </div>
+                          </div>
                         </TableCell>
                         <TableCell>
                           <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getSessionStatusColor(session.status)}`}>

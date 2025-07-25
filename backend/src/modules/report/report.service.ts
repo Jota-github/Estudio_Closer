@@ -90,7 +90,7 @@ export class ReportService {
         totalRevenue,
         averageSessionValue: completedSessions > 0 ? totalRevenue / completedSessions : 0,
         lastSession: client.sessions.length > 0 
-          ? client.sessions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0].date
+          ? client.sessions.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0].createdAt
           : null
       };
     });
@@ -125,7 +125,7 @@ export class ReportService {
 
       const stats = serviceStats[session.serviceType];
       stats.count += 1;
-      stats.averageDuration += session.duration;
+      // Duration field removed - no longer tracking session duration
       stats.clients.add(session.clientId);
 
       if (session.status === 'COMPLETED') {

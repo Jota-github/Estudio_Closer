@@ -32,8 +32,6 @@ export enum ServiceType {
 
 export interface Session {
   id: string;
-  date: string;
-  duration: number;
   status: SessionStatus;
   serviceType: ServiceType;
   photoDeliveryStatus: PhotoDeliveryStatus;
@@ -47,7 +45,6 @@ export interface Session {
     email: string;
     phone: string;
   };
-  location?: string;
   notes?: string;
   totalPhotos?: number;
   deliveredPhotos?: number;
@@ -57,13 +54,10 @@ export interface Session {
 }
 
 export interface CreateSessionDto {
-  date: string;
-  duration: number;
   status: SessionStatus;
   serviceType: ServiceType;
   photoDeliveryStatus: PhotoDeliveryStatus;
   clientId: string;
-  location?: string;
   notes?: string;
   totalPhotos?: number;
   price?: number;

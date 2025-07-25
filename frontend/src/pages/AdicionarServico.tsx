@@ -20,7 +20,6 @@ const AdicionarServicoPage: React.FC = () => {
     clientId: '',
     serviceType: '',
     packageName: '',
-    date: '',
     qtdFotos: '',
     valor: '',
     desconto: '',
@@ -96,11 +95,6 @@ const AdicionarServicoPage: React.FC = () => {
       return;
     }
 
-    if (!formData.date) {
-      alert('Por favor, informe a data da sessão');
-      return;
-    }
-
     if (!formData.valor) {
       alert('Por favor, informe o valor da sessão');
       return;
@@ -115,8 +109,6 @@ const AdicionarServicoPage: React.FC = () => {
 
       // Criar sessão
       const sessionData = {
-        date: formData.date,
-        duration: 120, // Duração padrão de 2 horas
         status: 'COMPLETED',
         serviceType: formData.serviceType,
         photoDeliveryStatus: formData.fotosEntregues ? 'DELIVERED' : 'NOT_DELIVERED',
@@ -235,17 +227,6 @@ const AdicionarServicoPage: React.FC = () => {
                         </Select>
                       </div>
                     )}
-
-                    <div className="space-y-2">
-                      <Label htmlFor="dataServico">Data da Sessão</Label>
-                      <Input 
-                        id="dataServico" 
-                        type="date" 
-                        value={formData.date}
-                        onChange={(e) => handleInputChange('date', e.target.value)}
-                      />
-                      <p className="text-xs text-muted-foreground">Data em que a sessão foi realizada</p>
-                    </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="qtdFotos">Quantidade de Fotos</Label>

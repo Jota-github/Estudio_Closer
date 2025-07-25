@@ -9,267 +9,39 @@ export declare class SessionController {
         serviceType: string;
         photoDeliveryStatus?: string;
         clientId: string;
-    }): Promise<{
-        client: {
-            firstName: string;
-            lastName: string;
-            street: string;
-            city: string;
-            state: string;
-            zipCode: string;
-            email: string;
-            phone: string;
-            id: string;
-            createdAt: Date;
-            updatedAt: Date;
-        };
-        payment: {
-            id: string;
-            createdAt: Date;
-            updatedAt: Date;
-            status: string;
-            clientId: string;
-            amount: number;
-            currency: string;
-            method: string;
-            dueDate: Date;
-            sessionId: string;
-        };
-    } & {
-        id: string;
-        createdAt: Date;
-        updatedAt: Date;
-        date: Date;
-        duration: number;
-        status: string;
-        serviceType: string;
-        photoDeliveryStatus: string;
-        clientId: string;
-    }>;
+    }): Promise<any>;
     findAllSessions(page?: string, limit?: string, status?: string): Promise<{
-        sessions: (({
-            client: {
-                firstName: string;
-                lastName: string;
-                street: string;
-                city: string;
-                state: string;
-                zipCode: string;
-                email: string;
-                phone: string;
-                id: string;
-                createdAt: Date;
-                updatedAt: Date;
-            };
-            payment: {
-                id: string;
-                createdAt: Date;
-                updatedAt: Date;
-                status: string;
-                clientId: string;
-                amount: number;
-                currency: string;
-                method: string;
-                dueDate: Date;
-                sessionId: string;
-            };
-        } & {
-            id: string;
-            createdAt: Date;
-            updatedAt: Date;
-            date: Date;
-            duration: number;
-            status: string;
-            serviceType: string;
-            photoDeliveryStatus: string;
-            clientId: string;
-        }) | {
-            client: {
-                name: {
-                    firstName: string;
-                    lastName: string;
-                };
-                address: {
-                    street: string;
-                    city: string;
-                    state: string;
-                    zipCode: string;
-                };
-                firstName: string;
-                lastName: string;
-                street: string;
-                city: string;
-                state: string;
-                zipCode: string;
-                email: string;
-                phone: string;
-                id: string;
-                createdAt: Date;
-                updatedAt: Date;
-            };
-            payment: {
-                id: string;
-                createdAt: Date;
-                updatedAt: Date;
-                status: string;
-                clientId: string;
-                amount: number;
-                currency: string;
-                method: string;
-                dueDate: Date;
-                sessionId: string;
-            };
-            id: string;
-            createdAt: Date;
-            updatedAt: Date;
-            date: Date;
-            duration: number;
-            status: string;
-            serviceType: string;
-            photoDeliveryStatus: string;
-            clientId: string;
-        })[];
-        total: number;
+        sessions: any;
+        total: any;
         page: number;
         totalPages: number;
     }>;
     getSessionsQuantity(): Promise<{
-        quantity: number;
+        quantity: any;
     }>;
     getSessionsThisMonth(): Promise<{
-        quantity: number;
+        quantity: any;
     }>;
     getPendingSessions(): Promise<{
-        quantity: number;
+        quantity: any;
     }>;
     getCompletedSessions(): Promise<{
-        quantity: number;
+        quantity: any;
     }>;
     getCancelledSessions(): Promise<{
-        quantity: number;
+        quantity: any;
     }>;
     getRefundedSessions(): Promise<{
-        quantity: number;
+        quantity: any;
     }>;
-    findOneSession(id: string): Promise<({
-        client: {
-            firstName: string;
-            lastName: string;
-            street: string;
-            city: string;
-            state: string;
-            zipCode: string;
-            email: string;
-            phone: string;
-            id: string;
-            createdAt: Date;
-            updatedAt: Date;
-        };
-        payment: {
-            id: string;
-            createdAt: Date;
-            updatedAt: Date;
-            status: string;
-            clientId: string;
-            amount: number;
-            currency: string;
-            method: string;
-            dueDate: Date;
-            sessionId: string;
-        };
-    } & {
-        id: string;
-        createdAt: Date;
-        updatedAt: Date;
-        date: Date;
-        duration: number;
-        status: string;
-        serviceType: string;
-        photoDeliveryStatus: string;
-        clientId: string;
-    }) | {
-        client: {
-            name: {
-                firstName: string;
-                lastName: string;
-            };
-            address: {
-                street: string;
-                city: string;
-                state: string;
-                zipCode: string;
-            };
-            firstName: string;
-            lastName: string;
-            street: string;
-            city: string;
-            state: string;
-            zipCode: string;
-            email: string;
-            phone: string;
-            id: string;
-            createdAt: Date;
-            updatedAt: Date;
-        };
-        payment: {
-            id: string;
-            createdAt: Date;
-            updatedAt: Date;
-            status: string;
-            clientId: string;
-            amount: number;
-            currency: string;
-            method: string;
-            dueDate: Date;
-            sessionId: string;
-        };
-        id: string;
-        createdAt: Date;
-        updatedAt: Date;
-        date: Date;
-        duration: number;
-        status: string;
-        serviceType: string;
-        photoDeliveryStatus: string;
-        clientId: string;
-    }>;
+    findOneSession(id: string): Promise<any>;
     updateSessionStatus(id: string, { status }: {
         status: string;
-    }): Promise<{
-        id: string;
-        createdAt: Date;
-        updatedAt: Date;
-        date: Date;
-        duration: number;
-        status: string;
-        serviceType: string;
-        photoDeliveryStatus: string;
-        clientId: string;
-    }>;
+    }): Promise<any>;
     updatePhotoDeliveryStatus(id: string, { photoDeliveryStatus }: {
         photoDeliveryStatus: string;
-    }): Promise<{
-        id: string;
-        createdAt: Date;
-        updatedAt: Date;
-        date: Date;
-        duration: number;
-        status: string;
-        serviceType: string;
-        photoDeliveryStatus: string;
-        clientId: string;
-    }>;
-    removeSession(id: string): Promise<{
-        id: string;
-        createdAt: Date;
-        updatedAt: Date;
-        date: Date;
-        duration: number;
-        status: string;
-        serviceType: string;
-        photoDeliveryStatus: string;
-        clientId: string;
-    }>;
+    }): Promise<any>;
+    removeSession(id: string): Promise<any>;
     removeAllSessions(): Promise<{
         message: string;
     }>;

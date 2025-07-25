@@ -19,6 +19,8 @@ model Client {
   lastName  String
   email     String     @unique
   phone     String
+  instagram String?
+  photoUrl  String?
   street    String
   city      String
   state     String
@@ -31,8 +33,6 @@ model Client {
 
 model Session {
   id                  String   @id @default(uuid())
-  date                DateTime
-  duration            Int
   status              String
   serviceType         String   // Type of service: Newborn, Gestante, Casamento, etc.
   photoDeliveryStatus String   @default("NOT_DELIVERED") // NOT_DELIVERED, DELIVERED

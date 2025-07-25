@@ -18,20 +18,20 @@ Sistema completo de gerenciamento para estúdio fotográfico, incluindo controle
    ```
 
 2. **Configure as variáveis de ambiente:**
-   ```bash
+    ```bash
    # Criar .env na raiz do projeto
    cp env.example .env
-   
+
    # Criar .env no backend
-   cd backend
+    cd backend
    cp env.example .env
-   cd ..
-   ```
+    cd ..
+    ```
 
 3. **Execute a aplicação:**
-   ```bash
+    ```bash
    docker-compose up -d
-   ```
+    ```
 
 ### Acessando a Aplicação
 
@@ -65,9 +65,6 @@ docker-compose build --no-cache
 # Executar comandos dentro dos containers
 docker-compose exec backend npm run start:dev
 docker-compose exec frontend npm run dev
-
-# Inserir dados de exemplo no banco
-./scripts/seed-database.sh
 ```
 
 ## 🏗️ Estrutura do Projeto
@@ -111,7 +108,7 @@ Closer/
 ### Problemas Comuns
 
 1. **Porta já em uso:**
-   ```bash
+    ```bash
    # Verificar portas em uso
    lsof -i :3007
    lsof -i :3244
@@ -119,19 +116,19 @@ Closer/
    ```
 
 2. **Container não inicia:**
-   ```bash
+      ```bash
    # Verificar logs
    docker-compose logs [service-name]
-   ```
+      ```
 
 3. **Banco de dados não conecta:**
-   ```bash
+    ```bash
    # Verificar se o PostgreSQL está rodando
    docker-compose exec database psql -U closer -d closerdb
-   ```
+    ```
 
 4. **Reconstruir containers:**
-   ```bash
+    ```bash
    docker-compose down
    docker-compose build --no-cache
    docker-compose up -d

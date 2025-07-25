@@ -16,37 +16,10 @@ exports.ClientController = void 0;
 const common_1 = require("@nestjs/common");
 const PrismaService_1 = require("../../repositories/PrismaService");
 const CreateClientDto_1 = require("../../shared/Client/dto/CreateClientDto");
+const UpdateClientDto_1 = require("../../shared/Client/dto/UpdateClientDto");
 let ClientController = exports.ClientController = class ClientController {
     constructor(prisma) {
         this.prisma = prisma;
-    }
-    async createClient(createClientDto) {
-        console.log('Received client data:', JSON.stringify(createClientDto, null, 2));
-        const newClient = await this.prisma.client.create({
-            data: {
-                firstName: createClientDto.name.firstName,
-                lastName: createClientDto.name.lastName,
-                email: createClientDto.email,
-                phone: createClientDto.phone,
-                street: createClientDto.address?.street || 'Não informado',
-                city: createClientDto.address?.city || 'Não informado',
-                state: createClientDto.address?.state || 'Não informado',
-                zipCode: createClientDto.address?.zipCode || '00000-000',
-            }
-        });
-        return {
-            ...newClient,
-            name: {
-                firstName: newClient.firstName,
-                lastName: newClient.lastName
-            },
-            address: {
-                street: newClient.street,
-                city: newClient.city,
-                state: newClient.state,
-                zipCode: newClient.zipCode
-            }
-        };
     }
     async findAllClients(page, limit) {
         const pageNum = parseInt(page) || 1;
@@ -70,70 +43,12 @@ let ClientController = exports.ClientController = class ClientController {
             }),
             this.prisma.client.count()
         ]);
-        const transformedClients = clients.map(client => ({
-            ...client,
-            name: {
-                firstName: client.firstName,
-                lastName: client.lastName
-            },
-            address: {
-                street: client.street,
-                city: client.city,
-                state: client.state,
-                zipCode: client.zipCode
-            }
-        }));
         return {
-            clients: transformedClients,
+            clients,
             total,
             page: pageNum,
             totalPages: Math.ceil(total / limitNum)
         };
-    }
-    async getClientsQuantity() {
-        const count = await this.prisma.client.count();
-        return { quantity: count };
-    }
-    async getNewClientsThisMonth() {
-        const startOfMonth = new Date();
-        startOfMonth.setDate(1);
-        startOfMonth.setHours(0, 0, 0, 0);
-        const count = await this.prisma.client.count({
-            where: {
-                createdAt: { gte: startOfMonth }
-            }
-        });
-        return { quantity: count };
-    }
-    async getClientsWithOwingMoney() {
-        const clients = await this.prisma.client.findMany({
-            where: {
-                payments: {
-                    some: {
-                        status: 'PENDING'
-                    }
-                }
-            },
-            include: {
-                payments: {
-                    where: { status: 'PENDING' },
-                    orderBy: { dueDate: 'asc' }
-                }
-            }
-        });
-        return clients.map(client => ({
-            ...client,
-            name: {
-                firstName: client.firstName,
-                lastName: client.lastName
-            },
-            address: {
-                street: client.street,
-                city: client.city,
-                state: client.state,
-                zipCode: client.zipCode
-            }
-        }));
     }
     async findOneClient(id) {
         const client = await this.prisma.client.findUnique({
@@ -153,39 +68,33 @@ let ClientController = exports.ClientController = class ClientController {
         if (!client) {
             throw new common_1.NotFoundException(`Client with ID ${id} not found`);
         }
-        return {
-            ...client,
-            name: {
-                firstName: client.firstName,
-                lastName: client.lastName
-            },
-            address: {
-                street: client.street,
-                city: client.city,
-                state: client.state,
-                zipCode: client.zipCode
-            }
-        };
+        return client;
     }
-    async getClientSessions(id) {
-        return this.prisma.session.findMany({
-            where: { clientId: id },
-            include: {
-                payment: true
-            },
-            orderBy: { date: 'desc' }
+    async createClient(createClientDto) {
+        return this.prisma.client.create({
+            data: createClientDto,
         });
+    }
+    async updateClient(id, updateClientDto) {
+        try {
+            return await this.prisma.client.update({
+                where: { id },
+                data: updateClientDto,
+            });
+        }
+        catch (error) {
+            throw new common_1.NotFoundException(`Client with ID ${id} not found`);
+        }
     }
     async removeClient(id) {
-        const sessionsCount = await this.prisma.session.count({
-            where: { clientId: id }
-        });
-        if (sessionsCount > 0) {
-            throw new Error('Cannot delete client with existing sessions');
-        }
-        return this.prisma.client.delete({
+        await this.prisma.payment.deleteMany({ where: { clientId: id } });
+        await this.prisma.session.deleteMany({ where: { clientId: id } });
+        const result = await this.prisma.client.delete({
             where: { id }
         });
+        if (!result) {
+            throw new common_1.NotFoundException(`Client with ID ${id} not found`);
+        }
     }
     async removeAllClients() {
         await this.prisma.payment.deleteMany();
@@ -195,14 +104,6 @@ let ClientController = exports.ClientController = class ClientController {
     }
 };
 __decorate([
-    (0, common_1.Post)(),
-    (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
-    __param(0, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [CreateClientDto_1.CreateClientDto]),
-    __metadata("design:returntype", Promise)
-], ClientController.prototype, "createClient", null);
-__decorate([
     (0, common_1.Get)(),
     __param(0, (0, common_1.Query)('page')),
     __param(1, (0, common_1.Query)('limit')),
@@ -211,24 +112,6 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ClientController.prototype, "findAllClients", null);
 __decorate([
-    (0, common_1.Get)("stats/quantity"),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", Promise)
-], ClientController.prototype, "getClientsQuantity", null);
-__decorate([
-    (0, common_1.Get)("stats/new-this-month"),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", Promise)
-], ClientController.prototype, "getNewClientsThisMonth", null);
-__decorate([
-    (0, common_1.Get)("with-owing-money"),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", Promise)
-], ClientController.prototype, "getClientsWithOwingMoney", null);
-__decorate([
     (0, common_1.Get)(":id"),
     __param(0, (0, common_1.Param)("id")),
     __metadata("design:type", Function),
@@ -236,12 +119,21 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ClientController.prototype, "findOneClient", null);
 __decorate([
-    (0, common_1.Get)(":id/sessions"),
-    __param(0, (0, common_1.Param)("id")),
+    (0, common_1.Post)(),
+    (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
+    __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [CreateClientDto_1.CreateClientDto]),
     __metadata("design:returntype", Promise)
-], ClientController.prototype, "getClientSessions", null);
+], ClientController.prototype, "createClient", null);
+__decorate([
+    (0, common_1.Put)(':id'),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, UpdateClientDto_1.UpdateClientDto]),
+    __metadata("design:returntype", Promise)
+], ClientController.prototype, "updateClient", null);
 __decorate([
     (0, common_1.Delete)(":id"),
     (0, common_1.HttpCode)(common_1.HttpStatus.NO_CONTENT),

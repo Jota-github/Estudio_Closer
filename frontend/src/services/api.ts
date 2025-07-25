@@ -71,9 +71,28 @@ export class ApiService {
     return response.data;
   }
 
-  static async getClientById(id: string) {
-    const response = await api.get(`/clients/${id}`);
+  static async getClientById(clientId: string) {
+    const response = await api.get(`/clients/${clientId}`);
     return response.data;
+  }
+
+  static async updateClient(clientId: string, data: {
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    phone?: string;
+    instagram?: string;
+    photoUrl?: string | null;
+    street?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+  }) {
+    return api.put(`/clients/${clientId}`, data);
+  }
+
+  static async deleteClient(clientId: string) {
+    return api.delete(`/clients/${clientId}`);
   }
 
   static async getClientsWithOwingMoney() {
@@ -87,18 +106,16 @@ export class ApiService {
   }
 
   static async createClient(clientData: {
-    name: {
-      firstName: string;
-      lastName: string;
-    };
+    firstName: string;
+    lastName: string;
     email: string;
     phone: string;
-    address: {
-      street: string;
-      city: string;
-      state: string;
-      zipCode: string;
-    };
+    instagram?: string | null;
+    photoUrl?: string | null;
+    street?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
   }) {
     const response = await api.post('/clients', clientData);
     return response.data;
@@ -174,8 +191,6 @@ export class ApiService {
   }
 
   static async createSession(sessionData: {
-    date: string;
-    duration: number;
     status: string;
     serviceType: string;
     photoDeliveryStatus?: string;

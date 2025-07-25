@@ -5,25 +5,30 @@ import { HttpExceptionFilter } from './filters/HttpExceptionFilter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-
-  // Enable CORS
-  app.enableCors();
   
-  // Enable validation
+  // Configurar CORS
+  app.enableCors({
+    origin: process.env.FRONTEND_URL || 'http://localhost:3007',
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  });
+
+  // Aumentar limite de payload para permitir upload de imagens
+  app.use(require('express').json({ limit: '10mb' }));
+  app.use(require('express').urlencoded({ limit: '10mb', extended: true }));
+
+  // Configurar pipes de validação
   app.useGlobalPipes(new ValidationPipe({
-    transform: true,
     whitelist: true,
     forbidNonWhitelisted: true,
+    transform: true,
   }));
 
   // Use global exception filter
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  const port = process.env.PORT || 3008;
+  const port = process.env.PORT || 3244;
   await app.listen(port);
-  console.log(`=================================`);
-  console.log(`SERVER RUNNING ON PORT ${port}`);
-  console.log(`API: http://localhost:${port}`);
-  console.log(`=================================`);
+  console.log(`Application is running on: http://localhost:${port}`);
 }
 bootstrap();

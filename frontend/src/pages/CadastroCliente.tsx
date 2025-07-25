@@ -15,16 +15,52 @@ const CadastroClientePage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [formData, setFormData] = useState({
     nomeCliente: "",
-    nomeBebe: "",
     email: "",
     celular: "",
-    telefone: "",
-    dataNascimento: "",
-    endereco: "",
     instagram: "",
-    indicacao: "",
+    endereco: "",
+    cidade: "",
+    estado: "",
+    cep: "",
     observacoes: "",
   })
+
+  const resizeImage = (file: File, maxWidth: number = 400, maxHeight: number = 400, quality: number = 0.8): Promise<string> => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      
+      img.onload = () => {
+        // Calcular dimensões mantendo proporção
+        let { width, height } = img;
+        
+        if (width > height) {
+          if (width > maxWidth) {
+            height = (height * maxWidth) / width;
+            width = maxWidth;
+          }
+        } else {
+          if (height > maxHeight) {
+            width = (width * maxHeight) / height;
+            height = maxHeight;
+          }
+        }
+        
+        canvas.width = width;
+        canvas.height = height;
+        
+        // Desenhar imagem redimensionada
+        ctx?.drawImage(img, 0, 0, width, height);
+        
+        // Converter para base64 com qualidade reduzida
+        const resizedBase64 = canvas.toDataURL('image/jpeg', quality);
+        resolve(resizedBase64);
+      };
+      
+      img.src = URL.createObjectURL(file);
+    });
+  };
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -41,11 +77,12 @@ const CadastroClientePage: React.FC = () => {
         return
       }
 
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        setSelectedImage(e.target?.result as string)
-      }
-      reader.readAsDataURL(file)
+      // Redimensionar imagem antes de salvar
+      resizeImage(file).then((resizedImage) => {
+        setSelectedImage(resizedImage)
+      }).catch(() => {
+        alert("Erro ao processar a imagem")
+      })
     }
   }
 
@@ -83,25 +120,17 @@ const CadastroClientePage: React.FC = () => {
       const firstName = nameParts[0]
       const lastName = nameParts.slice(1).join(' ') || firstName
 
-      const addressParts = formData.endereco.split(',').map(part => part.trim())
-      const street = addressParts[0] || 'Não informado'
-      const city = addressParts[1] || 'Não informado'
-      const state = addressParts[2] || 'Não informado'
-      const zipCode = addressParts[3] || '00000-000'
-
       const clientData = {
-        name: {
-          firstName,
-          lastName
-        },
+        firstName,
+        lastName,
         email: formData.email,
         phone: formData.celular,
-        address: {
-          street,
-          city,
-          state,
-          zipCode
-        }
+        instagram: formData.instagram || null,
+        photoUrl: selectedImage || null,
+        street: formData.endereco || 'Não informado',
+        city: formData.cidade || 'Não informado',
+        state: formData.estado || 'Não informado',
+        zipCode: formData.cep || '00000-000'
       }
 
       // Salvar no banco de dados via API
@@ -113,14 +142,13 @@ const CadastroClientePage: React.FC = () => {
       // Reset do formulário
       setFormData({
         nomeCliente: "",
-        nomeBebe: "",
         email: "",
         celular: "",
-        telefone: "",
-        dataNascimento: "",
-        endereco: "",
         instagram: "",
-        indicacao: "",
+        endereco: "",
+        cidade: "",
+        estado: "",
+        cep: "",
         observacoes: "",
       })
       setSelectedImage(null)
@@ -217,17 +245,6 @@ const CadastroClientePage: React.FC = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="nomeBebe">Nome do Bebê</Label>
-                      <Input
-                        id="nomeBebe"
-                        name="nomeBebe"
-                        placeholder="Nome do bebê (se aplicável)"
-                        value={formData.nomeBebe}
-                        onChange={handleInputChange}
-                      />
-                    </div>
-
-                    <div className="space-y-2">
                       <Label htmlFor="email">Email *</Label>
                       <Input
                         id="email"
@@ -253,39 +270,6 @@ const CadastroClientePage: React.FC = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="telefone">Telefone Fixo</Label>
-                      <Input
-                        id="telefone"
-                        name="telefone"
-                        placeholder="(00) 0000-0000"
-                        value={formData.telefone}
-                        onChange={handleInputChange}
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="dataNascimento">Data de Nascimento</Label>
-                      <Input
-                        id="dataNascimento"
-                        name="dataNascimento"
-                        type="date"
-                        value={formData.dataNascimento}
-                        onChange={handleInputChange}
-                      />
-                    </div>
-
-                    <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="endereco">Endereço Completo</Label>
-                      <Input
-                        id="endereco"
-                        name="endereco"
-                        placeholder="Rua, número, bairro, cidade, CEP"
-                        value={formData.endereco}
-                        onChange={handleInputChange}
-                      />
-                    </div>
-
-                    <div className="space-y-2">
                       <Label htmlFor="instagram">Instagram</Label>
                       <Input
                         id="instagram"
@@ -296,28 +280,61 @@ const CadastroClientePage: React.FC = () => {
                       />
                     </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="indicacao">Como nos conheceu?</Label>
+                    <div className="space-y-2 md:col-span-2">
+                      <Label htmlFor="endereco">Endereço</Label>
                       <Input
-                        id="indicacao"
-                        name="indicacao"
-                        placeholder="Instagram, indicação, etc."
-                        value={formData.indicacao}
+                        id="endereco"
+                        name="endereco"
+                        placeholder="Rua, número, complemento"
+                        value={formData.endereco}
                         onChange={handleInputChange}
                       />
                     </div>
-                  </div>
 
-                  <div className="mt-6">
-                    <Label htmlFor="observacoes">Observações</Label>
-                    <Textarea
-                      id="observacoes"
-                      name="observacoes"
-                      placeholder="Informações adicionais sobre o cliente, preferências, alergias, etc."
-                      rows={4}
-                      value={formData.observacoes}
-                      onChange={handleInputChange}
-                    />
+                    <div className="space-y-2">
+                      <Label htmlFor="cidade">Cidade</Label>
+                      <Input
+                        id="cidade"
+                        name="cidade"
+                        placeholder="Belo Jardim"
+                        value={formData.cidade}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="estado">Estado</Label>
+                      <Input
+                        id="estado"
+                        name="estado"
+                        placeholder="PE"
+                        value={formData.estado}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="cep">CEP</Label>
+                      <Input
+                        id="cep"
+                        name="cep"
+                        placeholder="00000-000"
+                        value={formData.cep}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+
+                    <div className="space-y-2 md:col-span-2">
+                      <Label htmlFor="observacoes">Observações</Label>
+                      <Textarea
+                        id="observacoes"
+                        name="observacoes"
+                        placeholder="Informações adicionais sobre o cliente, preferências, alergias, etc."
+                        rows={4}
+                        value={formData.observacoes}
+                        onChange={handleInputChange}
+                      />
+                    </div>
                   </div>
                 </CardContent>
                 <CardFooter className="flex justify-end space-x-4">

@@ -239,7 +239,7 @@ const RegistrarPagamento: React.FC = () => {
                         <SelectContent>
                           {filteredSessions.map((session) => (
                             <SelectItem key={session.id} value={session.id}>
-                              {session.serviceType} - {formatDate(session.date)}
+                              {session.serviceType}
                             </SelectItem>
                           ))}
                         </SelectContent>

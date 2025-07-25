@@ -1,7 +1,6 @@
-import { IsEmail, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNested } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
-export class NameDto {
+export class CreateClientDto {
   @IsNotEmpty()
   @IsString()
   firstName: string;
@@ -9,9 +8,23 @@ export class NameDto {
   @IsNotEmpty()
   @IsString()
   lastName: string;
-}
 
-export class AddressDto {
+  @IsNotEmpty()
+  @IsEmail()
+  email: string;
+
+  @IsNotEmpty()
+  @IsString()
+  phone: string;
+
+  @IsOptional()
+  @IsString()
+  instagram?: string;
+
+  @IsOptional()
+  @IsString()
+  photoUrl?: string;
+
   @IsOptional()
   @IsString()
   street?: string;
@@ -27,26 +40,4 @@ export class AddressDto {
   @IsOptional()
   @IsString()
   zipCode?: string;
-}
-
-export class CreateClientDto {
-  @IsNotEmpty()
-  @IsObject()
-  @ValidateNested()
-  @Type(() => NameDto)
-  name: NameDto;
-
-  @IsNotEmpty()
-  @IsEmail()
-  email: string;
-
-  @IsNotEmpty()
-  @IsString()
-  phone: string;
-
-  @IsOptional()
-  @IsObject()
-  @ValidateNested()
-  @Type(() => AddressDto)
-  address?: AddressDto;
 } 

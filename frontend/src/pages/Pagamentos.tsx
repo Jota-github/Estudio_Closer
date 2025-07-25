@@ -592,9 +592,6 @@ const PagamentosPage: React.FC = () => {
                               {payment.session ? (
                                 <div>
                                   <div className="font-medium">{payment.session.serviceType}</div>
-                                  <div className="text-sm text-muted-foreground">
-                                    {formatDate(payment.session.date)}
-                                  </div>
                                 </div>
                               ) : (
                                 <span className="text-muted-foreground">Sem serviço vinculado</span>
@@ -737,9 +734,6 @@ const PagamentosPage: React.FC = () => {
                               {invoice.session ? (
                                 <div>
                                   <div className="font-medium">{invoice.session.serviceType}</div>
-                                  <div className="text-sm text-muted-foreground">
-                                    {formatDate(invoice.session.date)}
-                                  </div>
                                 </div>
                               ) : (
                                 <span className="text-muted-foreground">Serviço avulso</span>

@@ -24,8 +24,6 @@ export class SessionService {
   async createSession(createSessionDto: CreateSessionDto): Promise<Session> {
     const session: Session = {
       id: new SessionId(crypto.randomUUID()),
-      date: new SystemClock(new Date(createSessionDto.date)),
-      duration: createSessionDto.duration,
       status: createSessionDto.status,
       serviceType: createSessionDto.serviceType,
       photoDeliveryStatus: createSessionDto.photoDeliveryStatus || EPhotoDeliveryStatus.NOT_DELIVERED,

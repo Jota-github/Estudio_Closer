@@ -53,14 +53,11 @@ export const mockClients = [
 export const mockSessions = [
   {
     id: "sess_1",
-    date: "2025-01-20T10:00:00Z",
-    duration: 120,
     status: SessionStatus.COMPLETED,
     serviceType: ServiceType.NEWBORN,
     photoDeliveryStatus: PhotoDeliveryStatus.NOT_DELIVERED,
     clientId: "1",
     client: mockClients[0],
-    location: "Estúdio Principal",
     notes: "Sessão newborn para bebê de 15 dias",
     totalPhotos: 50,
     deliveredPhotos: 0,
@@ -69,51 +66,42 @@ export const mockSessions = [
   },
   {
     id: "sess_2",
-    date: "2025-01-18T14:00:00Z",
-    duration: 90,
     status: SessionStatus.COMPLETED,
     serviceType: ServiceType.BOOK,
     photoDeliveryStatus: PhotoDeliveryStatus.DELIVERED,
     clientId: "2",
     client: mockClients[1],
-    location: "Parque da Cidade",
     notes: "Book fotográfico externo",
-    totalPhotos: 30,
-    deliveredPhotos: 30,
-    price: 500,
-    createdAt: "2025-01-10T15:30:00Z"
+    totalPhotos: 80,
+    deliveredPhotos: 80,
+    price: 600,
+    createdAt: "2025-01-10T08:00:00Z"
   },
   {
     id: "sess_3",
-    date: "2025-01-25T16:00:00Z",
-    duration: 180,
-    status: SessionStatus.COMPLETED,
+    status: SessionStatus.PENDING,
     serviceType: ServiceType.CASAMENTO,
     photoDeliveryStatus: PhotoDeliveryStatus.NOT_DELIVERED,
     clientId: "3",
     client: mockClients[2],
-    location: "Igreja São José",
-    notes: "Casamento completo com cerimônia e festa",
+    notes: "Casamento civil",
     totalPhotos: 200,
     deliveredPhotos: 0,
     price: 2500,
-    createdAt: "2025-01-05T11:20:00Z"
+    createdAt: "2025-01-12T16:00:00Z"
   },
   {
     id: "sess_4",
-    date: "2025-01-12T13:00:00Z",
-    duration: 60,
     status: SessionStatus.COMPLETED,
-    serviceType: ServiceType.ENSAIO_FAMILIA,
-    photoDeliveryStatus: PhotoDeliveryStatus.PARTIAL_DELIVERED,
+    serviceType: ServiceType.ENSAIO_GESTANTE,
+    photoDeliveryStatus: PhotoDeliveryStatus.DELIVERED,
     clientId: "1",
     client: mockClients[0],
-    location: "Estúdio Principal",
-    notes: "Ensaio família com 2 crianças",
+    notes: "Ensaio gestante aos 8 meses",
     totalPhotos: 40,
-    deliveredPhotos: 20,
-    price: 400,
-    createdAt: "2025-01-08T10:15:00Z"
+    deliveredPhotos: 40,
+    price: 450,
+    createdAt: "2024-12-20T10:00:00Z"
   }
 ];
 

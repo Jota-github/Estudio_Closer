@@ -14,7 +14,6 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SessionService = void 0;
 const common_1 = require("@nestjs/common");
-const SystemClock_1 = require("../../shared/Session/vo/SystemClock");
 const SessionId_1 = require("../../shared/Session/vo/SessionId");
 const EPhotoDeliveryStatus_1 = require("../../shared/Session/enums/EPhotoDeliveryStatus");
 const SESSION_REPOSITORY = 'SESSION_REPOSITORY';
@@ -25,8 +24,6 @@ let SessionService = exports.SessionService = class SessionService {
     async createSession(createSessionDto) {
         const session = {
             id: new SessionId_1.SessionId(crypto.randomUUID()),
-            date: new SystemClock_1.SystemClock(new Date(createSessionDto.date)),
-            duration: createSessionDto.duration,
             status: createSessionDto.status,
             serviceType: createSessionDto.serviceType,
             photoDeliveryStatus: createSessionDto.photoDeliveryStatus || EPhotoDeliveryStatus_1.EPhotoDeliveryStatus.NOT_DELIVERED,

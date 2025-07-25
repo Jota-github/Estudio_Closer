@@ -8,52 +8,11 @@ export declare class ReportService {
             totalPending: number;
             totalCancelled: number;
             totalRefunded: number;
-            count: number;
+            count: any;
         };
-        payments: {
-            id: string;
-            amount: number;
-            status: string;
-            method: string;
-            dueDate: Date;
-            client: {
-                firstName: string;
-                lastName: string;
-                street: string;
-                city: string;
-                state: string;
-                zipCode: string;
-                email: string;
-                phone: string;
-                id: string;
-                createdAt: Date;
-                updatedAt: Date;
-            };
-            session: {
-                id: string;
-                createdAt: Date;
-                updatedAt: Date;
-                date: Date;
-                duration: number;
-                status: string;
-                serviceType: string;
-                photoDeliveryStatus: string;
-                clientId: string;
-            };
-            createdAt: Date;
-        }[];
+        payments: any;
     }>;
-    generateClientReport(): Promise<{
-        id: string;
-        name: string;
-        email: string;
-        phone: string;
-        totalSessions: number;
-        completedSessions: number;
-        totalRevenue: number;
-        averageSessionValue: number;
-        lastSession: Date;
-    }[]>;
+    generateClientReport(): Promise<any>;
     generateServiceReport(): Promise<{
         serviceType: string;
         totalSessions: number;

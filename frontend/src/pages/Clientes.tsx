@@ -4,7 +4,7 @@ import { ScrollHeader } from "../components/scroll-header"
 import { Input } from "../components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select"
-import { UserCircle, Search, Plus, Edit } from "lucide-react"
+import { UserCircle, Search, Plus, Edit, Trash2 } from "lucide-react"
 import Link from 'next/link'
 import { ApiService } from "../services/api"
 import { PaymentStatus, PhotoDeliveryStatus } from "../types"
@@ -70,6 +70,17 @@ const ClientesPage: React.FC = () => {
     
     return nameMatch || emailMatch;
   });
+
+  const handleDeleteClient = async (clientId: string) => {
+    if (window.confirm('Tem certeza que deseja excluir este cliente? Esta ação não pode ser desfeita.')) {
+      try {
+        await ApiService.deleteClient(clientId);
+        setClients((prev) => prev.filter((c) => c.id !== clientId));
+      } catch (error) {
+        alert('Erro ao excluir cliente.');
+      }
+    }
+  };
 
   if (loading) {
     return (
@@ -171,7 +182,6 @@ const ClientesPage: React.FC = () => {
                 <TableRow className="border-b border-border hover:bg-muted/50">
                   <TableHead className="text-foreground font-semibold">Cliente</TableHead>
                   <TableHead className="text-foreground font-semibold">Último Serviço</TableHead>
-                  <TableHead className="text-foreground font-semibold">Data</TableHead>
                   <TableHead className="text-foreground font-semibold">Valor</TableHead>
                   <TableHead className="text-foreground font-semibold">Status Pagamento</TableHead>
                   <TableHead className="text-foreground font-semibold">Fotos</TableHead>
@@ -181,7 +191,7 @@ const ClientesPage: React.FC = () => {
               <TableBody>
                 {filteredClients.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                       {loading ? 'Carregando...' : 'Nenhum cliente encontrado'}
                     </TableCell>
                   </TableRow>
@@ -218,13 +228,6 @@ const ClientesPage: React.FC = () => {
                             <span className="text-muted-foreground italic">Nenhum serviço</span>
                           )}
                         </TableCell>
-                        <TableCell className="text-foreground">
-                          {lastSession?.date ? (
-                            formatDate(lastSession.date)
-                          ) : (
-                            <span className="text-muted-foreground">-</span>
-                          )}
-                        </TableCell>
                         <TableCell className="text-foreground font-medium">
                           {lastPayment?.amount ? (
                             `R$ ${lastPayment.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`
@@ -256,15 +259,21 @@ const ClientesPage: React.FC = () => {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex gap-2 justify-end">
+                            <Link href={`/clientes/${client.id}/editar`}>
                             <Button size="sm" variant="outline">
                               <Edit className="h-3 w-3 mr-1" />
                               Editar
                             </Button>
+                            </Link>
                             <Link href={`/clientes/${client.id}`}>
                               <Button variant="ghost" size="sm">
                                 Ver detalhes
                               </Button>
                             </Link>
+                            <Button size="sm" variant="destructive" onClick={() => handleDeleteClient(client.id)}>
+                              <Trash2 className="h-3 w-3 mr-1" />
+                              Excluir
+                            </Button>
                           </div>
                         </TableCell>
                       </TableRow>
