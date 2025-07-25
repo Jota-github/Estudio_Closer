@@ -32,7 +32,7 @@ let ClientController = exports.ClientController = class ClientController {
                 include: {
                     sessions: {
                         take: 1,
-                        orderBy: { date: 'desc' }
+                        orderBy: { createdAt: 'desc' }
                     },
                     payments: {
                         take: 1,
@@ -58,7 +58,7 @@ let ClientController = exports.ClientController = class ClientController {
                     include: {
                         payment: true
                     },
-                    orderBy: { date: 'desc' }
+                    orderBy: { createdAt: 'desc' }
                 },
                 payments: {
                     orderBy: { createdAt: 'desc' }
