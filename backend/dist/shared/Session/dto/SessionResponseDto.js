@@ -5,8 +5,6 @@ class SessionResponseDto {
     static fromDomain(session) {
         return {
             id: session.id.value,
-            date: session.date.value,
-            duration: session.duration,
             status: session.status,
             serviceType: session.serviceType,
             photoDeliveryStatus: session.photoDeliveryStatus,

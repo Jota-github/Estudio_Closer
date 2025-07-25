@@ -55,7 +55,7 @@ let DashboardController = exports.DashboardController = class DashboardControlle
             include: {
                 sessions: {
                     take: 1,
-                    orderBy: { date: 'desc' }
+                    orderBy: { createdAt: 'desc' }
                 },
                 payments: {
                     take: 1,
@@ -88,14 +88,13 @@ let DashboardController = exports.DashboardController = class DashboardControlle
     async getUpcomingSessions() {
         return this.prisma.session.findMany({
             where: {
-                status: 'SCHEDULED',
-                date: { gte: new Date() }
+                status: 'SCHEDULED'
             },
             include: {
                 client: true,
                 payment: true
             },
-            orderBy: { date: 'asc' },
+            orderBy: { createdAt: 'desc' },
             take: 10
         });
     }
@@ -115,7 +114,7 @@ let DashboardController = exports.DashboardController = class DashboardControlle
         startOfMonth.setHours(0, 0, 0, 0);
         return this.prisma.session.count({
             where: {
-                date: { gte: startOfMonth }
+                createdAt: { gte: startOfMonth }
             }
         });
     }

@@ -35,7 +35,7 @@ import { UpdateClientDto } from '../../shared/Client/dto/UpdateClientDto';
           include: {
             sessions: {
               take: 1,
-              orderBy: { date: 'desc' }
+              orderBy: { createdAt: 'desc' }
             },
             payments: {
               take: 1,
@@ -64,7 +64,7 @@ import { UpdateClientDto } from '../../shared/Client/dto/UpdateClientDto';
             include: {
               payment: true
             },
-            orderBy: { date: 'desc' }
+            orderBy: { createdAt: 'desc' }
           },
           payments: {
             orderBy: { createdAt: 'desc' }

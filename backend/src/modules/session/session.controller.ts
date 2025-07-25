@@ -62,7 +62,7 @@ export class SessionController {
           client: true,
           payment: true
         },
-        orderBy: { date: 'desc' }
+        orderBy: { createdAt: 'desc' }
       }),
       this.prisma.session.count({ where })
     ]);

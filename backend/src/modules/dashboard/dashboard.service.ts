@@ -80,7 +80,7 @@ export class DashboardService {
       include: {
         sessions: {
           take: 1,
-          orderBy: { date: 'desc' }
+          orderBy: { createdAt: 'desc' }
         },
         payments: {
           take: 1,
@@ -122,7 +122,7 @@ export class DashboardService {
         client: true,
         payment: true
       },
-      orderBy: { date: 'asc' },
+      orderBy: { createdAt: 'desc' },
       take: 10
     });
   }
