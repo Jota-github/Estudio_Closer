@@ -12,10 +12,10 @@ Sistema completo de gerenciamento para estúdio fotográfico, incluindo controle
 ### Configuração Inicial
 
 1. **Clone o repositório:**
-   ```bash
+    ```bash
    git clone <repository-url>
    cd Closer
-   ```
+    ```
 
 2. **Configure as variáveis de ambiente:**
     ```bash

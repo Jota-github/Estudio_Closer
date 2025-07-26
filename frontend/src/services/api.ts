@@ -1,12 +1,5 @@
 import axios from 'axios';
 import { DashboardStats, SessionFilters } from './interfaces';
-import { 
-  USE_MOCK_DATA, 
-  mockClients, 
-  mockSessions, 
-  mockPayments, 
-  mockDashboardStats 
-} from './mockData';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3244';
 
@@ -22,11 +15,6 @@ export type { DashboardStats };
 export class ApiService {
   // Dashboard endpoints
   static async getDashboardStats(): Promise<DashboardStats> {
-    if (USE_MOCK_DATA) {
-      // Simulate network delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-      return mockDashboardStats;
-    }
     const response = await api.get<DashboardStats>('/dashboard/stats');
     return response.data;
   }
@@ -58,15 +46,6 @@ export class ApiService {
   }
 
   static async getAllClients(page = 1, limit = 10) {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return {
-        clients: mockClients,
-        total: mockClients.length,
-        page,
-        limit
-      };
-    }
     const response = await api.get(`/clients?page=${page}&limit=${limit}`);
     return response.data;
   }
@@ -153,31 +132,12 @@ export class ApiService {
   }
 
   static async getAllSessions(filters?: SessionFilters & { page?: number; limit?: number }) {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 400));
-      let filteredSessions = [...mockSessions];
-      
-      if (filters?.status) {
-        filteredSessions = filteredSessions.filter(session => session.status === filters.status);
-      }
-      if (filters?.serviceType) {
-        filteredSessions = filteredSessions.filter(session => session.serviceType === filters.serviceType);
-      }
-      if (filters?.photoDeliveryStatus) {
-        filteredSessions = filteredSessions.filter(session => session.photoDeliveryStatus === filters.photoDeliveryStatus);
-      }
-      
-      return {
-        sessions: filteredSessions,
-        data: filteredSessions,
-        total: filteredSessions.length,
-        page: filters?.page || 1,
-        limit: filters?.limit || 100
-      };
-    }
-    
     const params = new URLSearchParams();
+    
     if (filters?.status) params.append('status', filters.status);
+    if (filters?.serviceType) params.append('serviceType', filters.serviceType);
+    if (filters?.clientId) params.append('clientId', filters.clientId);
+
     if (filters?.page) params.append('page', filters.page.toString());
     if (filters?.limit) params.append('limit', filters.limit.toString());
     
@@ -202,46 +162,13 @@ export class ApiService {
 
   // Payment endpoints
   static async getAllPayments(page = 1, limit = 10, status?: string) {
-    console.log('🔍 [API DEBUG] getAllPayments chamado com:', { page, limit, status, USE_MOCK_DATA });
-    
-    if (USE_MOCK_DATA) {
-      console.log('📝 [API DEBUG] Usando dados mock');
-      await new Promise(resolve => setTimeout(resolve, 350));
-      let filteredPayments = [...mockPayments];
-      
-      if (status) {
-        filteredPayments = filteredPayments.filter(payment => payment.status === status);
-      }
-      
-      console.log('✅ [API DEBUG] Retornando dados mock:', filteredPayments.length, 'payments');
-      return {
-        payments: filteredPayments,
-        data: filteredPayments,
-        total: filteredPayments.length,
-        page,
-        limit
-      };
-    }
-    
-    console.log('🌐 [API DEBUG] Fazendo requisição para API real:', `${API_BASE_URL}/payments`);
-    
-    try {
     const params = new URLSearchParams();
     params.append('page', page.toString());
     params.append('limit', limit.toString());
     if (status) params.append('status', status);
     
-      const url = `/payments?${params.toString()}`;
-      console.log('🔗 [API DEBUG] URL da requisição:', url);
-      
-      const response = await api.get(url);
-      console.log('✅ [API DEBUG] Resposta da API:', response.status, response.data);
-      
+    const response = await api.get(`/payments?${params.toString()}`);
     return response.data;
-    } catch (error) {
-      console.error('❌ [API DEBUG] Erro na requisição:', error);
-      throw error;
-    }
   }
 
   static async getPaymentById(id: string) {
@@ -263,22 +190,22 @@ export class ApiService {
   }
 
   static async getTotalAmountPending(): Promise<{ totalAmount: number }> {
-    const response = await api.get<{ totalAmount: number }>('/payments/total-amount-pending');
+    const response = await api.get<{ totalAmount: number }>('/payments/stats/pending-amount');
     return response.data;
   }
 
   static async getTotalAmountPaid(): Promise<{ totalAmount: number }> {
-    const response = await api.get<{ totalAmount: number }>('/payments/total-amount-paid');
+    const response = await api.get<{ totalAmount: number }>('/payments/stats/paid-amount');
     return response.data;
   }
 
   static async getTotalAmountCancelled(): Promise<{ totalAmount: number }> {
-    const response = await api.get<{ totalAmount: number }>('/payments/total-amount-cancelled');
+    const response = await api.get<{ totalAmount: number }>('/payments/stats/cancelled-amount');
     return response.data;
   }
 
   static async getTotalAmountRefunded(): Promise<{ totalAmount: number }> {
-    const response = await api.get<{ totalAmount: number }>('/payments/total-amount-refunded');
+    const response = await api.get<{ totalAmount: number }>('/payments/stats/refunded-amount');
     return response.data;
   }
 
@@ -289,57 +216,6 @@ export class ApiService {
 
   // Invoice endpoints
   static async getAllInvoices(page = 1, limit = 10, status?: string) {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      // Mock invoices data
-      const mockInvoices = [
-        {
-          id: "inv_1",
-          number: "FAT-2025-001",
-          clientId: "1",
-          sessionId: "sess_1",
-          amount: 800,
-          currency: "BRL",
-          issueDate: "2025-01-15",
-          dueDate: "2025-01-30",
-          status: "PAID",
-          description: "Sessão Newborn - Maria Silva",
-          client: mockClients[0],
-          session: mockSessions[0],
-          createdAt: "2025-01-15T09:30:00Z",
-          paidAt: "2025-01-16T14:20:00Z"
-        },
-        {
-          id: "inv_2",
-          number: "FAT-2025-002",
-          clientId: "3",
-          sessionId: "sess_3",
-          amount: 2500,
-          currency: "BRL",
-          issueDate: "2025-01-05",
-          dueDate: "2025-01-20",
-          status: "OVERDUE",
-          description: "Casamento Completo - Ana Costa",
-          client: mockClients[2],
-          session: mockSessions[2],
-          createdAt: "2025-01-05T11:45:00Z"
-        }
-      ];
-      
-      let filteredInvoices = [...mockInvoices];
-      if (status) {
-        filteredInvoices = filteredInvoices.filter(invoice => invoice.status === status);
-      }
-      
-      return {
-        invoices: filteredInvoices,
-        data: filteredInvoices,
-        total: filteredInvoices.length,
-        page,
-        limit
-      };
-    }
-    
     const params = new URLSearchParams();
     params.append('page', page.toString());
     params.append('limit', limit.toString());
@@ -372,7 +248,7 @@ export class ApiService {
   }
 
   static async downloadInvoicePDF(id: string) {
-    const response = await api.get(`/invoices/${id}/pdf`, { responseType: 'blob' });
+    const response = await api.get(`/invoices/${id}/download`, { responseType: 'blob' });
     return response.data;
   }
 
@@ -386,7 +262,7 @@ export class ApiService {
     return response.data;
   }
 
-  // Update session status
+  // Session management
   static async updateSessionStatus(id: string, status: string) {
     const response = await api.patch(`/sessions/${id}/status`, { status });
     return response.data;
@@ -397,7 +273,7 @@ export class ApiService {
     return response.data;
   }
 
-  // Reports endpoints
+  // Report endpoints
   static async getRevenueByMonth(year?: number) {
     const params = year ? `?year=${year}` : '';
     const response = await api.get(`/reports/revenue-by-month${params}`);
@@ -420,73 +296,76 @@ export class ApiService {
   }
 
   static async exportReportPDF(reportType: string, params?: any) {
-    const response = await api.post(`/reports/export/pdf`, { reportType, params }, { responseType: 'blob' });
+    const response = await api.post('/reports/export/pdf', { reportType, params }, { responseType: 'blob' });
     return response.data;
   }
 
   static async exportReportExcel(reportType: string, params?: any) {
-    const response = await api.post(`/reports/export/excel`, { reportType, params }, { responseType: 'blob' });
+    const response = await api.post('/reports/export/excel', { reportType, params }, { responseType: 'blob' });
     return response.data;
   }
 
-  // Configuration endpoints
+  // System configuration
   static async getSystemConfig() {
-    const response = await api.get('/config/system');
+    const response = await api.get('/system/config');
     return response.data;
   }
 
   static async updateSystemConfig(config: any) {
-    const response = await api.put('/config/system', config);
+    const response = await api.put('/system/config', config);
     return response.data;
   }
 
+  // Service types
   static async getServiceTypes() {
-    const response = await api.get('/config/service-types');
+    const response = await api.get('/service-types');
     return response.data;
   }
 
   static async createServiceType(serviceType: any) {
-    const response = await api.post('/config/service-types', serviceType);
+    const response = await api.post('/service-types', serviceType);
     return response.data;
   }
 
   static async updateServiceType(id: string, serviceType: any) {
-    const response = await api.put(`/config/service-types/${id}`, serviceType);
+    const response = await api.put(`/service-types/${id}`, serviceType);
     return response.data;
   }
 
   static async deleteServiceType(id: string) {
-    const response = await api.delete(`/config/service-types/${id}`);
+    const response = await api.delete(`/service-types/${id}`);
     return response.data;
   }
 
+  // User management
   static async getUsers() {
-    const response = await api.get('/config/users');
+    const response = await api.get('/users');
     return response.data;
   }
 
   static async createUser(user: any) {
-    const response = await api.post('/config/users', user);
+    const response = await api.post('/users', user);
     return response.data;
   }
 
   static async updateUser(id: string, user: any) {
-    const response = await api.put(`/config/users/${id}`, user);
+    const response = await api.put(`/users/${id}`, user);
     return response.data;
   }
 
   static async deleteUser(id: string) {
-    const response = await api.delete(`/config/users/${id}`);
+    const response = await api.delete(`/users/${id}`);
     return response.data;
   }
 
+  // Email templates
   static async getEmailTemplates() {
-    const response = await api.get('/config/email-templates');
+    const response = await api.get('/email-templates');
     return response.data;
   }
 
   static async updateEmailTemplates(templates: any) {
-    const response = await api.put('/config/email-templates', templates);
+    const response = await api.put('/email-templates', templates);
     return response.data;
   }
 }

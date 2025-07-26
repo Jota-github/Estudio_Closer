@@ -177,50 +177,38 @@ let ReportController = exports.ReportController = class ReportController {
                 : 0
         };
     }
-    async exportReportToPdf({ reportType, params }, res) {
-        let reportData = {};
-        switch (reportType) {
-            case 'revenue':
-                reportData = await this.getRevenueByMonth(params.year);
-                break;
-            case 'clients':
-                reportData = await this.getTopClients(params.limit);
-                break;
-            case 'services':
-                reportData = await this.getServiceTypeStats();
-                break;
-            default:
-                reportData = await this.getSystemMetrics();
-        }
-        const pdfContent = `
-      RELATÓRIO ${reportType.toUpperCase()}
-      Gerado em: ${new Date().toLocaleDateString('pt-BR')}
-      
-      ${JSON.stringify(reportData, null, 2)}
-    `;
+    async exportReportToPdf({ params }, res) {
+        const [revenueData, serviceTypeData, topClients, metrics] = await Promise.all([
+            this.getRevenueByMonth(params?.year),
+            this.getServiceTypeStats(),
+            this.getTopClients('10'),
+            this.getSystemMetrics()
+        ]);
+        const pdfContent = `RELATÓRIO GERAL\nGerado em: ${new Date().toLocaleDateString('pt-BR')}\n\n--- Receita por Mês ---\n${JSON.stringify(revenueData, null, 2)}\n\n--- Estatísticas de Serviços ---\n${JSON.stringify(serviceTypeData, null, 2)}\n\n--- Top Clientes ---\n${JSON.stringify(topClients, null, 2)}\n\n--- Métricas do Sistema ---\n${JSON.stringify(metrics, null, 2)}\n`;
         res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', `attachment; filename="relatorio-${reportType}.pdf"`);
+        res.setHeader('Content-Disposition', `attachment; filename="relatorio-geral.pdf"`);
         res.send(Buffer.from(pdfContent, 'utf-8'));
     }
-    async exportReportToExcel({ reportType, params }, res) {
-        let reportData = {};
-        switch (reportType) {
-            case 'revenue':
-                reportData = await this.getRevenueByMonth(params.year);
-                break;
-            case 'clients':
-                reportData = await this.getTopClients(params.limit);
-                break;
-            case 'services':
-                reportData = await this.getServiceTypeStats();
-                break;
-            default:
-                reportData = await this.getSystemMetrics();
+    async exportReportToExcel({ params }, res) {
+        const [revenueData, serviceTypeData, topClients, metrics] = await Promise.all([
+            this.getRevenueByMonth(params?.year),
+            this.getServiceTypeStats(),
+            this.getTopClients('10'),
+            this.getSystemMetrics()
+        ]);
+        function toCSV(arr, columns) {
+            const header = columns.join(',');
+            const rows = arr.map(obj => columns.map(col => JSON.stringify(obj[col] ?? '')).join(','));
+            return [header, ...rows].join('\n');
         }
-        const csvContent = `data:text/csv;charset=utf-8,${JSON.stringify(reportData)}`;
-        res.setHeader('Content-Type', 'application/vnd.ms-excel');
-        res.setHeader('Content-Disposition', `attachment; filename="relatorio-${reportType}.xlsx"`);
-        res.send(Buffer.from(csvContent, 'utf-8'));
+        const revenueCSV = toCSV(revenueData, ['month', 'monthName', 'revenue', 'count']);
+        const serviceCSV = toCSV(serviceTypeData, ['serviceType', 'count', 'revenue', 'averageValue']);
+        const clientsCSV = toCSV(topClients, ['name', 'email', 'phone', 'totalSessions', 'completedSessions', 'totalRevenue', 'averageSessionValue']);
+        const metricsCSV = Object.entries(metrics).map(([k, v]) => `${k},${v}`).join('\n');
+        const fullCSV = `Receita por Mês\n${revenueCSV}\n\nEstatísticas de Serviços\n${serviceCSV}\n\nTop Clientes\n${clientsCSV}\n\nMétricas do Sistema\nchave,valor\n${metricsCSV}\n`;
+        res.setHeader('Content-Type', 'text/csv');
+        res.setHeader('Content-Disposition', `attachment; filename="relatorio-geral.csv"`);
+        res.send(Buffer.from(fullCSV, 'utf-8'));
     }
 };
 __decorate([

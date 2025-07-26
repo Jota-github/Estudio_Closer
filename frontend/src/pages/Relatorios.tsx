@@ -135,16 +135,29 @@ const RelatoriosPage: React.FC = () => {
 
   const handleExportPDF = async () => {
     try {
+      // Preparar parâmetros de data
+      let yearParam: number | undefined;
+      let startDateParam: string | undefined;
+      let endDateParam: string | undefined;
+
+      if (periodFilter === 'custom' && dateFrom && dateTo) {
+        startDateParam = dateFrom;
+        endDateParam = dateTo;
+      } else {
+        yearParam = new Date().getFullYear();
+      }
+
       const params = {
-        period: periodFilter,
-        dateFrom,
-        dateTo
+        year: yearParam,
+        startDate: startDateParam,
+        endDate: endDateParam
       };
+      
       const pdfBlob = await ApiService.exportReportPDF('general', params);
       const url = window.URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `relatorio-${new Date().toISOString().split('T')[0]}.pdf`;
+      a.download = `relatorio-geral-${new Date().toISOString().split('T')[0]}.pdf`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
@@ -156,16 +169,29 @@ const RelatoriosPage: React.FC = () => {
 
   const handleExportExcel = async () => {
     try {
+      // Preparar parâmetros de data
+      let yearParam: number | undefined;
+      let startDateParam: string | undefined;
+      let endDateParam: string | undefined;
+
+      if (periodFilter === 'custom' && dateFrom && dateTo) {
+        startDateParam = dateFrom;
+        endDateParam = dateTo;
+      } else {
+        yearParam = new Date().getFullYear();
+      }
+
       const params = {
-        period: periodFilter,
-        dateFrom,
-        dateTo
+        year: yearParam,
+        startDate: startDateParam,
+        endDate: endDateParam
       };
+      
       const excelBlob = await ApiService.exportReportExcel('general', params);
       const url = window.URL.createObjectURL(excelBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `relatorio-${new Date().toISOString().split('T')[0]}.xlsx`;
+      a.download = `relatorio-geral-${new Date().toISOString().split('T')[0]}.csv`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);

@@ -218,24 +218,53 @@ export class ReportController {
     @Body() { params }: { reportType: string; params: any },
     @Res() res: Response
   ) {
-    // Buscar todos os dados relevantes
+    // Buscar todos os dados relevantes com os parâmetros corretos
     const [
       revenueData,
       serviceTypeData,
       topClients,
       metrics
     ] = await Promise.all([
-      this.getRevenueByMonth(params?.year),
+      this.getRevenueByMonth(params?.year?.toString(), params?.startDate, params?.endDate),
       this.getServiceTypeStats(),
       this.getTopClients('10'),
       this.getSystemMetrics()
     ]);
 
-    // Montar texto estruturado
-    const pdfContent = `RELATÓRIO GERAL\nGerado em: ${new Date().toLocaleDateString('pt-BR')}\n\n--- Receita por Mês ---\n${JSON.stringify(revenueData, null, 2)}\n\n--- Estatísticas de Serviços ---\n${JSON.stringify(serviceTypeData, null, 2)}\n\n--- Top Clientes ---\n${JSON.stringify(topClients, null, 2)}\n\n--- Métricas do Sistema ---\n${JSON.stringify(metrics, null, 2)}\n`;
+    // Montar texto estruturado com formatação melhorada
+    const pdfContent = `RELATÓRIO GERAL - ESTÚDIO CLOSER
+Gerado em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}
+
+================================================================================
+RECEITA POR MÊS (${params?.year || 'Ano Atual'})
+================================================================================
+${revenueData.map(item => `${item.monthName}: R$ ${item.revenue.toLocaleString('pt-BR')} (${item.count} sessões)`).join('\n')}
+
+================================================================================
+ESTATÍSTICAS DE SERVIÇOS
+================================================================================
+${serviceTypeData.map(item => `${item.serviceType}: ${item.count} sessões, R$ ${item.revenue.toLocaleString('pt-BR')}, Média: R$ ${item.averageValue.toLocaleString('pt-BR')}`).join('\n')}
+
+================================================================================
+TOP 10 CLIENTES
+================================================================================
+${topClients.map((client, index) => `${index + 1}. ${client.name} - ${client.totalSessions} sessões, R$ ${client.totalRevenue.toLocaleString('pt-BR')}`).join('\n')}
+
+================================================================================
+MÉTRICAS DO SISTEMA
+================================================================================
+Total de Clientes: ${metrics.totalClients}
+Total de Sessões: ${metrics.totalSessions}
+Receita Total: R$ ${metrics.totalRevenue.toLocaleString('pt-BR')}
+Pagamentos Pendentes: ${metrics.pendingPayments}
+Pagamentos em Atraso: ${metrics.overduePayments}
+Sessões Recentes (30 dias): ${metrics.recentSessions}
+Crescimento Mensal: ${metrics.monthlyGrowth}%
+Valor Médio por Sessão: R$ ${metrics.averageSessionValue.toLocaleString('pt-BR')}
+`;
 
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="relatorio-geral.pdf"`);
+    res.setHeader('Content-Disposition', `attachment; filename="relatorio-geral-${new Date().toISOString().split('T')[0]}.pdf"`);
     res.send(Buffer.from(pdfContent, 'utf-8'));
   }
 
@@ -244,34 +273,57 @@ export class ReportController {
     @Body() { params }: { reportType: string; params: any },
     @Res() res: Response
   ) {
-    // Buscar todos os dados relevantes
+    // Buscar todos os dados relevantes com os parâmetros corretos
     const [
       revenueData,
       serviceTypeData,
       topClients,
       metrics
     ] = await Promise.all([
-      this.getRevenueByMonth(params?.year),
+      this.getRevenueByMonth(params?.year?.toString(), params?.startDate, params?.endDate),
       this.getServiceTypeStats(),
       this.getTopClients('10'),
       this.getSystemMetrics()
     ]);
 
-    // Montar CSVs separados
+    // Montar CSVs separados com formatação melhorada
     function toCSV(arr: any[], columns: string[]): string {
       const header = columns.join(',');
-      const rows = arr.map(obj => columns.map(col => JSON.stringify(obj[col] ?? '')).join(','));
+      const rows = arr.map(obj => columns.map(col => {
+        const value = obj[col] ?? '';
+        // Escapar vírgulas e aspas no CSV
+        if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
+          return `"${value.replace(/"/g, '""')}"`;
+        }
+        return value;
+      }).join(','));
       return [header, ...rows].join('\n');
     }
+
     const revenueCSV = toCSV(revenueData, ['month','monthName','revenue','count']);
     const serviceCSV = toCSV(serviceTypeData, ['serviceType','count','revenue','averageValue']);
     const clientsCSV = toCSV(topClients, ['name','email','phone','totalSessions','completedSessions','totalRevenue','averageSessionValue']);
     const metricsCSV = Object.entries(metrics).map(([k,v]) => `${k},${v}`).join('\n');
 
-    const fullCSV = `Receita por Mês\n${revenueCSV}\n\nEstatísticas de Serviços\n${serviceCSV}\n\nTop Clientes\n${clientsCSV}\n\nMétricas do Sistema\nchave,valor\n${metricsCSV}\n`;
+    const fullCSV = `RELATÓRIO GERAL - ESTÚDIO CLOSER
+Gerado em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}
 
-    res.setHeader('Content-Type', 'text/csv');
-    res.setHeader('Content-Disposition', `attachment; filename="relatorio-geral.csv"`);
+RECEITA POR MÊS (${params?.year || 'Ano Atual'})
+${revenueCSV}
+
+ESTATÍSTICAS DE SERVIÇOS
+${serviceCSV}
+
+TOP 10 CLIENTES
+${clientsCSV}
+
+MÉTRICAS DO SISTEMA
+chave,valor
+${metricsCSV}
+`;
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="relatorio-geral-${new Date().toISOString().split('T')[0]}.csv"`);
     res.send(Buffer.from(fullCSV, 'utf-8'));
   }
 } 

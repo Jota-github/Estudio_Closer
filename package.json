@@ -30,5 +30,8 @@
     "management"
   ],
   "author": "Estudio Closer",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@nestjs/mapped-types": "^2.1.0"
+  }
 }

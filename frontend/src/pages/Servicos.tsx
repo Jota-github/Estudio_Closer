@@ -346,7 +346,7 @@ const ServicosPage: React.FC = () => {
                         <TableCell>
                           <div>
                             <div className="font-medium text-foreground">{getServiceTypeLabel(session.serviceType)}</div>
-                          </div>
+                      </div>
                         </TableCell>
                         <TableCell>
                           <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getSessionStatusColor(session.status)}`}>

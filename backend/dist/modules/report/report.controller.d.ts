@@ -26,11 +26,11 @@ export declare class ReportController {
         monthlyGrowth: number;
         averageSessionValue: number;
     }>;
-    exportReportToPdf({ reportType, params }: {
+    exportReportToPdf({ params }: {
         reportType: string;
         params: any;
     }, res: Response): Promise<void>;
-    exportReportToExcel({ reportType, params }: {
+    exportReportToExcel({ params }: {
         reportType: string;
         params: any;
     }, res: Response): Promise<void>;

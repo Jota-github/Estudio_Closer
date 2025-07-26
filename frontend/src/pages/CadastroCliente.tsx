@@ -121,7 +121,7 @@ const CadastroClientePage: React.FC = () => {
       const lastName = nameParts.slice(1).join(' ') || firstName
 
       const clientData = {
-        firstName,
+          firstName,
         lastName,
         email: formData.email,
         phone: formData.celular,
@@ -322,18 +322,18 @@ const CadastroClientePage: React.FC = () => {
                         value={formData.cep}
                         onChange={handleInputChange}
                       />
-                    </div>
+                  </div>
 
                     <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="observacoes">Observações</Label>
-                      <Textarea
-                        id="observacoes"
-                        name="observacoes"
-                        placeholder="Informações adicionais sobre o cliente, preferências, alergias, etc."
-                        rows={4}
-                        value={formData.observacoes}
-                        onChange={handleInputChange}
-                      />
+                    <Label htmlFor="observacoes">Observações</Label>
+                    <Textarea
+                      id="observacoes"
+                      name="observacoes"
+                      placeholder="Informações adicionais sobre o cliente, preferências, alergias, etc."
+                      rows={4}
+                      value={formData.observacoes}
+                      onChange={handleInputChange}
+                    />
                     </div>
                   </div>
                 </CardContent>
