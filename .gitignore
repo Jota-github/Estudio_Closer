@@ -3,6 +3,10 @@
 /node_modules
 /build
 
+# Next.js build artifacts
+frontend/.next/
+frontend/out/
+
 # Logs
 logs
 *.log
