@@ -85,8 +85,8 @@ export class ApiService {
   }
 
   static async createClient(clientData: {
-    firstName: string;
-    lastName: string;
+      firstName: string;
+      lastName: string;
     email: string;
     phone: string;
     instagram?: string | null;
@@ -295,13 +295,8 @@ export class ApiService {
     return response.data;
   }
 
-  static async exportReportPDF(reportType: string, params?: any) {
-    const response = await api.post('/reports/export/pdf', { reportType, params }, { responseType: 'blob' });
-    return response.data;
-  }
-
-  static async exportReportExcel(reportType: string, params?: any) {
-    const response = await api.post('/reports/export/excel', { reportType, params }, { responseType: 'blob' });
+  static async getResumoRelatorio() {
+    const response = await api.get('/reports/resumo');
     return response.data;
   }
 

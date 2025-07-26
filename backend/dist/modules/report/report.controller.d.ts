@@ -1,8 +1,12 @@
 import { PrismaService } from '../../repositories/PrismaService';
-import { Response } from 'express';
+import { ReportService } from './report.service';
 export declare class ReportController {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly reportService;
+    constructor(prisma: PrismaService, reportService: ReportService);
+    test(): Promise<{
+        message: string;
+    }>;
     getRevenueByMonth(year?: string, startDate?: string, endDate?: string): Promise<{
         month: number;
         monthName: string;
@@ -26,12 +30,15 @@ export declare class ReportController {
         monthlyGrowth: number;
         averageSessionValue: number;
     }>;
-    exportReportToPdf({ params }: {
-        reportType: string;
-        params: any;
-    }, res: Response): Promise<void>;
-    exportReportToExcel({ params }: {
-        reportType: string;
-        params: any;
-    }, res: Response): Promise<void>;
+    getResumoGeral(): Promise<{
+        resumo: string;
+        dados: {
+            receitaTotal: any;
+            totalClientes: any;
+            totalSessoes: any;
+            pagamentosPendentes: any;
+            pagamentosAtraso: any;
+            crescimentoMensal: number;
+        };
+    }>;
 }

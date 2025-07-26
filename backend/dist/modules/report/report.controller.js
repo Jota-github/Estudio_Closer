@@ -15,9 +15,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ReportController = void 0;
 const common_1 = require("@nestjs/common");
 const PrismaService_1 = require("../../repositories/PrismaService");
+const report_service_1 = require("./report.service");
 let ReportController = exports.ReportController = class ReportController {
-    constructor(prisma) {
+    constructor(prisma, reportService) {
         this.prisma = prisma;
+        this.reportService = reportService;
+    }
+    async test() {
+        return { message: "Report controller is working!" };
     }
     async getRevenueByMonth(year, startDate, endDate) {
         const currentYear = year ? parseInt(year) : new Date().getFullYear();
@@ -177,40 +182,65 @@ let ReportController = exports.ReportController = class ReportController {
                 : 0
         };
     }
-    async exportReportToPdf({ params }, res) {
-        const [revenueData, serviceTypeData, topClients, metrics] = await Promise.all([
-            this.getRevenueByMonth(params?.year),
-            this.getServiceTypeStats(),
-            this.getTopClients('10'),
-            this.getSystemMetrics()
-        ]);
-        const pdfContent = `RELATÓRIO GERAL\nGerado em: ${new Date().toLocaleDateString('pt-BR')}\n\n--- Receita por Mês ---\n${JSON.stringify(revenueData, null, 2)}\n\n--- Estatísticas de Serviços ---\n${JSON.stringify(serviceTypeData, null, 2)}\n\n--- Top Clientes ---\n${JSON.stringify(topClients, null, 2)}\n\n--- Métricas do Sistema ---\n${JSON.stringify(metrics, null, 2)}\n`;
-        res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', `attachment; filename="relatorio-geral.pdf"`);
-        res.send(Buffer.from(pdfContent, 'utf-8'));
-    }
-    async exportReportToExcel({ params }, res) {
-        const [revenueData, serviceTypeData, topClients, metrics] = await Promise.all([
-            this.getRevenueByMonth(params?.year),
-            this.getServiceTypeStats(),
-            this.getTopClients('10'),
-            this.getSystemMetrics()
-        ]);
-        function toCSV(arr, columns) {
-            const header = columns.join(',');
-            const rows = arr.map(obj => columns.map(col => JSON.stringify(obj[col] ?? '')).join(','));
-            return [header, ...rows].join('\n');
+    async getResumoGeral() {
+        try {
+            const [revenueData, serviceTypeData, topClients, metrics] = await Promise.all([
+                this.getRevenueByMonth(),
+                this.getServiceTypeStats(),
+                this.getTopClients('5'),
+                this.getSystemMetrics()
+            ]);
+            const receitaTotalAno = revenueData.reduce((total, item) => total + item.revenue, 0);
+            const mesMaiorReceita = revenueData.reduce((max, item) => item.revenue > max.revenue ? item : max, revenueData[0]);
+            const servicoMaisPopular = serviceTypeData.reduce((max, item) => item.count > max.count ? item : max, serviceTypeData[0]);
+            const resumo = `RELATÓRIO GERAL - ESTÚDIO CLOSER
+
+📊 RESUMO EXECUTIVO
+O Estúdio Closer possui atualmente ${metrics.totalClients} clientes cadastrados e realizou ${metrics.totalSessions} sessões fotográficas.
+
+💰 PERFORMANCE FINANCEIRA
+• Receita total: R$ ${metrics.totalRevenue.toLocaleString('pt-BR')}
+• Receita do ano atual: R$ ${receitaTotalAno.toLocaleString('pt-BR')}
+• Valor médio por sessão: R$ ${metrics.averageSessionValue.toLocaleString('pt-BR')}
+• Crescimento mensal: ${metrics.monthlyGrowth}%
+
+📅 ATIVIDADE RECENTE
+• Sessões nos últimos 30 dias: ${metrics.recentSessions}
+• Mês com maior receita: ${mesMaiorReceita.monthName} (R$ ${mesMaiorReceita.revenue.toLocaleString('pt-BR')})
+• Serviço mais popular: ${servicoMaisPopular.serviceType} (${servicoMaisPopular.count} sessões)
+
+⚠️ ATENÇÃO NECESSÁRIA
+• Pagamentos pendentes: ${metrics.pendingPayments}
+• Pagamentos em atraso: ${metrics.overduePayments}
+
+📸 SERVIÇOS REALIZADOS
+${serviceTypeData.map(service => `• ${service.serviceType}: ${service.count} sessões, R$ ${service.revenue.toLocaleString('pt-BR')}`).join('\n')}
+
+Gerado em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}`;
+            return {
+                resumo,
+                dados: {
+                    receitaTotal: metrics.totalRevenue,
+                    totalClientes: metrics.totalClients,
+                    totalSessoes: metrics.totalSessions,
+                    pagamentosPendentes: metrics.pendingPayments,
+                    pagamentosAtraso: metrics.overduePayments,
+                    crescimentoMensal: metrics.monthlyGrowth
+                }
+            };
         }
-        const revenueCSV = toCSV(revenueData, ['month', 'monthName', 'revenue', 'count']);
-        const serviceCSV = toCSV(serviceTypeData, ['serviceType', 'count', 'revenue', 'averageValue']);
-        const clientsCSV = toCSV(topClients, ['name', 'email', 'phone', 'totalSessions', 'completedSessions', 'totalRevenue', 'averageSessionValue']);
-        const metricsCSV = Object.entries(metrics).map(([k, v]) => `${k},${v}`).join('\n');
-        const fullCSV = `Receita por Mês\n${revenueCSV}\n\nEstatísticas de Serviços\n${serviceCSV}\n\nTop Clientes\n${clientsCSV}\n\nMétricas do Sistema\nchave,valor\n${metricsCSV}\n`;
-        res.setHeader('Content-Type', 'text/csv');
-        res.setHeader('Content-Disposition', `attachment; filename="relatorio-geral.csv"`);
-        res.send(Buffer.from(fullCSV, 'utf-8'));
+        catch (error) {
+            console.error('Erro ao gerar resumo:', error);
+            throw error;
+        }
     }
 };
+__decorate([
+    (0, common_1.Get)("test"),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], ReportController.prototype, "test", null);
 __decorate([
     (0, common_1.Get)("revenue-by-month"),
     __param(0, (0, common_1.Query)('year')),
@@ -240,22 +270,13 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ReportController.prototype, "getSystemMetrics", null);
 __decorate([
-    (0, common_1.Post)("export/pdf"),
-    __param(0, (0, common_1.Body)()),
-    __param(1, (0, common_1.Res)()),
+    (0, common_1.Get)("resumo"),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
-], ReportController.prototype, "exportReportToPdf", null);
-__decorate([
-    (0, common_1.Post)("export/excel"),
-    __param(0, (0, common_1.Body)()),
-    __param(1, (0, common_1.Res)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
-    __metadata("design:returntype", Promise)
-], ReportController.prototype, "exportReportToExcel", null);
+], ReportController.prototype, "getResumoGeral", null);
 exports.ReportController = ReportController = __decorate([
     (0, common_1.Controller)("reports"),
-    __metadata("design:paramtypes", [PrismaService_1.PrismaService])
+    __metadata("design:paramtypes", [PrismaService_1.PrismaService,
+        report_service_1.ReportService])
 ], ReportController);

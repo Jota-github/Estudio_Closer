@@ -1,17 +1,22 @@
 import {
   Controller,
-  Post,
   Get,
   Query,
-  Body,
-  Res,
 } from "@nestjs/common";
 import { PrismaService } from '../../repositories/PrismaService';
-import { Response } from 'express';
+import { ReportService } from './report.service';
 
 @Controller("reports")
 export class ReportController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly reportService: ReportService
+  ) {}
+
+  @Get("test")
+  async test() {
+    return { message: "Report controller is working!" };
+  }
 
   @Get("revenue-by-month")
   async getRevenueByMonth(
@@ -213,117 +218,75 @@ export class ReportController {
     };
   }
 
-  @Post("export/pdf")
-  async exportReportToPdf(
-    @Body() { params }: { reportType: string; params: any },
-    @Res() res: Response
-  ) {
-    // Buscar todos os dados relevantes com os parâmetros corretos
-    const [
-      revenueData,
-      serviceTypeData,
-      topClients,
-      metrics
-    ] = await Promise.all([
-      this.getRevenueByMonth(params?.year?.toString(), params?.startDate, params?.endDate),
-      this.getServiceTypeStats(),
-      this.getTopClients('10'),
-      this.getSystemMetrics()
-    ]);
+  @Get("resumo")
+  async getResumoGeral() {
+    try {
+      // Buscar todos os dados relevantes
+      const [
+        revenueData,
+        serviceTypeData,
+        topClients,
+        metrics
+      ] = await Promise.all([
+        this.getRevenueByMonth(),
+        this.getServiceTypeStats(),
+        this.getTopClients('5'),
+        this.getSystemMetrics()
+      ]);
 
-    // Montar texto estruturado com formatação melhorada
-    const pdfContent = `RELATÓRIO GERAL - ESTÚDIO CLOSER
-Gerado em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}
+      // Calcular receita total do ano atual
+      const receitaTotalAno = revenueData.reduce((total, item) => total + item.revenue, 0);
+      
+      // Encontrar mês com maior receita
+      const mesMaiorReceita = revenueData.reduce((max, item) => 
+        item.revenue > max.revenue ? item : max, revenueData[0]);
 
-================================================================================
-RECEITA POR MÊS (${params?.year || 'Ano Atual'})
-================================================================================
-${revenueData.map(item => `${item.monthName}: R$ ${item.revenue.toLocaleString('pt-BR')} (${item.count} sessões)`).join('\n')}
+      // Encontrar serviço mais popular
+      const servicoMaisPopular = serviceTypeData.reduce((max, item) => 
+        item.count > max.count ? item : max, serviceTypeData[0]);
 
-================================================================================
-ESTATÍSTICAS DE SERVIÇOS
-================================================================================
-${serviceTypeData.map(item => `${item.serviceType}: ${item.count} sessões, R$ ${item.revenue.toLocaleString('pt-BR')}, Média: R$ ${item.averageValue.toLocaleString('pt-BR')}`).join('\n')}
+      // Gerar texto descritivo
+      const resumo = `RELATÓRIO GERAL - ESTÚDIO CLOSER
 
-================================================================================
-TOP 10 CLIENTES
-================================================================================
-${topClients.map((client, index) => `${index + 1}. ${client.name} - ${client.totalSessions} sessões, R$ ${client.totalRevenue.toLocaleString('pt-BR')}`).join('\n')}
+📊 RESUMO EXECUTIVO
+O Estúdio Closer possui atualmente ${metrics.totalClients} clientes cadastrados e realizou ${metrics.totalSessions} sessões fotográficas.
 
-================================================================================
-MÉTRICAS DO SISTEMA
-================================================================================
-Total de Clientes: ${metrics.totalClients}
-Total de Sessões: ${metrics.totalSessions}
-Receita Total: R$ ${metrics.totalRevenue.toLocaleString('pt-BR')}
-Pagamentos Pendentes: ${metrics.pendingPayments}
-Pagamentos em Atraso: ${metrics.overduePayments}
-Sessões Recentes (30 dias): ${metrics.recentSessions}
-Crescimento Mensal: ${metrics.monthlyGrowth}%
-Valor Médio por Sessão: R$ ${metrics.averageSessionValue.toLocaleString('pt-BR')}
-`;
+💰 PERFORMANCE FINANCEIRA
+• Receita total: R$ ${metrics.totalRevenue.toLocaleString('pt-BR')}
+• Receita do ano atual: R$ ${receitaTotalAno.toLocaleString('pt-BR')}
+• Valor médio por sessão: R$ ${metrics.averageSessionValue.toLocaleString('pt-BR')}
+• Crescimento mensal: ${metrics.monthlyGrowth}%
 
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="relatorio-geral-${new Date().toISOString().split('T')[0]}.pdf"`);
-    res.send(Buffer.from(pdfContent, 'utf-8'));
-  }
+📅 ATIVIDADE RECENTE
+• Sessões nos últimos 30 dias: ${metrics.recentSessions}
+• Mês com maior receita: ${mesMaiorReceita.monthName} (R$ ${mesMaiorReceita.revenue.toLocaleString('pt-BR')})
+• Serviço mais popular: ${servicoMaisPopular.serviceType} (${servicoMaisPopular.count} sessões)
 
-  @Post("export/excel")
-  async exportReportToExcel(
-    @Body() { params }: { reportType: string; params: any },
-    @Res() res: Response
-  ) {
-    // Buscar todos os dados relevantes com os parâmetros corretos
-    const [
-      revenueData,
-      serviceTypeData,
-      topClients,
-      metrics
-    ] = await Promise.all([
-      this.getRevenueByMonth(params?.year?.toString(), params?.startDate, params?.endDate),
-      this.getServiceTypeStats(),
-      this.getTopClients('10'),
-      this.getSystemMetrics()
-    ]);
+⚠️ ATENÇÃO NECESSÁRIA
+• Pagamentos pendentes: ${metrics.pendingPayments}
+• Pagamentos em atraso: ${metrics.overduePayments}
 
-    // Montar CSVs separados com formatação melhorada
-    function toCSV(arr: any[], columns: string[]): string {
-      const header = columns.join(',');
-      const rows = arr.map(obj => columns.map(col => {
-        const value = obj[col] ?? '';
-        // Escapar vírgulas e aspas no CSV
-        if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
-          return `"${value.replace(/"/g, '""')}"`;
+📸 SERVIÇOS REALIZADOS
+${serviceTypeData.map(service => 
+  `• ${service.serviceType}: ${service.count} sessões, R$ ${service.revenue.toLocaleString('pt-BR')}`
+).join('\n')}
+
+Gerado em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}`;
+
+      return {
+        resumo,
+        dados: {
+          receitaTotal: metrics.totalRevenue,
+          totalClientes: metrics.totalClients,
+          totalSessoes: metrics.totalSessions,
+          pagamentosPendentes: metrics.pendingPayments,
+          pagamentosAtraso: metrics.overduePayments,
+          crescimentoMensal: metrics.monthlyGrowth
         }
-        return value;
-      }).join(','));
-      return [header, ...rows].join('\n');
+      };
+    } catch (error) {
+      console.error('Erro ao gerar resumo:', error);
+      throw error;
     }
-
-    const revenueCSV = toCSV(revenueData, ['month','monthName','revenue','count']);
-    const serviceCSV = toCSV(serviceTypeData, ['serviceType','count','revenue','averageValue']);
-    const clientsCSV = toCSV(topClients, ['name','email','phone','totalSessions','completedSessions','totalRevenue','averageSessionValue']);
-    const metricsCSV = Object.entries(metrics).map(([k,v]) => `${k},${v}`).join('\n');
-
-    const fullCSV = `RELATÓRIO GERAL - ESTÚDIO CLOSER
-Gerado em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}
-
-RECEITA POR MÊS (${params?.year || 'Ano Atual'})
-${revenueCSV}
-
-ESTATÍSTICAS DE SERVIÇOS
-${serviceCSV}
-
-TOP 10 CLIENTES
-${clientsCSV}
-
-MÉTRICAS DO SISTEMA
-chave,valor
-${metricsCSV}
-`;
-
-    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="relatorio-geral-${new Date().toISOString().split('T')[0]}.csv"`);
-    res.send(Buffer.from(fullCSV, 'utf-8'));
   }
 } 

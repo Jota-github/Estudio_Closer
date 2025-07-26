@@ -133,71 +133,23 @@ const RelatoriosPage: React.FC = () => {
     }
   };
 
-  const handleExportPDF = async () => {
+  const handleGerarRelatorio = async () => {
     try {
-      // Preparar parâmetros de data
-      let yearParam: number | undefined;
-      let startDateParam: string | undefined;
-      let endDateParam: string | undefined;
-
-      if (periodFilter === 'custom' && dateFrom && dateTo) {
-        startDateParam = dateFrom;
-        endDateParam = dateTo;
-      } else {
-        yearParam = new Date().getFullYear();
-      }
-
-      const params = {
-        year: yearParam,
-        startDate: startDateParam,
-        endDate: endDateParam
-      };
+      const response = await ApiService.getResumoRelatorio();
       
-      const pdfBlob = await ApiService.exportReportPDF('general', params);
-      const url = window.URL.createObjectURL(pdfBlob);
+      // Criar arquivo de texto com o resumo
+      const blob = new Blob([response.resumo], { type: 'text/plain;charset=utf-8' });
+      const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `relatorio-geral-${new Date().toISOString().split('T')[0]}.pdf`;
+      a.download = `relatorio-geral-${new Date().toISOString().split('T')[0]}.txt`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
     } catch (error) {
-      console.error('Erro ao exportar PDF:', error);
-    }
-  };
-
-  const handleExportExcel = async () => {
-    try {
-      // Preparar parâmetros de data
-      let yearParam: number | undefined;
-      let startDateParam: string | undefined;
-      let endDateParam: string | undefined;
-
-      if (periodFilter === 'custom' && dateFrom && dateTo) {
-        startDateParam = dateFrom;
-        endDateParam = dateTo;
-      } else {
-        yearParam = new Date().getFullYear();
-      }
-
-      const params = {
-        year: yearParam,
-        startDate: startDateParam,
-        endDate: endDateParam
-      };
-      
-      const excelBlob = await ApiService.exportReportExcel('general', params);
-      const url = window.URL.createObjectURL(excelBlob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `relatorio-geral-${new Date().toISOString().split('T')[0]}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-    } catch (error) {
-      console.error('Erro ao exportar Excel:', error);
+      console.error('Erro ao gerar relatório:', error);
+      alert('Erro ao gerar relatório. Tente novamente.');
     }
   };
 
@@ -226,13 +178,9 @@ const RelatoriosPage: React.FC = () => {
       <main className="flex-1">
         <div className="container py-6">
           <PageHeader title="Relatórios">
-            <Button variant="outline" onClick={handleExportExcel}>
+            <Button onClick={handleGerarRelatorio}>
               <FileText className="h-4 w-4 mr-2" />
-              Excel
-            </Button>
-            <Button onClick={handleExportPDF}>
-              <Download className="h-4 w-4 mr-2" />
-              PDF
+              Gerar Relatório
             </Button>
           </PageHeader>
 
