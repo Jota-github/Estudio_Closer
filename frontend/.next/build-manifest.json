@@ -32,6 +32,11 @@
       "static/chunks/webpack.js",
       "static/chunks/main.js",
       "static/chunks/pages/clientes.js"
+    ],
+    "/pagamentos": [
+      "static/chunks/webpack.js",
+      "static/chunks/main.js",
+      "static/chunks/pages/pagamentos.js"
     ]
   },
   "ampFirstPages": []
