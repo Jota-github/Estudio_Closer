@@ -49,7 +49,10 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // Variáveis específicas para melhor contraste em inputs
         "input-background": "hsl(var(--input-background))",
+        "input-text": "hsl(var(--input-text))",
+        "placeholder": "hsl(var(--placeholder))",
       },
       borderRadius: {
         lg: "var(--radius)",

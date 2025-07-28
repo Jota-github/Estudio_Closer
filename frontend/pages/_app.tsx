@@ -5,6 +5,7 @@ import { ThemeProvider } from "../src/components/theme-provider"
 import CssBaseline from "@mui/material/CssBaseline"
 import muiTheme from "../src/theme"
 import "../src/output.css"
+import "../src/styles/dark-mode-fixes.css"
 
 export default function App({ Component, pageProps }: AppProps) {
   return (

@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { ApiService } from "../services/api"
 import { PaymentStatus, PhotoDeliveryStatus } from "../types"
 import { getPaymentStatusColor, getPhotoDeliveryStatusColor, getPaymentStatusLabel, getPhotoDeliveryStatusLabel } from "../utils/helpers"
+import { PageFooter } from "../components/PageFooter"
 
 interface Client {
   id: string;
@@ -101,25 +102,21 @@ const ClientesPage: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-50 w-full border-b bg-background">
-        <div className="container flex h-16 items-center">
-          <ScrollHeader />
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-background">
+      <ScrollHeader />
       <main className="flex-1">
         <div className="container py-6">
           <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold text-foreground">Controle de Clientes</h1>
+            <h1 className="text-3xl font-bold text-foreground dark:text-foreground">Controle de Clientes</h1>
             <div className="flex items-center gap-2">
               <Link href="/clientes/adicionar-servico">
-                <Button variant="outline">
+                <Button variant="outline" className="bg-background hover:bg-accent hover:text-accent-foreground border-border dark:bg-background dark:text-foreground dark:border-border dark:hover:bg-accent dark:hover:text-accent-foreground">
                   <Plus className="h-4 w-4 mr-2" />
                   Registrar Serviço
                 </Button>
               </Link>
               <Link href="/clientes/cadastro">
-                <Button>
+                <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
                   <Plus className="h-4 w-4 mr-2" />
                   Novo Cliente
                 </Button>
@@ -133,16 +130,16 @@ const ClientesPage: React.FC = () => {
               <Input 
                 type="search" 
                 placeholder="Buscar cliente..." 
-                className="pl-8" 
+                className="pl-8 bg-background text-foreground border-border placeholder:text-muted-foreground" 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <Select value={serviceFilter} onValueChange={(value) => setServiceFilter(value === 'all' ? '' : value)}>
-              <SelectTrigger className="w-[200px]">
+              <SelectTrigger className="w-[200px] bg-background text-foreground border-border">
                 <SelectValue placeholder="Todos os serviços" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-popover text-popover-foreground border-border">
                 <SelectItem value="all">Todos os serviços</SelectItem>
                 <SelectItem value="ACOMPANHAMENTO">Acompanhamento</SelectItem>
                 <SelectItem value="ANIVERSARIO">Aniversário</SelectItem>
@@ -164,10 +161,10 @@ const ClientesPage: React.FC = () => {
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value === 'all' ? '' : value)}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-[180px] bg-background text-foreground border-border">
                 <SelectValue placeholder="Todos os status" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-popover text-popover-foreground border-border">
                 <SelectItem value="all">Todos os status</SelectItem>
                 <SelectItem value="PENDING">A receber</SelectItem>
                 <SelectItem value="COMPLETED">Recebido</SelectItem>
@@ -178,14 +175,14 @@ const ClientesPage: React.FC = () => {
 
           <div className="rounded-md border border-border bg-card">
             <Table>
-              <TableHeader>
-                <TableRow className="border-b border-border hover:bg-muted/50">
-                  <TableHead className="text-foreground font-semibold">Cliente</TableHead>
-                  <TableHead className="text-foreground font-semibold">Último Serviço</TableHead>
-                  <TableHead className="text-foreground font-semibold">Valor</TableHead>
-                  <TableHead className="text-foreground font-semibold">Status Pagamento</TableHead>
-                  <TableHead className="text-foreground font-semibold">Fotos</TableHead>
-                  <TableHead className="text-right text-foreground font-semibold">Ações</TableHead>
+              <TableHeader className="bg-muted/50">
+                <TableRow className="border-b border-border hover:bg-muted/70">
+                  <TableHead className="text-card-foreground font-semibold">Cliente</TableHead>
+                  <TableHead className="text-card-foreground font-semibold">Último Serviço</TableHead>
+                  <TableHead className="text-card-foreground font-semibold">Valor</TableHead>
+                  <TableHead className="text-card-foreground font-semibold">Status Pagamento</TableHead>
+                  <TableHead className="text-card-foreground font-semibold">Fotos</TableHead>
+                  <TableHead className="text-right text-card-foreground font-semibold">Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -260,13 +257,13 @@ const ClientesPage: React.FC = () => {
                         <TableCell className="text-right">
                           <div className="flex gap-2 justify-end">
                             <Link href={`/clientes/${client.id}/editar`}>
-                            <Button size="sm" variant="outline">
+                            <Button size="sm" variant="outline" className="bg-background text-foreground border-border hover:bg-accent hover:text-accent-foreground dark:bg-background dark:text-foreground dark:border-border dark:hover:bg-accent dark:hover:text-accent-foreground">
                               <Edit className="h-3 w-3 mr-1" />
                               Editar
                             </Button>
                             </Link>
                             <Link href={`/clientes/${client.id}`}>
-                              <Button variant="ghost" size="sm">
+                              <Button variant="ghost" size="sm" className="text-foreground hover:bg-accent hover:text-accent-foreground dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground">
                                 Ver detalhes
                               </Button>
                             </Link>
@@ -285,14 +282,7 @@ const ClientesPage: React.FC = () => {
           </div>
         </div>
       </main>
-      <footer className="border-t bg-muted/50">
-        <div className="container flex flex-col gap-4 py-10 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2">
-            <div className="font-bold text-xl text-foreground">ESTUDIO CLOSER</div>
-          </div>
-          <p className="text-sm text-muted-foreground">© 2025 Estudio Closer. Sistema de Gerenciamento.</p>
-        </div>
-      </footer>
+      <PageFooter />
     </div>
   )
 }

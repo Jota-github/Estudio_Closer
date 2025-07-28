@@ -10,6 +10,7 @@ import { SessionStatus, PhotoDeliveryStatus, ServiceType, Session, PaymentStatus
 import { getSessionStatusColor, getSessionStatusLabel, getPhotoDeliveryStatusColor, getPhotoDeliveryStatusLabel, getServiceTypeLabel, formatCurrency, formatDate, formatDateTime } from "../utils/helpers"
 import { ApiService } from "../services/api"
 import Link from 'next/link'
+import { PageFooter } from "../components/PageFooter"
 
 interface SessionWithDetails extends Session {
   client?: {
@@ -172,36 +173,29 @@ const ServicosPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-50 w-full border-b bg-background">
-          <div className="container flex h-16 items-center">
-            <ScrollHeader />
-          </div>
-        </header>
+      <div className="flex min-h-screen flex-col bg-background">
+        <ScrollHeader />
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
             <p className="mt-4 text-muted-foreground">Carregando serviços...</p>
           </div>
         </main>
+        <PageFooter />
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-50 w-full border-b bg-background">
-        <div className="container flex h-16 items-center">
-          <ScrollHeader />
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-background">
+      <ScrollHeader />
       <main className="flex-1">
         <div className="container py-6">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-3xl font-bold text-foreground">Serviços & Sessões</h1>
             <div className="flex items-center gap-2">
               <Link href="/clientes/adicionar-servico">
-                <Button>
+                <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
                   <Plus className="h-4 w-4 mr-2" />
                   Nova Sessão
                 </Button>
@@ -411,14 +405,7 @@ const ServicosPage: React.FC = () => {
           </div>
         </div>
       </main>
-      <footer className="border-t bg-muted/50">
-        <div className="container flex flex-col gap-4 py-10 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2">
-            <div className="font-bold text-xl text-foreground">ESTUDIO CLOSER</div>
-          </div>
-          <p className="text-sm text-muted-foreground">© 2025 Estudio Closer. Sistema de Gerenciamento.</p>
-        </div>
-      </footer>
+      <PageFooter />
     </div>
   )
 }

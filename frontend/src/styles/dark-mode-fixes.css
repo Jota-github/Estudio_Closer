@@ -1,0 +1,276 @@
+/* CORREÇÕES ESPECÍFICAS PARA VISIBILIDADE NO MODO ESCURO */
+/* PADRÃO BASEADO NA PÁGINA HOME */
+
+/* Layout principal - seguindo padrão da Home */
+.dark .flex.min-h-screen.flex-col.bg-background {
+  background-color: hsl(222.2 84% 4.9%) !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Forçar visibilidade de títulos */
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4,
+.dark h5,
+.dark h6 {
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Containers principais com fundo adequado */
+.dark .container {
+  background-color: transparent !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Main content area */
+.dark main {
+  background-color: transparent !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Cards - padrão Home */
+.dark .bg-card,
+.dark .card {
+  background-color: hsl(222.2 84% 4.9%) !important;
+  color: hsl(210 40% 98%) !important;
+  border: 1px solid hsl(217.2 32.6% 30%) !important;
+}
+
+/* Header de cards */
+.dark .card-header {
+  background-color: transparent !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Forçar visibilidade de todos os botões */
+.dark button {
+  background-color: hsl(222.2 84% 4.9%) !important;
+  color: hsl(210 40% 98%) !important;
+  border: 1px solid hsl(217.2 32.6% 30%) !important;
+}
+
+/* Botões com variant outline */
+.dark button[class*="outline"] {
+  background-color: hsl(222.2 84% 4.9%) !important;
+  color: hsl(210 40% 98%) !important;
+  border: 1px solid hsl(217.2 32.6% 30%) !important;
+}
+
+/* Botões ghost */
+.dark button[class*="ghost"] {
+  background-color: transparent !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Hover states */
+.dark button:hover {
+  background-color: hsl(217.2 32.6% 17.5%) !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Inputs e campos de busca - seguindo padrão Home */
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: hsl(217.2 32.6% 8%) !important;
+  color: hsl(210 40% 95%) !important;
+  border: 1px solid hsl(217.2 32.6% 30%) !important;
+}
+
+/* Placeholders */
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: hsl(215 20.2% 65%) !important;
+}
+
+/* Elementos do shadcn/ui */
+.dark [role="combobox"],
+.dark [data-radix-select-trigger] {
+  background-color: hsl(222.2 84% 4.9%) !important;
+  color: hsl(210 40% 98%) !important;
+  border: 1px solid hsl(217.2 32.6% 30%) !important;
+}
+
+.dark [data-radix-select-content] {
+  background-color: hsl(222.2 84% 4.9%) !important;
+  color: hsl(210 40% 98%) !important;
+  border: 1px solid hsl(217.2 32.6% 30%) !important;
+}
+
+/* Tabelas - seguindo padrão Home */
+.dark table {
+  background-color: hsl(222.2 84% 4.9%) !important;
+  color: hsl(210 40% 98%) !important;
+  border: 1px solid hsl(217.2 32.6% 30%) !important;
+}
+
+.dark thead {
+  background-color: hsl(217.2 32.6% 17.5%) !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+.dark tbody tr {
+  background-color: transparent !important;
+  color: hsl(210 40% 98%) !important;
+  border-bottom: 1px solid hsl(217.2 32.6% 30%) !important;
+}
+
+.dark tbody tr:hover {
+  background-color: hsl(217.2 32.6% 12%) !important;
+}
+
+.dark th,
+.dark td {
+  border-color: hsl(217.2 32.6% 30%) !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Links */
+.dark a {
+  color: hsl(210 40% 98%) !important;
+}
+
+.dark a:hover {
+  color: hsl(47 95% 50%) !important;
+}
+
+/* Classes específicas do Tailwind */
+.dark .text-foreground {
+  color: hsl(210 40% 98%) !important;
+}
+
+.dark .text-muted-foreground {
+  color: hsl(215 20.2% 75%) !important;
+}
+
+.dark .font-bold {
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Casos específicos problemáticos */
+.dark .text-3xl {
+  color: hsl(210 40% 98%) !important;
+}
+
+.dark .inline-flex {
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Background muted - seguindo padrão Home */
+.dark .bg-muted,
+.dark .bg-muted\/50 {
+  background-color: hsl(217.2 32.6% 17.5%) !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Seções e dividers */
+.dark .border-t,
+.dark .border-b,
+.dark .border-l,
+.dark .border-r {
+  border-color: hsl(217.2 32.6% 30%) !important;
+}
+
+/* Status badges e indicators */
+.dark .inline-flex.items-center.rounded-full {
+  border: 1px solid hsl(217.2 32.6% 30%) !important;
+}
+
+/* Forçar todos os elementos dentro de containers principais */
+.dark .container *,
+.dark main *,
+.dark header * {
+  color: hsl(210 40% 98%);
+}
+
+/* Exceções que devem manter cores específicas */
+.dark .bg-primary {
+  background-color: hsl(47 95% 50%) !important;
+  color: hsl(222.2 47.4% 11.2%) !important;
+}
+
+.dark .bg-destructive {
+  background-color: hsl(0 62.8% 30.6%) !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+.dark .text-destructive {
+  color: hsl(0 62.8% 50%) !important;
+}
+
+/* Status específicos que devem manter suas cores */
+.dark .text-green-600 {
+  color: #10b981 !important;
+}
+
+.dark .text-red-600 {
+  color: #ef4444 !important;
+}
+
+.dark .text-blue-600 {
+  color: #3b82f6 !important;
+}
+
+.dark .text-yellow-600 {
+  color: #eab308 !important;
+}
+
+.dark .text-purple-600 {
+  color: #9333ea !important;
+}
+
+/* Footer - usando o componente PageFooter padrão */
+.dark footer {
+  background-color: hsl(217.2 32.6% 17.5%) !important;
+  border-color: hsl(217.2 32.6% 30%) !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Tabs e navegação */
+.dark [data-radix-tabs-list] {
+  background-color: hsl(217.2 32.6% 17.5%) !important;
+  border: 1px solid hsl(217.2 32.6% 30%) !important;
+}
+
+.dark [data-radix-tabs-trigger] {
+  color: hsl(215 20.2% 75%) !important;
+}
+
+.dark [data-radix-tabs-trigger][data-state="active"] {
+  background-color: hsl(222.2 84% 4.9%) !important;
+  color: hsl(210 40% 98%) !important;
+  border-bottom: 1px solid hsl(47 95% 50%) !important;
+}
+
+/* Loading states */
+.dark .animate-spin {
+  border-color: hsl(217.2 32.6% 30%) !important;
+  border-top-color: hsl(47 95% 50%) !important;
+}
+
+/* Garantir que breadcrumbs e navegação sejam visíveis */
+.dark nav,
+.dark .nav {
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Headers de seção */
+.dark .section-header {
+  background-color: transparent !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Grid containers */
+.dark .grid {
+  color: hsl(210 40% 98%) !important;
+}
+
+/* Força para elementos específicos que podem estar sendo ocultados */
+.dark .opacity-50 {
+  opacity: 0.8 !important;
+}
+
+.dark .opacity-75 {
+  opacity: 0.9 !important;
+} 

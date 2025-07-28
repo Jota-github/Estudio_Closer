@@ -8,6 +8,7 @@ import { ArrowLeft, Upload, User } from "lucide-react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../components/ui/card"
 import { useRouter } from "next/router"
 import { ApiService } from "../services/api"
+import { PageFooter } from "../components/PageFooter"
 
 const CadastroClientePage: React.FC = () => {
   const router = useRouter();
@@ -171,12 +172,8 @@ const CadastroClientePage: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-50 w-full border-b bg-background">
-        <div className="container flex h-16 items-center">
-          <ScrollHeader />
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-background">
+      <ScrollHeader />
       <main className="flex-1">
         <div className="container py-6">
           <div className="flex items-center mb-6">
@@ -368,14 +365,7 @@ const CadastroClientePage: React.FC = () => {
           </form>
         </div>
       </main>
-      <footer className="border-t bg-muted/50">
-        <div className="container flex flex-col gap-4 py-10 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2">
-            <div className="font-bold text-xl text-foreground">ESTUDIO CLOSER</div>
-          </div>
-          <p className="text-sm text-muted-foreground">© 2025 Estudio Closer. Sistema de Gerenciamento.</p>
-        </div>
-      </footer>
+      <PageFooter />
     </div>
   )
 }

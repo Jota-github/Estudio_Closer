@@ -11,6 +11,7 @@ import Link from 'next/link'
 import { ApiService } from "../services/api"
 import { PaymentStatus, PaymentMethod } from "../types"
 import { getPaymentStatusColor, getPaymentStatusLabel, getPaymentMethodLabel, formatCurrency, formatDate } from "../utils/helpers"
+import { PageFooter } from "../components/PageFooter"
 
 interface PaymentWithDetails {
   id: string;
@@ -397,29 +398,22 @@ const PagamentosPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-50 w-full border-b bg-background">
-          <div className="container flex h-16 items-center">
-            <ScrollHeader />
-          </div>
-        </header>
+      <div className="flex min-h-screen flex-col bg-background">
+        <ScrollHeader />
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
             <p className="mt-4 text-muted-foreground">Carregando...</p>
           </div>
         </main>
+        <PageFooter />
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-50 w-full border-b bg-background">
-        <div className="container flex h-16 items-center">
-          <ScrollHeader />
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-background">
+      <ScrollHeader />
       <main className="flex-1">
         <div className="container py-6">
           <div className="flex items-center justify-between mb-6">
@@ -819,14 +813,7 @@ const PagamentosPage: React.FC = () => {
           </Tabs>
         </div>
       </main>
-      <footer className="border-t bg-muted/50">
-        <div className="container flex flex-col gap-4 py-10 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2">
-            <div className="font-bold text-xl text-foreground">ESTUDIO CLOSER</div>
-          </div>
-          <p className="text-sm text-muted-foreground">© 2025 Estudio Closer. Sistema de Gerenciamento.</p>
-        </div>
-      </footer>
+      <PageFooter />
     </div>
   );
 };

@@ -39,15 +39,17 @@
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 70%;
+    --muted-foreground: 215 20.2% 75%;
     --accent: 217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 25%;
-    --input: 217.2 32.6% 25%;
+    --border: 217.2 32.6% 30%;
+    --input: 217.2 32.6% 30%;
     --ring: 47 95% 50%;
-    --input-background: 217.2 32.6% 12%;
+    --input-background: 217.2 32.6% 8%;
+    --input-text: 210 40% 95%;
+    --placeholder: 215 20.2% 65%;
   }
 }
 
@@ -57,5 +59,215 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* FORÇA TODOS OS ELEMENTOS A SEREM VISÍVEIS NO MODO ESCURO */
+@layer utilities {
+  .dark {
+    color-scheme: dark;
+  }
+  
+  /* ========================================
+     CORREÇÕES FORÇADAS PARA MODO ESCURO
+     ======================================== */
+  
+  /* TÍTULOS E TEXTO PRINCIPAL */
+  .dark h1,
+  .dark h2,
+  .dark h3,
+  .dark h4,
+  .dark h5,
+  .dark h6,
+  .dark .text-3xl,
+  .dark .text-2xl,
+  .dark .text-xl,
+  .dark .text-lg {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  /* TODOS OS BOTÕES - FORÇAR VISIBILIDADE */
+  .dark button {
+    color: hsl(var(--foreground)) !important;
+    border: 1px solid hsl(var(--border)) !important;
+  }
+  
+  /* Botões com classes específicas do shadcn/ui */
+  .dark button.inline-flex,
+  .dark button.items-center,
+  .dark button.justify-center,
+  .dark .inline-flex.items-center.justify-center {
+    background-color: hsl(var(--background)) !important;
+    color: hsl(var(--foreground)) !important;
+    border: 1px solid hsl(var(--border)) !important;
+  }
+  
+  /* Botões outline específicos */
+  .dark button.border,
+  .dark button.border-input,
+  .dark .border.border-input {
+    background-color: hsl(var(--background)) !important;
+    color: hsl(var(--foreground)) !important;
+    border: 1px solid hsl(var(--border)) !important;
+  }
+  
+  /* Hover states para botões */
+  .dark button:hover {
+    background-color: hsl(var(--accent)) !important;
+    color: hsl(var(--accent-foreground)) !important;
+  }
+  
+     /* Botões ghost */
+   .dark button.hover\:bg-accent {
+     background-color: transparent !important;
+     color: hsl(var(--foreground)) !important;
+   }
+   
+   .dark button.hover\:bg-accent:hover {
+     background-color: hsl(var(--accent)) !important;
+     color: hsl(var(--accent-foreground)) !important;
+   }
+  
+  /* INPUTS E CAMPOS DE BUSCA */
+  .dark input,
+  .dark textarea,
+  .dark select {
+    background-color: hsl(var(--input-background)) !important;
+    color: hsl(var(--input-text)) !important;
+    border-color: hsl(var(--input)) !important;
+  }
+  
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: hsl(var(--placeholder)) !important;
+  }
+  
+  /* SELECT E DROPDOWN COMPONENTS */
+  .dark [role="combobox"],
+  .dark [data-radix-select-trigger],
+  .dark .relative.flex.h-10.w-full {
+    background-color: hsl(var(--background)) !important;
+    color: hsl(var(--foreground)) !important;
+    border: 1px solid hsl(var(--border)) !important;
+  }
+  
+  .dark [data-radix-select-content] {
+    background-color: hsl(var(--popover)) !important;
+    color: hsl(var(--popover-foreground)) !important;
+    border: 1px solid hsl(var(--border)) !important;
+  }
+  
+  /* ÍCONES E ELEMENTOS LUCIDE */
+  .dark .lucide,
+  .dark svg {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+  
+  /* TABELAS */
+  .dark table,
+  .dark thead,
+  .dark tbody,
+  .dark tr,
+  .dark td,
+  .dark th {
+    border-color: hsl(var(--border)) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+  
+     .dark .bg-muted\/50 {
+     background-color: hsl(var(--muted)) !important;
+   }
+  
+  /* CARDS E CONTAINERS */
+  .dark .bg-card {
+    background-color: hsl(var(--card)) !important;
+    color: hsl(var(--card-foreground)) !important;
+  }
+  
+  .dark .bg-background {
+    background-color: hsl(var(--background)) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  /* LINKS */
+  .dark a {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  .dark a:hover {
+    color: hsl(var(--primary)) !important;
+  }
+  
+  /* FOOTER */
+  .dark footer {
+    background-color: hsl(var(--muted)) !important;
+    border-color: hsl(var(--border)) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  /* FORÇAR CLASSES ESPECÍFICAS DO TAILWIND */
+  .dark .text-foreground {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  .dark .text-muted-foreground {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+  
+  .dark .border-border {
+    border-color: hsl(var(--border)) !important;
+  }
+  
+  .dark .font-bold {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  /* SOBRESCREVER QUALQUER CONFLITO */
+  .dark * {
+    border-color: hsl(var(--border));
+  }
+  
+     /* Estados específicos para elementos problemáticos */
+   .dark .hover\:bg-accent:hover {
+     background-color: hsl(var(--accent)) !important;
+     color: hsl(var(--accent-foreground)) !important;
+   }
+   
+   .dark .hover\:text-accent-foreground:hover {
+     color: hsl(var(--accent-foreground)) !important;
+   }
+  
+  /* Garantir que todos os elementos com texto sejam visíveis */
+  .dark .container *,
+  .dark main *,
+  .dark header * {
+    color: hsl(var(--foreground));
+  }
+  
+  /* Exceções para elementos que devem manter suas cores específicas */
+  .dark .bg-primary {
+    background-color: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
+  }
+  
+  .dark .bg-destructive {
+    background-color: hsl(var(--destructive)) !important;
+    color: hsl(var(--destructive-foreground)) !important;
+  }
+  
+  .dark .text-destructive {
+    color: hsl(var(--destructive)) !important;
+  }
+  
+  /* ESPECIAL: Botões que ainda estão invisíveis */
+  .dark button[class*="outline"],
+  .dark button[class*="ghost"],
+  .dark .btn-outline,
+  .dark .btn-ghost {
+    background-color: hsl(var(--background)) !important;
+    color: hsl(var(--foreground)) !important;
+    border: 1px solid hsl(var(--border)) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
   }
 }
