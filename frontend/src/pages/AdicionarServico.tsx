@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
-import { Button } from "../components/ui/button"
-import { ScrollHeader } from "../components/scroll-header"
-import { Input } from "../components/ui/input"
-import { Label } from "../components/ui/label"
-import { Textarea } from "../components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select"
-import { ArrowLeft, Plus } from "lucide-react"
-import Link from "next/link"
-import { useRouter } from "next/router"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../components/ui/card"
-import { Checkbox } from "../components/ui/checkbox"
-import { ClienteSelector } from "../components/cliente-selector"
-import { ApiService } from "../services/api"
-import serviceTypeDefaults from '../utils/service.type.defaults';
+import { Button } from "@/components/ui/button";
+import { ScrollHeader } from "@/components/scroll-header";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ArrowLeft, Plus } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ClienteSelector } from "@/components/cliente-selector";
+import { PageFooter } from "@/components/PageFooter";
+import { ApiService } from "@/services/api";
+import serviceTypeDefaults from '@/utils/service.type.defaults';
 
 const AdicionarServicoPage: React.FC = () => {
   const router = useRouter();
@@ -141,21 +142,17 @@ const AdicionarServicoPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-50 w-full border-b bg-background">
-        <div className="container flex h-16 items-center">
-          <ScrollHeader />
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-background">
+      <ScrollHeader />
       <main className="flex-1">
         <div className="container py-6">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center">
-                        <Button variant="ghost" size="sm" className="mr-2" onClick={() => router.push('/servicos')}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Voltar
-          </Button>
-              <h1 className="text-3xl font-bold">Registrar Sessão/Serviço</h1>
+              <Button variant="ghost" size="sm" className="mr-2" onClick={() => router.push('/servicos')}>
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Voltar
+              </Button>
+              <h1 className="text-3xl font-bold text-foreground">Registrar Sessão/Serviço</h1>
             </div>
             <Link href="/clientes/cadastro">
               <Button>
@@ -167,13 +164,13 @@ const AdicionarServicoPage: React.FC = () => {
 
           <Card>
             <CardHeader>
-              <CardTitle>Detalhes da Sessão/Serviço</CardTitle>
-              <CardDescription>Preencha as informações da nova sessão ou serviço</CardDescription>
+              <CardTitle className="text-foreground">Detalhes da Sessão/Serviço</CardTitle>
+              <CardDescription className="text-muted-foreground">Preencha as informações da nova sessão ou serviço</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
-                  <Label htmlFor="cliente">Cliente</Label>
+                  <Label htmlFor="cliente" className="text-foreground">Cliente</Label>
                   <ClienteSelector 
                     onValueChange={(value) => handleInputChange('clientId', value)}
                     value={formData.clientId}
@@ -183,7 +180,7 @@ const AdicionarServicoPage: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="tipoServico">Tipo de Serviço</Label>
+                      <Label htmlFor="tipoServico" className="text-foreground">Tipo de Serviço</Label>
                       <Select value={formData.serviceType} onValueChange={handleServiceTypeChange}>
                         <SelectTrigger id="tipoServico">
                           <SelectValue placeholder="Selecione o tipo de serviço" />
@@ -315,14 +312,7 @@ const AdicionarServicoPage: React.FC = () => {
           </Card>
         </div>
       </main>
-      <footer className="border-t bg-muted/50">
-        <div className="container flex flex-col gap-4 py-10 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2">
-            <div className="font-bold text-xl text-foreground">ESTUDIO CLOSER</div>
-          </div>
-          <p className="text-sm text-muted-foreground">© 2025 Estudio Closer. Sistema de Gerenciamento.</p>
-        </div>
-      </footer>
+      <PageFooter />
     </div>
   )
 }
