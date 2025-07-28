@@ -51,13 +51,13 @@ export function ScrollHeader() {
     },
     {
       href: "/servicos",
-      label: "Serviços & Sessões",
+              label: "Sessões",
       icon: Package,
       active: router.pathname.startsWith("/servicos"),
     },
     {
       href: "/pagamentos",
-      label: "Pagamentos & Faturas",
+              label: "Pagamentos",
       icon: CreditCard,
       active: router.pathname.startsWith("/pagamentos"),
     },

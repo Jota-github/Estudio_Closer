@@ -26,13 +26,13 @@ export const getPaymentMethodLabel = (method: PaymentMethod): string => {
 
 export const getPaymentStatusColor = (status: PaymentStatus): string => {
   const colors: Record<PaymentStatus, string> = {
-    [PaymentStatus.PENDING]: 'bg-yellow-500/15 text-yellow-800 dark:bg-yellow-500/40 dark:text-yellow-100 border border-yellow-500/30 dark:border-yellow-400',
-    [PaymentStatus.COMPLETED]: 'bg-green-500/15 text-green-800 dark:bg-green-500/40 dark:text-green-100 border border-green-500/30 dark:border-green-400',
-    [PaymentStatus.CANCELLED]: 'bg-red-500/15 text-red-800 dark:bg-red-500/40 dark:text-red-100 border border-red-500/30 dark:border-red-400',
-    [PaymentStatus.REFUNDED]: 'bg-orange-500/15 text-orange-800 dark:bg-orange-500/40 dark:text-orange-100 border border-orange-500/30 dark:border-orange-400',
-    [PaymentStatus.FAILED]: 'bg-red-500/15 text-red-800 dark:bg-red-500/40 dark:text-red-100 border border-red-500/30 dark:border-red-400'
+    [PaymentStatus.PENDING]: 'bg-yellow-500/20 text-yellow-900 dark:bg-yellow-500/60 dark:text-yellow-50 border border-yellow-500/40 dark:border-yellow-400',
+    [PaymentStatus.COMPLETED]: 'bg-green-500/20 text-green-900 dark:bg-green-500/60 dark:text-green-50 border border-green-500/40 dark:border-green-400',
+    [PaymentStatus.CANCELLED]: 'bg-red-500/20 text-red-900 dark:bg-red-500/60 dark:text-red-50 border border-red-500/40 dark:border-red-400',
+    [PaymentStatus.REFUNDED]: 'bg-orange-500/20 text-orange-900 dark:bg-orange-500/60 dark:text-orange-50 border border-orange-500/40 dark:border-orange-400',
+    [PaymentStatus.FAILED]: 'bg-red-500/20 text-red-900 dark:bg-red-500/60 dark:text-red-50 border border-red-500/40 dark:border-red-400'
   };
-  return colors[status] || 'bg-gray-500/15 text-gray-800 dark:bg-gray-500/40 dark:text-gray-100 border border-gray-500/30 dark:border-gray-400';
+  return colors[status] || 'bg-gray-500/20 text-gray-900 dark:bg-gray-500/60 dark:text-gray-50 border border-gray-500/40 dark:border-gray-400';
 };
 
 // Session helpers
@@ -79,20 +79,20 @@ export const getServiceTypeLabel = (type: ServiceType): string => {
 
 export const getSessionStatusColor = (status: SessionStatus): string => {
   const colors: Record<SessionStatus, string> = {
-    [SessionStatus.COMPLETED]: 'bg-green-500/15 text-green-800 dark:bg-green-500/40 dark:text-green-100 border border-green-500/30 dark:border-green-400',
-    [SessionStatus.CANCELLED]: 'bg-red-500/15 text-red-800 dark:bg-red-500/40 dark:text-red-100 border border-red-500/30 dark:border-red-400',
-    [SessionStatus.REFUNDED]: 'bg-orange-500/15 text-orange-800 dark:bg-orange-500/40 dark:text-orange-100 border border-orange-500/30 dark:border-orange-400'
+    [SessionStatus.COMPLETED]: 'bg-green-500/20 text-green-900 dark:bg-green-500/60 dark:text-green-50 border border-green-500/40 dark:border-green-400',
+    [SessionStatus.CANCELLED]: 'bg-red-500/20 text-red-900 dark:bg-red-500/60 dark:text-red-50 border border-red-500/40 dark:border-red-400',
+    [SessionStatus.REFUNDED]: 'bg-orange-500/20 text-orange-900 dark:bg-orange-500/60 dark:text-orange-50 border border-orange-500/40 dark:border-orange-400'
   };
-  return colors[status] || 'bg-gray-500/15 text-gray-800 dark:bg-gray-500/40 dark:text-gray-100 border border-gray-500/30 dark:border-gray-400';
+  return colors[status] || 'bg-gray-500/20 text-gray-900 dark:bg-gray-500/60 dark:text-gray-50 border border-gray-500/40 dark:border-gray-400';
 };
 
 export const getPhotoDeliveryStatusColor = (status: PhotoDeliveryStatus): string => {
   const colors: Record<PhotoDeliveryStatus, string> = {
-    [PhotoDeliveryStatus.NOT_DELIVERED]: 'bg-red-500/15 text-red-800 dark:bg-red-500/40 dark:text-red-100 border border-red-500/30 dark:border-red-400',
-    [PhotoDeliveryStatus.DELIVERED]: 'bg-green-500/15 text-green-800 dark:bg-green-500/40 dark:text-green-100 border border-green-500/30 dark:border-green-400',
-    [PhotoDeliveryStatus.PARTIAL_DELIVERED]: 'bg-yellow-500/15 text-yellow-800 dark:bg-yellow-500/40 dark:text-yellow-100 border border-yellow-500/30 dark:border-yellow-400'
+    [PhotoDeliveryStatus.NOT_DELIVERED]: 'bg-red-500/20 text-red-900 dark:bg-red-500/60 dark:text-red-50 border border-red-500/40 dark:border-red-400',
+    [PhotoDeliveryStatus.DELIVERED]: 'bg-green-500/20 text-green-900 dark:bg-green-500/60 dark:text-green-50 border border-green-500/40 dark:border-green-400',
+    [PhotoDeliveryStatus.PARTIAL_DELIVERED]: 'bg-yellow-500/20 text-yellow-900 dark:bg-yellow-500/60 dark:text-yellow-50 border border-yellow-500/40 dark:border-yellow-400'
   };
-  return colors[status] || 'bg-gray-500/15 text-gray-800 dark:bg-gray-500/40 dark:text-gray-100 border border-gray-500/30 dark:border-gray-400';
+  return colors[status] || 'bg-gray-500/20 text-gray-900 dark:bg-gray-500/60 dark:text-gray-50 border border-gray-500/40 dark:border-gray-400';
 };
 
 // Currency helper

@@ -192,7 +192,7 @@ const ServicosPage: React.FC = () => {
       <main className="flex-1">
         <div className="container py-6">
           <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold text-foreground">Serviços & Sessões</h1>
+            <h1 className="text-3xl font-bold text-foreground">Sessões</h1>
             <div className="flex items-center gap-2">
               <Link href="/clientes/adicionar-servico">
                 <Button className="bg-primary text-primary-foreground hover:bg-primary/90">

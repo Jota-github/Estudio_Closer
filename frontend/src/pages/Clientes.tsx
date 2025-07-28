@@ -66,10 +66,20 @@ const ClientesPage: React.FC = () => {
   };
 
   const filteredClients = clients.filter(client => {
+    // Filtro por busca (nome e email)
     const nameMatch = `${client.firstName} ${client.lastName}`.toLowerCase().includes(searchTerm.toLowerCase());
     const emailMatch = client.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const searchMatch = nameMatch || emailMatch;
     
-    return nameMatch || emailMatch;
+    // Filtro por serviço
+    const lastSession = client.sessions?.[0];
+    const serviceMatch = !serviceFilter || serviceFilter === 'all' || lastSession?.serviceType === serviceFilter;
+    
+    // Filtro por status de pagamento
+    const lastPayment = client.payments?.[0] || lastSession?.payment;
+    const statusMatch = !statusFilter || statusFilter === 'all' || lastPayment?.status === statusFilter;
+    
+    return searchMatch && serviceMatch && statusMatch;
   });
 
   const handleDeleteClient = async (clientId: string) => {
@@ -135,7 +145,7 @@ const ClientesPage: React.FC = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <Select value={serviceFilter} onValueChange={(value) => setServiceFilter(value === 'all' ? '' : value)}>
+            <Select value={serviceFilter} onValueChange={(value) => setServiceFilter(value)}>
               <SelectTrigger className="w-[200px] bg-background text-foreground border-border">
                 <SelectValue placeholder="Todos os serviços" />
               </SelectTrigger>
@@ -160,7 +170,7 @@ const ClientesPage: React.FC = () => {
                 <SelectItem value="SMASH_THE_CAKE">Smash the Cake</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value === 'all' ? '' : value)}>
+            <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value)}>
               <SelectTrigger className="w-[180px] bg-background text-foreground border-border">
                 <SelectValue placeholder="Todos os status" />
               </SelectTrigger>
@@ -208,11 +218,11 @@ const ClientesPage: React.FC = () => {
                         <TableCell>
                           <div className="flex items-center">
                             <UserCircle className="h-8 w-8 mr-2 text-muted-foreground" />
-                            <div className={`p-2 rounded-md ${hasPendingPayment ? 'bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-800' : ''}`}>
-                              <div className={`font-medium ${hasPendingPayment ? 'text-red-800 dark:text-red-200' : 'text-foreground'}`}>
+                            <div className={`p-2 rounded-md ${hasPendingPayment ? 'bg-red-200 dark:bg-red-950 border border-red-400 dark:border-red-600' : ''}`}>
+                              <div className={`font-medium ${hasPendingPayment ? 'text-red-900 dark:text-red-50' : 'text-foreground'}`}>
                                 {client.firstName} {client.lastName}
                               </div>
-                              <div className={`text-sm ${hasPendingPayment ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}>
+                              <div className={`text-sm ${hasPendingPayment ? 'text-red-800 dark:text-red-200' : 'text-muted-foreground'}`}>
                                 {client.email}
                               </div>
                             </div>
