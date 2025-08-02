@@ -50,8 +50,7 @@ async function main() {
   // Criar sessões de exemplo
   const session1 = await prisma.session.create({
     data: {
-      date: new Date('2025-01-15'),
-      duration: 120,
+      createdAt: new Date('2025-01-15'),
       status: 'COMPLETED',
       serviceType: 'CASAMENTO',
       photoDeliveryStatus: 'DELIVERED',
@@ -61,8 +60,7 @@ async function main() {
 
   const session2 = await prisma.session.create({
     data: {
-      date: new Date('2025-01-20'),
-      duration: 90,
+      createdAt: new Date('2025-01-20'),
       status: 'PENDING',
       serviceType: 'ENSAIO_FEMININO',
       photoDeliveryStatus: 'NOT_DELIVERED',
@@ -72,8 +70,7 @@ async function main() {
 
   const session3 = await prisma.session.create({
     data: {
-      date: new Date('2025-02-01'),
-      duration: 60,
+      createdAt: new Date('2025-02-01'),
       status: 'SCHEDULED',
       serviceType: 'NEWBORN',
       photoDeliveryStatus: 'NOT_DELIVERED',

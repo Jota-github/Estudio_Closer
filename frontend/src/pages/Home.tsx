@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Button } from "../components/ui/button"
 import { ScrollHeader } from "../components/scroll-header"
 import Link from 'next/link'
-import { Users, DollarSign, Camera, CheckCircle, AlertCircle, TrendingUp, Calendar, Clock } from "lucide-react"
+import { Users, DollarSign, Camera, CheckCircle, AlertCircle, TrendingUp, Calendar, Clock, FileText } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card"
 import { ApiService } from "../services/api"
 import { DashboardStats } from "../services/interfaces"
@@ -64,7 +64,7 @@ const Home: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <ScrollHeader />
-      <main className="flex-1 pt-16">
+      <main className="flex-1">
         {/* Header Section */}
         <section className="bg-primary py-12">
           <div className="container px-4 md:px-6">
@@ -149,30 +149,24 @@ const Home: React.FC = () => {
                   <CardDescription>Acesse as funcionalidades principais do sistema</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <Link href="/clientes/cadastro" className="block">
-                    <Button className="w-full justify-start" variant="outline">
-                      <Users className="mr-2 h-4 w-4" />
-                      Cadastrar Novo Cliente
-                    </Button>
-                  </Link>
-                  <Link href="/clientes/adicionar-servico" className="block">
-                    <Button className="w-full justify-start" variant="outline">
-                      <Camera className="mr-2 h-4 w-4" />
-                      Registrar Novo Serviço
-                    </Button>
-                  </Link>
                   <Link href="/servicos" className="block">
-                    <Button className="w-full justify-start" variant="outline">
-                      <Calendar className="mr-2 h-4 w-4" />
-                      Gerenciar Serviços
+                    <Button className="w-full justify-start" size="lg">
+                      <DollarSign className="mr-2 h-5 w-5" />
+                      Gerenciar Serviços e Recebimentos
                     </Button>
                   </Link>
-                  <Link href="/pagamentos" className="block">
-                    <Button className="w-full justify-start" variant="outline">
-                      <DollarSign className="mr-2 h-4 w-4" />
-                      Controlar Recebimentos
+                  <Link href="/clientes" className="block">
+                    <Button className="w-full justify-start" size="lg" variant="outline">
+                      <Users className="mr-2 h-5 w-5" />
+                      Gerenciar Clientes
                     </Button>
-                  </Link> 
+                  </Link>
+                  <Link href="/relatorios" className="block">
+                    <Button className="w-full justify-start" size="lg" variant="outline">
+                      <FileText className="mr-2 h-5 w-5" />
+                      Visualizar Relatórios
+                    </Button>
+                  </Link>
                 </CardContent>
               </Card>
             </div>

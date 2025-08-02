@@ -111,7 +111,7 @@ export class SessionController {
     
     const count = await this.prisma.session.count({
       where: {
-        date: { gte: startOfMonth }
+        createdAt: { gte: startOfMonth }
       }
     });
     

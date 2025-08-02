@@ -11,8 +11,9 @@ const common_1 = require("@nestjs/common");
 const invoice_controller_1 = require("./invoice.controller");
 const invoice_service_1 = require("./invoice.service");
 const PrismaService_1 = require("../../repositories/PrismaService");
-let InvoiceModule = exports.InvoiceModule = class InvoiceModule {
+let InvoiceModule = class InvoiceModule {
 };
+exports.InvoiceModule = InvoiceModule;
 exports.InvoiceModule = InvoiceModule = __decorate([
     (0, common_1.Module)({
         controllers: [invoice_controller_1.InvoiceController],

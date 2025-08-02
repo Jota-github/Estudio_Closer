@@ -13,8 +13,9 @@ const dashboard_service_1 = require("./dashboard.service");
 const PostgresClientRepository_1 = require("../../repositories/Postgres/PostgresClientRepository");
 const PostgresSessionRepository_1 = require("../../repositories/Postgres/PostgresSessionRepository");
 const PrismaModule_1 = require("../../repositories/PrismaModule");
-let DashboardModule = exports.DashboardModule = class DashboardModule {
+let DashboardModule = class DashboardModule {
 };
+exports.DashboardModule = DashboardModule;
 exports.DashboardModule = DashboardModule = __decorate([
     (0, common_1.Module)({
         imports: [PrismaModule_1.PrismaModule],

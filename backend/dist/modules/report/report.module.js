@@ -11,8 +11,9 @@ const common_1 = require("@nestjs/common");
 const report_controller_1 = require("./report.controller");
 const report_service_1 = require("./report.service");
 const PrismaService_1 = require("../../repositories/PrismaService");
-let ReportModule = exports.ReportModule = class ReportModule {
+let ReportModule = class ReportModule {
 };
+exports.ReportModule = ReportModule;
 exports.ReportModule = ReportModule = __decorate([
     (0, common_1.Module)({
         controllers: [report_controller_1.ReportController],

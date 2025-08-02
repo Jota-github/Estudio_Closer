@@ -16,7 +16,7 @@ exports.ReportController = void 0;
 const common_1 = require("@nestjs/common");
 const PrismaService_1 = require("../../repositories/PrismaService");
 const report_service_1 = require("./report.service");
-let ReportController = exports.ReportController = class ReportController {
+let ReportController = class ReportController {
     constructor(prisma, reportService) {
         this.prisma = prisma;
         this.reportService = reportService;
@@ -46,9 +46,13 @@ let ReportController = exports.ReportController = class ReportController {
                 createdAt: true
             }
         });
+        const monthNames = [
+            'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+            'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
+        ];
         const monthlyData = Array.from({ length: 12 }, (_, index) => ({
             month: index + 1,
-            monthName: new Date(2024, index).toLocaleDateString('pt-BR', { month: 'long' }),
+            monthName: monthNames[index],
             revenue: 0,
             count: 0
         }));
@@ -57,6 +61,64 @@ let ReportController = exports.ReportController = class ReportController {
             monthlyData[month].revenue += payment.amount;
             monthlyData[month].count += 1;
         });
+        return monthlyData;
+    }
+    async getMonthlyServiceDistribution(year) {
+        const currentYear = year ? parseInt(year) : new Date().getFullYear();
+        console.log('Buscando dados para ano:', currentYear);
+        const sessions = await this.prisma.session.findMany({
+            where: {
+                payment: {
+                    status: 'COMPLETED',
+                    createdAt: {
+                        gte: new Date(`${currentYear}-01-01`),
+                        lte: new Date(`${currentYear}-12-31`)
+                    }
+                }
+            },
+            include: {
+                payment: true
+            }
+        });
+        console.log('Sessões encontradas:', sessions.length);
+        console.log('Sessões com dados:', sessions.map(s => ({
+            month: s.payment.createdAt.getMonth(),
+            serviceType: s.serviceType,
+            amount: s.payment.amount
+        })));
+        const monthNames = [
+            'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+            'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
+        ];
+        const monthlyData = Array.from({ length: 12 }, (_, index) => ({
+            month: index + 1,
+            monthName: monthNames[index],
+            serviceTypes: []
+        }));
+        const monthlyServiceStats = {};
+        sessions.forEach(session => {
+            const month = session.payment.createdAt.getMonth();
+            const serviceType = session.serviceType;
+            if (!monthlyServiceStats[month]) {
+                monthlyServiceStats[month] = {};
+            }
+            if (!monthlyServiceStats[month][serviceType]) {
+                monthlyServiceStats[month][serviceType] = { revenue: 0, count: 0 };
+            }
+            monthlyServiceStats[month][serviceType].revenue += session.payment.amount;
+            monthlyServiceStats[month][serviceType].count += 1;
+        });
+        monthlyData.forEach((monthData, monthIndex) => {
+            const monthStats = monthlyServiceStats[monthIndex] || {};
+            const totalRevenue = Object.values(monthStats).reduce((sum, stats) => sum + stats.revenue, 0);
+            monthData.serviceTypes = Object.entries(monthStats).map(([serviceType, stats]) => ({
+                serviceType,
+                revenue: stats.revenue,
+                count: stats.count,
+                proportion: totalRevenue > 0 ? (stats.revenue / totalRevenue) * 100 : 0
+            }));
+        });
+        console.log('Dados finais retornados:', monthlyData);
         return monthlyData;
     }
     async getServiceTypeStats() {
@@ -235,6 +297,7 @@ Gerado em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTi
         }
     }
 };
+exports.ReportController = ReportController;
 __decorate([
     (0, common_1.Get)("test"),
     __metadata("design:type", Function),
@@ -250,6 +313,13 @@ __decorate([
     __metadata("design:paramtypes", [String, String, String]),
     __metadata("design:returntype", Promise)
 ], ReportController.prototype, "getRevenueByMonth", null);
+__decorate([
+    (0, common_1.Get)("monthly-service-distribution"),
+    __param(0, (0, common_1.Query)('year')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], ReportController.prototype, "getMonthlyServiceDistribution", null);
 __decorate([
     (0, common_1.Get)("service-type-stats"),
     __metadata("design:type", Function),

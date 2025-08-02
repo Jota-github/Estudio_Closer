@@ -116,7 +116,7 @@ export class DashboardService {
     return this.prisma.session.findMany({
       where: {
         status: ESessionStatus.SCHEDULED,
-        date: { gte: new Date() }
+        createdAt: { gte: new Date() }
       },
       include: {
         client: true,

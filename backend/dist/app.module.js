@@ -18,8 +18,9 @@ const dashboard_module_1 = require("./modules/dashboard/dashboard.module");
 const invoice_module_1 = require("./modules/invoice/invoice.module");
 const report_module_1 = require("./modules/report/report.module");
 const PrismaModule_1 = require("./repositories/PrismaModule");
-let AppModule = exports.AppModule = class AppModule {
+let AppModule = class AppModule {
 };
+exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [

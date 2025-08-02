@@ -17,7 +17,7 @@ const common_1 = require("@nestjs/common");
 const SessionId_1 = require("../../shared/Session/vo/SessionId");
 const EPhotoDeliveryStatus_1 = require("../../shared/Session/enums/EPhotoDeliveryStatus");
 const SESSION_REPOSITORY = 'SESSION_REPOSITORY';
-let SessionService = exports.SessionService = class SessionService {
+let SessionService = class SessionService {
     constructor(sessionRepository) {
         this.sessionRepository = sessionRepository;
     }
@@ -63,6 +63,7 @@ let SessionService = exports.SessionService = class SessionService {
         return this.sessionRepository.getQuantityOfRefundedSessions();
     }
 };
+exports.SessionService = SessionService;
 exports.SessionService = SessionService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, common_1.Inject)(SESSION_REPOSITORY)),

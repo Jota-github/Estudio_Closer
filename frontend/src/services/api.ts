@@ -280,6 +280,12 @@ export class ApiService {
     return response.data;
   }
 
+  static async getMonthlyServiceDistribution(year?: number) {
+    const params = year ? `?year=${year}` : '';
+    const response = await api.get(`/reports/monthly-service-distribution${params}`);
+    return response.data;
+  }
+
   static async getServiceTypeStats() {
     const response = await api.get('/reports/service-type-stats');
     return response.data;

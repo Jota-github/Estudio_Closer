@@ -50,9 +50,14 @@ export class ReportController {
     });
 
     // Agrupar por mês
+    const monthNames = [
+      'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+      'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
+    ];
+    
     const monthlyData = Array.from({ length: 12 }, (_, index) => ({
       month: index + 1,
-      monthName: new Date(2024, index).toLocaleDateString('pt-BR', { month: 'long' }),
+      monthName: monthNames[index],
       revenue: 0,
       count: 0
     }));
@@ -63,6 +68,89 @@ export class ReportController {
       monthlyData[month].count += 1;
     });
 
+    return monthlyData;
+  }
+
+  @Get("monthly-service-distribution")
+  async getMonthlyServiceDistribution(
+    @Query('year') year?: string
+  ) {
+    const currentYear = year ? parseInt(year) : new Date().getFullYear();
+    
+    console.log('Buscando dados para ano:', currentYear);
+    
+    const sessions = await this.prisma.session.findMany({
+      where: {
+        payment: {
+          status: 'COMPLETED',
+          createdAt: {
+            gte: new Date(`${currentYear}-01-01`),
+            lte: new Date(`${currentYear}-12-31`)
+          }
+        }
+      },
+      include: {
+        payment: true
+      }
+    });
+    
+    console.log('Sessões encontradas:', sessions.length);
+    console.log('Sessões com dados:', sessions.map(s => ({
+      month: s.payment!.createdAt.getMonth(),
+      serviceType: s.serviceType,
+      amount: s.payment!.amount
+    })));
+
+    // Criar estrutura de dados mensais
+    const monthNames = [
+      'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+      'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
+    ];
+    
+    const monthlyData = Array.from({ length: 12 }, (_, index) => ({
+      month: index + 1,
+      monthName: monthNames[index],
+      serviceTypes: [] as Array<{
+        serviceType: string;
+        revenue: number;
+        count: number;
+        proportion: number;
+      }>
+    }));
+
+    // Agrupar sessões por mês e tipo de serviço
+    const monthlyServiceStats: Record<number, Record<string, { revenue: number; count: number }>> = {};
+
+    sessions.forEach(session => {
+      const month = session.payment!.createdAt.getMonth();
+      const serviceType = session.serviceType;
+      
+      if (!monthlyServiceStats[month]) {
+        monthlyServiceStats[month] = {};
+      }
+      
+      if (!monthlyServiceStats[month][serviceType]) {
+        monthlyServiceStats[month][serviceType] = { revenue: 0, count: 0 };
+      }
+      
+      monthlyServiceStats[month][serviceType].revenue += session.payment!.amount;
+      monthlyServiceStats[month][serviceType].count += 1;
+    });
+
+    // Calcular proporções e popular monthlyData
+    monthlyData.forEach((monthData, monthIndex) => {
+      const monthStats = monthlyServiceStats[monthIndex] || {};
+      const totalRevenue = Object.values(monthStats).reduce((sum, stats) => sum + stats.revenue, 0);
+      
+      monthData.serviceTypes = Object.entries(monthStats).map(([serviceType, stats]) => ({
+        serviceType,
+        revenue: stats.revenue,
+        count: stats.count,
+        proportion: totalRevenue > 0 ? (stats.revenue / totalRevenue) * 100 : 0
+      }));
+    });
+
+    console.log('Dados finais retornados:', monthlyData);
     return monthlyData;
   }
 

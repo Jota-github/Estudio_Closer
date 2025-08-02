@@ -19,7 +19,7 @@ const EPaymentStatus_1 = require("../../shared/Payment/enums/EPaymentStatus");
 const ESessionStatus_1 = require("../../shared/Session/enums/ESessionStatus");
 const CLIENT_REPOSITORY = 'CLIENT_REPOSITORY';
 const SESSION_REPOSITORY = 'SESSION_REPOSITORY';
-let DashboardService = exports.DashboardService = class DashboardService {
+let DashboardService = class DashboardService {
     constructor(clientRepository, sessionRepository, prisma) {
         this.clientRepository = clientRepository;
         this.sessionRepository = sessionRepository;
@@ -106,7 +106,7 @@ let DashboardService = exports.DashboardService = class DashboardService {
         return this.prisma.session.findMany({
             where: {
                 status: ESessionStatus_1.ESessionStatus.SCHEDULED,
-                date: { gte: new Date() }
+                createdAt: { gte: new Date() }
             },
             include: {
                 client: true,
@@ -117,6 +117,7 @@ let DashboardService = exports.DashboardService = class DashboardService {
         });
     }
 };
+exports.DashboardService = DashboardService;
 exports.DashboardService = DashboardService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, common_1.Inject)(CLIENT_REPOSITORY)),

@@ -4,20 +4,20 @@ export declare class InvoiceService {
     constructor(prisma: PrismaService);
     getInvoiceStatistics(): Promise<{
         pending: {
-            amount: any;
-            count: any;
+            amount: number;
+            count: number;
         };
         paid: {
-            amount: any;
-            count: any;
+            amount: number;
+            count: number;
         };
         overdue: {
-            amount: any;
-            count: any;
+            amount: number;
+            count: number;
         };
         cancelled: {
-            amount: any;
-            count: any;
+            amount: number;
+            count: number;
         };
     }>;
     getMonthlyRevenue(year?: number): Promise<{

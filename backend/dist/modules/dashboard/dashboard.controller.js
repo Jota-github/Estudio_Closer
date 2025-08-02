@@ -12,7 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.DashboardController = void 0;
 const common_1 = require("@nestjs/common");
 const PrismaService_1 = require("../../repositories/PrismaService");
-let DashboardController = exports.DashboardController = class DashboardController {
+let DashboardController = class DashboardController {
     constructor(prisma) {
         this.prisma = prisma;
     }
@@ -133,6 +133,7 @@ let DashboardController = exports.DashboardController = class DashboardControlle
         return result._sum.amount || 0;
     }
 };
+exports.DashboardController = DashboardController;
 __decorate([
     (0, common_1.Get)('stats'),
     __metadata("design:type", Function),

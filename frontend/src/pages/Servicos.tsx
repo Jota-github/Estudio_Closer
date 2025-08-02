@@ -5,9 +5,10 @@ import { Input } from "../components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
-import { Search, Camera, MapPin, Edit, Eye, Plus, DollarSign, Package } from "lucide-react"
-import { SessionStatus, PhotoDeliveryStatus, ServiceType, Session, PaymentStatus } from "../types"
-import { getSessionStatusColor, getSessionStatusLabel, getPhotoDeliveryStatusColor, getPhotoDeliveryStatusLabel, getServiceTypeLabel, formatCurrency, formatDate, formatDateTime } from "../utils/helpers"
+import { Alert, AlertDescription } from "../components/ui/alert"
+import { Search, Camera, MapPin, Edit, Eye, Plus, DollarSign, Package, CheckCircle, XCircle, Clock, AlertTriangle, CreditCard, TrendingUp } from "lucide-react"
+import { SessionStatus, PhotoDeliveryStatus, ServiceType, Session, PaymentStatus, PaymentMethod } from "../types"
+import { getSessionStatusColor, getSessionStatusLabel, getPhotoDeliveryStatusColor, getPhotoDeliveryStatusLabel, getServiceTypeLabel, formatCurrency, formatDate, formatDateTime, getPaymentMethodLabel } from "../utils/helpers"
 import { ApiService } from "../services/api"
 import Link from 'next/link'
 import { PageFooter } from "../components/PageFooter"
@@ -27,6 +28,8 @@ interface SessionWithDetails extends Session {
     amount: number;
     status: PaymentStatus;
     method: string;
+    dueDate?: string;
+    createdAt?: string;
   };
 }
 
@@ -34,22 +37,29 @@ const ServicosPage: React.FC = () => {
   const [sessions, setSessions] = useState<SessionWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
   const [serviceFilter, setServiceFilter] = useState('all');
   const [photoStatusFilter, setPhotoStatusFilter] = useState('all');
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState('all');
+  const [paymentMethodFilter, setPaymentMethodFilter] = useState('all');
+  const [showAlert, setShowAlert] = useState(false);
+  const [alertMessage, setAlertMessage] = useState('');
+  const [alertType, setAlertType] = useState<'success' | 'error'>('success');
 
-  // Stats das sessões
+  // Stats das sessões e pagamentos
   const [sessionStats, setSessionStats] = useState({
     totalSessions: 0,
     pendingDeliveries: 0,
-    pendingPayments: 0
+    pendingPayments: 0,
+    overduePay: 0,
+    totalReceived: 0,
+    totalPending: 0,
+    avgPaymentValue: 0
   });
 
   const fetchSessions = useCallback(async () => {
       try {
       setLoading(true);
       const filters = {
-        status: statusFilter !== 'all' ? statusFilter as SessionStatus : undefined,
         serviceType: serviceFilter !== 'all' ? serviceFilter as ServiceType : undefined,
         photoDeliveryStatus: photoStatusFilter !== 'all' ? photoStatusFilter as PhotoDeliveryStatus : undefined,
         page: 1,
@@ -79,14 +89,18 @@ const ServicosPage: React.FC = () => {
       } finally {
         setLoading(false);
       }
-    }, [statusFilter, serviceFilter, photoStatusFilter]);
+    }, [serviceFilter, photoStatusFilter]);
 
   const calculateSessionStats = useCallback(() => {
     if (!Array.isArray(sessions)) {
       setSessionStats({
         totalSessions: 0,
         pendingDeliveries: 0,
-        pendingPayments: 0
+        pendingPayments: 0,
+        overduePay: 0,
+        totalReceived: 0,
+        totalPending: 0,
+        avgPaymentValue: 0
       });
       return;
     }
@@ -99,9 +113,21 @@ const ServicosPage: React.FC = () => {
         acc.pendingDeliveries++;
       }
 
-      // Assumindo que se não há payment ou status é PENDING, então está pendente
-      // Esta lógica pode precisar ser ajustada baseada na estrutura real dos dados
-      if (!session.payment || session.payment?.status === PaymentStatus.PENDING) {
+      // Check payment status
+      if (session.payment) {
+        if (session.payment.status === PaymentStatus.COMPLETED) {
+          acc.totalReceived += session.payment.amount;
+        } else if (session.payment.status === PaymentStatus.PENDING) {
+          acc.pendingPayments++;
+          acc.totalPending += session.payment.amount;
+          
+          // Check if payment is overdue
+          if (session.payment.dueDate && new Date(session.payment.dueDate) < new Date()) {
+            acc.overduePay++;
+          }
+        }
+      } else {
+        // Session without payment is considered pending
         acc.pendingPayments++;
       }
 
@@ -109,8 +135,17 @@ const ServicosPage: React.FC = () => {
     }, {
       totalSessions: 0,
       pendingDeliveries: 0,
-      pendingPayments: 0
+      pendingPayments: 0,
+      overduePay: 0,
+      totalReceived: 0,
+      totalPending: 0,
+      avgPaymentValue: 0
     });
+
+    // Calculate average payment value
+    const totalPayments = sessions.filter((s: SessionWithDetails) => s.payment).length;
+    const totalValue = stats.totalReceived + stats.totalPending;
+    stats.avgPaymentValue = totalPayments > 0 ? totalValue / totalPayments : 0;
 
     setSessionStats(stats);
   }, [sessions]);
@@ -123,6 +158,13 @@ const ServicosPage: React.FC = () => {
     calculateSessionStats();
   }, [calculateSessionStats]);
 
+  const showNotification = (message: string, type: 'success' | 'error') => {
+    setAlertMessage(message);
+    setAlertType(type);
+    setShowAlert(true);
+    setTimeout(() => setShowAlert(false), 5000);
+  };
+
   const handleMarkPhotoAsDelivered = async (sessionId: string) => {
     try {
       await ApiService.updateSessionPhotoDeliveryStatus(sessionId, PhotoDeliveryStatus.DELIVERED);
@@ -133,52 +175,100 @@ const ServicosPage: React.FC = () => {
             : session
         )
       );
+      showNotification('Fotos marcadas como entregues com sucesso!', 'success');
     } catch (error) {
       console.error('Erro ao marcar foto como entregue:', error);
+      showNotification('Erro ao marcar fotos como entregues.', 'error');
     }
   };
 
   const handleMarkPaymentAsCompleted = async (sessionId: string) => {
     try {
-      // Assumindo que existe um método para atualizar o status do pagamento da sessão
-      // Esta implementação pode precisar ser ajustada baseada na API real
       const session = sessions.find(s => s.id === sessionId);
-      if (session?.payment?.id) {
+      if (session?.payment) {
         await ApiService.updatePaymentStatus(session.payment.id, PaymentStatus.COMPLETED);
         setSessions(prev => 
           prev.map(s => 
             s.id === sessionId && s.payment
-              ? { ...s, payment: { ...s.payment, status: PaymentStatus.COMPLETED }, updatedAt: new Date().toISOString() }
+              ? { ...s, payment: { ...s.payment, status: PaymentStatus.COMPLETED } }
               : s
           )
         );
+        showNotification('Pagamento marcado como concluído!', 'success');
       }
     } catch (error) {
-      console.error('Erro ao marcar pagamento como pago:', error);
+      console.error('Erro ao marcar pagamento como concluído:', error);
+      showNotification('Erro ao atualizar status do pagamento.', 'error');
     }
   };
 
-  const filteredSessions = Array.isArray(sessions) ? sessions.filter(session => {
+  const getPaymentStatusIcon = (payment?: { status: PaymentStatus; dueDate?: string }) => {
+    if (!payment) {
+      return <XCircle className="h-4 w-4 text-red-500" />;
+    }
+
+    switch (payment.status) {
+      case PaymentStatus.COMPLETED:
+        return <CheckCircle className="h-4 w-4 text-green-500" />;
+      case PaymentStatus.PENDING:
+        const isOverdue = payment.dueDate && new Date(payment.dueDate) < new Date();
+        return isOverdue ? 
+          <AlertTriangle className="h-4 w-4 text-red-500" /> :
+          <Clock className="h-4 w-4 text-yellow-500" />;
+      case PaymentStatus.CANCELLED:
+        return <XCircle className="h-4 w-4 text-gray-500" />;
+      default:
+        return <Clock className="h-4 w-4 text-yellow-500" />;
+    }
+  };
+
+  const getPaymentStatusText = (payment?: { status: PaymentStatus; dueDate?: string }) => {
+    if (!payment) return 'Sem pagamento';
+
+    switch (payment.status) {
+      case PaymentStatus.COMPLETED:
+        return 'Pago';
+      case PaymentStatus.PENDING:
+        const isOverdue = payment.dueDate && new Date(payment.dueDate) < new Date();
+        return isOverdue ? 'Em atraso' : 'Pendente';
+      case PaymentStatus.CANCELLED:
+        return 'Cancelado';
+      default:
+        return 'Indefinido';
+    }
+  };
+
+  const filteredSessions = Array.isArray(sessions) ? sessions.filter((session: SessionWithDetails) => {
     const clientName = session.client?.name ? `${session.client.name.firstName} ${session.client.name.lastName}`.toLowerCase() : '';
     const serviceType = getServiceTypeLabel(session.serviceType).toLowerCase();
-    const searchMatch = clientName.includes(searchTerm.toLowerCase()) || 
-                       serviceType.includes(searchTerm.toLowerCase());
     
-    const statusMatch = statusFilter === 'all' || session.status === statusFilter;
+    const searchMatch = searchTerm === '' || 
+      clientName.includes(searchTerm.toLowerCase()) ||
+      serviceType.includes(searchTerm.toLowerCase()) ||
+      (session.client?.phone && session.client.phone.includes(searchTerm));
+    
     const serviceMatch = serviceFilter === 'all' || session.serviceType === serviceFilter;
-    const photoStatusMatch = photoStatusFilter === 'all' || session.photoDeliveryStatus === photoStatusFilter;
+    const photoMatch = photoStatusFilter === 'all' || session.photoDeliveryStatus === photoStatusFilter;
     
-    return searchMatch && statusMatch && serviceMatch && photoStatusMatch;
+    const paymentMatch = paymentStatusFilter === 'all' || 
+      (!session.payment && paymentStatusFilter === 'no_payment') ||
+      (session.payment?.status === paymentStatusFilter);
+
+    const methodMatch = paymentMethodFilter === 'all' ||
+      (session.payment?.method === paymentMethodFilter);
+    
+    return searchMatch && serviceMatch && photoMatch && paymentMatch && methodMatch;
   }) : [];
 
   if (loading) {
     return (
       <div className="flex min-h-screen flex-col bg-background">
         <ScrollHeader />
-        <main className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-muted-foreground">Carregando serviços...</p>
+        <main className="flex-1">
+          <div className="container py-6">
+            <div className="flex items-center justify-center h-64">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
           </div>
         </main>
         <PageFooter />
@@ -191,11 +281,32 @@ const ServicosPage: React.FC = () => {
       <ScrollHeader />
       <main className="flex-1">
         <div className="container py-6">
+          {/* Alert de notificações */}
+          {showAlert && (
+            <div className="mb-4">
+              <Alert className={alertType === 'success' ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}>
+                <div className="flex items-center">
+                  {alertType === 'success' ? (
+                    <img src="/images/sucesso.gif" alt="Sucesso" className="w-6 h-6 mr-2" />
+                  ) : (
+                    <img src="/images/alerta.gif" alt="Alerta" className="w-6 h-6 mr-2" />
+                  )}
+                  <AlertDescription className={alertType === 'success' ? 'text-green-800' : 'text-red-800'}>
+                    {alertMessage}
+                  </AlertDescription>
+                </div>
+              </Alert>
+            </div>
+          )}
+
           <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold text-foreground">Sessões</h1>
+            <div>
+              <h1 className="text-3xl font-bold text-foreground">Sessões & Pagamentos</h1>
+              <p className="text-muted-foreground mt-1">Gerencie suas sessões fotográficas e controle financeiro</p>
+            </div>
             <div className="flex items-center gap-2">
-              <Link href="/clientes/adicionar-servico">
-                <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
+              <Link href="/servicos/adicionar">
+                <Button>
                   <Plus className="h-4 w-4 mr-2" />
                   Nova Sessão
                 </Button>
@@ -203,11 +314,11 @@ const ServicosPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Indicadores de Sessões */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+          {/* Cards de Indicadores */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-4 mb-6">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total de Sessões</CardTitle>
+                <CardTitle className="text-sm font-medium">Total Sessões</CardTitle>
                 <Camera className="h-4 w-4 text-blue-600" />
               </CardHeader>
               <CardContent>
@@ -215,14 +326,14 @@ const ServicosPage: React.FC = () => {
                   {sessionStats.totalSessions}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Sessões registradas
+                  Registradas
                 </p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Clientes com Fotos Pendentes</CardTitle>
+                <CardTitle className="text-sm font-medium">Fotos Pendentes</CardTitle>
                 <Package className="h-4 w-4 text-orange-600" />
               </CardHeader>
               <CardContent>
@@ -230,22 +341,82 @@ const ServicosPage: React.FC = () => {
                   {sessionStats.pendingDeliveries}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Fotos não entregues
+                  Não entregues
                 </p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Clientes com Pagamentos Pendentes</CardTitle>
-                <DollarSign className="h-4 w-4 text-yellow-600" />
+                <CardTitle className="text-sm font-medium">Pagamentos Pendentes</CardTitle>
+                <Clock className="h-4 w-4 text-yellow-600" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-yellow-600">
                   {sessionStats.pendingPayments}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Pagamentos não recebidos
+                  Aguardando
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Em Atraso</CardTitle>
+                <AlertTriangle className="h-4 w-4 text-red-600" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-red-600">
+                  {sessionStats.overduePay}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Vencidos
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Recebido</CardTitle>
+                <TrendingUp className="h-4 w-4 text-green-600" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-green-600">
+                  {formatCurrency(sessionStats.totalReceived)}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Confirmado
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">A Receber</CardTitle>
+                <DollarSign className="h-4 w-4 text-blue-600" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-blue-600">
+                  {formatCurrency(sessionStats.totalPending)}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Pendente
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Ticket Médio</CardTitle>
+                <CreditCard className="h-4 w-4 text-purple-600" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-purple-600">
+                  {formatCurrency(sessionStats.avgPaymentValue)}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Por sessão
                 </p>
               </CardContent>
             </Card>
@@ -257,69 +428,86 @@ const ServicosPage: React.FC = () => {
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input 
                 type="search" 
-                placeholder="Buscar por cliente, serviço ou local..." 
+                placeholder="Buscar por cliente, serviço ou telefone..." 
                 className="pl-8"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value === 'all' ? 'all' : value)}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Status da Sessão" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos os status</SelectItem>
-                <SelectItem value={SessionStatus.COMPLETED}>Completada</SelectItem>
-                <SelectItem value={SessionStatus.CANCELLED}>Cancelada</SelectItem>
-                <SelectItem value={SessionStatus.REFUNDED}>Reembolsada</SelectItem>
-              </SelectContent>
-            </Select>
+
             <Select value={serviceFilter} onValueChange={(value) => setServiceFilter(value === 'all' ? 'all' : value)}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Tipo de Serviço" />
+              <SelectTrigger className="w-[150px]">
+                <SelectValue placeholder="Tipo Serviço" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os serviços</SelectItem>
-                <SelectItem value={ServiceType.BOOK}>Book Fotográfico</SelectItem>
+                <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value={ServiceType.BOOK}>Book</SelectItem>
                 <SelectItem value={ServiceType.CASAMENTO}>Casamento</SelectItem>
                 <SelectItem value={ServiceType.EVENTO}>Evento</SelectItem>
                 <SelectItem value={ServiceType.NEWBORN}>Newborn</SelectItem>
-                <SelectItem value={ServiceType.ENSAIO_FAMILIA}>Ensaio Família</SelectItem>
-                <SelectItem value={ServiceType.ENSAIO_GESTANTE}>Ensaio Gestante</SelectItem>
-                <SelectItem value={ServiceType.ENSAIO_INFANTIL}>Ensaio Infantil</SelectItem>
-                <SelectItem value={ServiceType.CASAL}>Ensaio Casal</SelectItem>
+                <SelectItem value={ServiceType.ENSAIO_FAMILIA}>Família</SelectItem>
+                <SelectItem value={ServiceType.ENSAIO_GESTANTE}>Gestante</SelectItem>
+                <SelectItem value={ServiceType.ENSAIO_INFANTIL}>Infantil</SelectItem>
+                <SelectItem value={ServiceType.CASAL}>Casal</SelectItem>
               </SelectContent>
             </Select>
             <Select value={photoStatusFilter} onValueChange={(value) => setPhotoStatusFilter(value === 'all' ? 'all' : value)}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Status das Fotos" />
+              <SelectTrigger className="w-[130px]">
+                <SelectValue placeholder="Fotos" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os status</SelectItem>
-                <SelectItem value={PhotoDeliveryStatus.NOT_DELIVERED}>Não Entregues</SelectItem>
-                <SelectItem value={PhotoDeliveryStatus.PARTIAL_DELIVERED}>Parcialmente Entregues</SelectItem>
+                <SelectItem value="all">Todas</SelectItem>
+                <SelectItem value={PhotoDeliveryStatus.NOT_DELIVERED}>Pendentes</SelectItem>
+                <SelectItem value={PhotoDeliveryStatus.PARTIAL_DELIVERED}>Parciais</SelectItem>
                 <SelectItem value={PhotoDeliveryStatus.DELIVERED}>Entregues</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={paymentStatusFilter} onValueChange={(value) => setPaymentStatusFilter(value === 'all' ? 'all' : value)}>
+              <SelectTrigger className="w-[130px]">
+                <SelectValue placeholder="Pagamento" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value="no_payment">Sem Pagto</SelectItem>
+                <SelectItem value={PaymentStatus.PENDING}>Pendente</SelectItem>
+                <SelectItem value={PaymentStatus.COMPLETED}>Pago</SelectItem>
+                <SelectItem value={PaymentStatus.CANCELLED}>Cancelado</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={paymentMethodFilter} onValueChange={(value) => setPaymentMethodFilter(value === 'all' ? 'all' : value)}>
+              <SelectTrigger className="w-[130px]">
+                <SelectValue placeholder="Método" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value={PaymentMethod.PIX}>PIX</SelectItem>
+                <SelectItem value={PaymentMethod.CREDIT_CARD}>Cartão</SelectItem>
+                <SelectItem value={PaymentMethod.CASH}>Dinheiro</SelectItem>
+                <SelectItem value={PaymentMethod.BANK_TRANSFER}>Transfer.</SelectItem>
+                <SelectItem value={PaymentMethod.BOLETO}>Boleto</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          {/* Tabela de Sessões */}
-          <div className="rounded-md border border-border bg-card">
+          {/* Tabela de Sessões com Dados de Pagamento */}
+          <div className="rounded-md border border-border bg-card overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow className="border-b border-border hover:bg-muted/50">
                   <TableHead className="text-foreground font-semibold">Cliente</TableHead>
-                  <TableHead className="text-foreground font-semibold">Tipo de Serviço</TableHead>
-                  <TableHead className="text-foreground font-semibold">Status</TableHead>
+                  <TableHead className="text-foreground font-semibold">Serviço</TableHead>
                   <TableHead className="text-foreground font-semibold">Fotos</TableHead>
+                  <TableHead className="text-foreground font-semibold">Pagamento</TableHead>
                   <TableHead className="text-foreground font-semibold">Valor</TableHead>
+                  <TableHead className="text-foreground font-semibold">Método</TableHead>
+                  <TableHead className="text-foreground font-semibold">Data Pagto</TableHead>
                   <TableHead className="text-right text-foreground font-semibold">Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
             {filteredSessions.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                       {loading ? 'Carregando...' : 'Nenhuma sessão encontrada'}
                     </TableCell>
                   </TableRow>
@@ -340,13 +528,14 @@ const ServicosPage: React.FC = () => {
                         <TableCell>
                           <div>
                             <div className="font-medium text-foreground">{getServiceTypeLabel(session.serviceType)}</div>
+                            {session.createdAt && (
+                              <div className="text-sm text-muted-foreground">
+                                {formatDate(session.createdAt)}
+                              </div>
+                            )}
                       </div>
                         </TableCell>
-                        <TableCell>
-                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getSessionStatusColor(session.status)}`}>
-                            {getSessionStatusLabel(session.status)}
-                          </span>
-                        </TableCell>
+
                         <TableCell>
                           <div>
                             <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getPhotoDeliveryStatusColor(session.photoDeliveryStatus)}`}>
@@ -359,11 +548,53 @@ const ServicosPage: React.FC = () => {
                       )}
                       </div>
                         </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            {getPaymentStatusIcon(session.payment)}
+                            <div>
+                              <div className="text-sm font-medium">
+                                {getPaymentStatusText(session.payment)}
+                              </div>
+                              {session.payment?.dueDate && (
+                                <div className="text-xs text-muted-foreground">
+                                  Venc: {formatDate(session.payment.dueDate)}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </TableCell>
                         <TableCell className="text-foreground font-medium">
-                          {session.price ? formatCurrency(session.price) : '-'}
+                          {session.payment?.amount ? formatCurrency(session.payment.amount) : 
+                           session.price ? formatCurrency(session.price) : '-'}
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm">
+                            {session.payment?.method ? (
+                              <span className="capitalize">
+                                {getPaymentMethodLabel(session.payment.method as PaymentMethod)}
+                              </span>
+                            ) : '-'}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm">
+                            {session.payment?.createdAt ? formatDate(session.payment.createdAt) : '-'}
+                          </div>
                         </TableCell>
                         <TableCell className="text-right">
-                          <div className="flex gap-2 justify-end">
+                          <div className="flex gap-1 justify-end">
+                            <Link href={`/servicos/${session.id}`}>
+                              <Button size="sm" variant="outline">
+                                <Eye className="h-3 w-3 mr-1" />
+                                Ver
+                              </Button>
+                            </Link>
+                            <Link href={`/servicos/${session.id}/editar`}>
+                              <Button size="sm" variant="outline">
+                                <Edit className="h-3 w-3 mr-1" />
+                                Editar
+                              </Button>
+                            </Link>
                             {session.photoDeliveryStatus !== PhotoDeliveryStatus.DELIVERED && (
                               <Button 
                                 size="sm" 
@@ -372,7 +603,7 @@ const ServicosPage: React.FC = () => {
                                 onClick={() => handleMarkPhotoAsDelivered(session.id)}
                               >
                                 <Package className="h-3 w-3 mr-1" />
-                                Entregar Foto
+                                Entregar
                               </Button>
                             )}
                             {session.payment && session.payment.status !== PaymentStatus.COMPLETED && (
@@ -382,18 +613,10 @@ const ServicosPage: React.FC = () => {
                                 className="text-green-600 border-green-600 hover:bg-green-50 dark:hover:bg-green-950"
                                 onClick={() => handleMarkPaymentAsCompleted(session.id)}
                               >
-                                <DollarSign className="h-3 w-3 mr-1" />
-                                Marcar Pago
+                                <CheckCircle className="h-3 w-3 mr-1" />
+                                Marcar como Pago
                               </Button>
                             )}
-                            <Button size="sm" variant="outline">
-                              <Eye className="h-3 w-3 mr-1" />
-                              Detalhes
-                            </Button>
-                            <Button size="sm" variant="outline">
-                              <Edit className="h-3 w-3 mr-1" />
-                              Editar
-                            </Button>
                     </div>
                         </TableCell>
                       </TableRow>

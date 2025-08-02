@@ -19,7 +19,7 @@ const ClientNotFoundError_1 = require("../../shared/errors/ClientNotFoundError")
 const SessionNotFoundError_1 = require("../../shared/errors/SessionNotFoundError");
 const EPaymentMethod_1 = require("../../shared/Payment/enums/EPaymentMethod");
 const PAYMENT_REPOSITORY = 'PAYMENT_REPOSITORY';
-let PaymentService = exports.PaymentService = class PaymentService {
+let PaymentService = class PaymentService {
     constructor(paymentRepository) {
         this.paymentRepository = paymentRepository;
     }
@@ -75,6 +75,7 @@ let PaymentService = exports.PaymentService = class PaymentService {
         return this.paymentRepository.getTotalAmountOfPaymentsRefunded();
     }
 };
+exports.PaymentService = PaymentService;
 exports.PaymentService = PaymentService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, common_1.Inject)(PAYMENT_REPOSITORY)),

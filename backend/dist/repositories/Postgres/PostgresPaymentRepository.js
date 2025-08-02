@@ -16,7 +16,7 @@ const PaymentMapper_1 = require("./mappers/PaymentMapper");
 const ClientMapper_1 = require("./mappers/ClientMapper");
 const SessionMapper_1 = require("./mappers/SessionMapper");
 const EPaymentStatus_1 = require("../../shared/Payment/enums/EPaymentStatus");
-let PostgresPaymentRepository = exports.PostgresPaymentRepository = class PostgresPaymentRepository {
+let PostgresPaymentRepository = class PostgresPaymentRepository {
     constructor(prisma) {
         this.prisma = prisma;
     }
@@ -90,6 +90,7 @@ let PostgresPaymentRepository = exports.PostgresPaymentRepository = class Postgr
         return result._sum.amount || 0;
     }
 };
+exports.PostgresPaymentRepository = PostgresPaymentRepository;
 exports.PostgresPaymentRepository = PostgresPaymentRepository = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [PrismaService_1.PrismaService])

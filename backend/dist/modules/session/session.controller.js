@@ -15,7 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SessionController = void 0;
 const common_1 = require("@nestjs/common");
 const PrismaService_1 = require("../../repositories/PrismaService");
-let SessionController = exports.SessionController = class SessionController {
+let SessionController = class SessionController {
     constructor(prisma) {
         this.prisma = prisma;
     }
@@ -89,7 +89,7 @@ let SessionController = exports.SessionController = class SessionController {
         startOfMonth.setHours(0, 0, 0, 0);
         const count = await this.prisma.session.count({
             where: {
-                date: { gte: startOfMonth }
+                createdAt: { gte: startOfMonth }
             }
         });
         return { quantity: count };
@@ -174,6 +174,7 @@ let SessionController = exports.SessionController = class SessionController {
         return { message: 'All sessions deleted successfully' };
     }
 };
+exports.SessionController = SessionController;
 __decorate([
     (0, common_1.Post)(),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),

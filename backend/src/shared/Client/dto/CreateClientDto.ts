@@ -25,19 +25,19 @@ export class CreateClientDto {
   @IsString()
   photoUrl?: string;
 
-  @IsOptional()
+  @IsNotEmpty()
   @IsString()
-  street?: string;
+  street: string;
 
-  @IsOptional()
+  @IsNotEmpty()
   @IsString()
-  city?: string;
+  city: string;
 
-  @IsOptional()
+  @IsNotEmpty()
   @IsString()
-  state?: string;
+  state: string;
 
-  @IsOptional()
+  @IsNotEmpty()
   @IsString()
-  zipCode?: string;
+  zipCode: string;
 } 

@@ -5,8 +5,8 @@ export declare class CreateClientDto {
     phone: string;
     instagram?: string;
     photoUrl?: string;
-    street?: string;
-    city?: string;
-    state?: string;
-    zipCode?: string;
+    street: string;
+    city: string;
+    state: string;
+    zipCode: string;
 }

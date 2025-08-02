@@ -12,7 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.InvoiceService = void 0;
 const common_1 = require("@nestjs/common");
 const PrismaService_1 = require("../../repositories/PrismaService");
-let InvoiceService = exports.InvoiceService = class InvoiceService {
+let InvoiceService = class InvoiceService {
     constructor(prisma) {
         this.prisma = prisma;
     }
@@ -89,6 +89,7 @@ let InvoiceService = exports.InvoiceService = class InvoiceService {
         return monthlyData;
     }
 };
+exports.InvoiceService = InvoiceService;
 exports.InvoiceService = InvoiceService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [PrismaService_1.PrismaService])

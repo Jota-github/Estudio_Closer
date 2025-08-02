@@ -4,7 +4,7 @@ import { ScrollHeader } from "../components/scroll-header"
 import { Input } from "../components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select"
-import { UserCircle, Search, Plus, Edit, Trash2 } from "lucide-react"
+import { UserCircle, Search, Plus, Edit, Trash2, CheckCircle, AlertTriangle } from "lucide-react"
 import Link from 'next/link'
 import { ApiService } from "../services/api"
 import { PaymentStatus, PhotoDeliveryStatus } from "../types"
@@ -28,6 +28,7 @@ interface Client {
       amount: number;
       status: string;
       method: string;
+      dueDate?: string;
     };
   }>;
   payments?: Array<{
@@ -35,6 +36,7 @@ interface Client {
     amount: number;
     status: string;
     method: string;
+    dueDate?: string;
   }>;
 }
 
@@ -65,7 +67,45 @@ const ClientesPage: React.FC = () => {
     return new Date(dateString).toLocaleDateString('pt-BR');
   };
 
-  const filteredClients = clients.filter(client => {
+  const getClientPaymentStatus = (client: Client) => {
+    const lastSession = client.sessions?.[0];
+    const lastPayment = client.payments?.[0] || lastSession?.payment;
+    
+    if (!lastPayment) {
+      return 'no_payment'; // Cliente sem pagamento
+    }
+
+    if (lastPayment.status === PaymentStatus.COMPLETED) {
+      return 'paid'; // Cliente em dia
+    }
+
+    if (lastPayment.status === PaymentStatus.PENDING) {
+      // Verificar se está em atraso
+      if (lastPayment.dueDate && new Date(lastPayment.dueDate) < new Date()) {
+        return 'overdue'; // Cliente em atraso
+      }
+      return 'pending'; // Cliente com pagamento pendente
+    }
+
+    return 'other'; // Outros status (cancelado, etc.)
+  };
+
+  const getPaymentStatusIcon = (paymentStatus: string) => {
+    switch (paymentStatus) {
+      case 'paid':
+        return <CheckCircle className="h-5 w-5 text-green-500" />;
+      case 'pending':
+        return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
+      case 'overdue':
+        return <AlertTriangle className="h-5 w-5 text-red-500" />;
+      case 'no_payment':
+        return <AlertTriangle className="h-5 w-5 text-gray-400" />;
+      default:
+        return null;
+    }
+  };
+
+  const filteredClients = clients.filter((client: Client) => {
     // Filtro por busca (nome e email)
     const nameMatch = `${client.firstName} ${client.lastName}`.toLowerCase().includes(searchTerm.toLowerCase());
     const emailMatch = client.email.toLowerCase().includes(searchTerm.toLowerCase());
@@ -76,8 +116,24 @@ const ClientesPage: React.FC = () => {
     const serviceMatch = !serviceFilter || serviceFilter === 'all' || lastSession?.serviceType === serviceFilter;
     
     // Filtro por status de pagamento
-    const lastPayment = client.payments?.[0] || lastSession?.payment;
-    const statusMatch = !statusFilter || statusFilter === 'all' || lastPayment?.status === statusFilter;
+    const paymentStatus = getClientPaymentStatus(client);
+    let statusMatch = true;
+    
+    if (statusFilter !== 'all') {
+      switch (statusFilter) {
+        case 'PENDING':
+          statusMatch = paymentStatus === 'pending';
+          break;
+        case 'COMPLETED':
+          statusMatch = paymentStatus === 'paid';
+          break;
+        case 'OVERDUE':
+          statusMatch = paymentStatus === 'overdue';
+          break;
+        default:
+          statusMatch = true;
+      }
+    }
     
     return searchMatch && serviceMatch && statusMatch;
   });
@@ -86,7 +142,7 @@ const ClientesPage: React.FC = () => {
     if (window.confirm('Tem certeza que deseja excluir este cliente? Esta ação não pode ser desfeita.')) {
       try {
         await ApiService.deleteClient(clientId);
-        setClients((prev) => prev.filter((c) => c.id !== clientId));
+        setClients((prev: Client[]) => prev.filter((c: Client) => c.id !== clientId));
       } catch (error) {
         alert('Erro ao excluir cliente.');
       }
@@ -101,32 +157,38 @@ const ClientesPage: React.FC = () => {
             <ScrollHeader />
           </div>
         </header>
-        <main className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-muted-foreground">Carregando clientes...</p>
+        <main className="flex-1">
+          <div className="container py-6">
+            <div className="flex items-center justify-center h-64">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
           </div>
         </main>
+        <PageFooter />
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <ScrollHeader />
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-50 w-full border-b bg-background">
+        <div className="container flex h-16 items-center">
+          <ScrollHeader />
+        </div>
+      </header>
       <main className="flex-1">
         <div className="container py-6">
           <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold text-foreground dark:text-foreground">Controle de Clientes</h1>
+            <h1 className="text-3xl font-bold text-foreground">Clientes</h1>
             <div className="flex items-center gap-2">
               <Link href="/clientes/adicionar-servico">
-                <Button variant="outline" className="bg-background hover:bg-accent hover:text-accent-foreground border-border dark:bg-background dark:text-foreground dark:border-border dark:hover:bg-accent dark:hover:text-accent-foreground">
+                <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
                   <Plus className="h-4 w-4 mr-2" />
-                  Registrar Serviço
+                  Adicionar Serviço
                 </Button>
               </Link>
-              <Link href="/clientes/cadastro">
-                <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
+              <Link href="/clientes/cadastrar">
+                <Button variant="outline" className="bg-background text-foreground border-border hover:bg-accent hover:text-accent-foreground dark:bg-background dark:text-foreground dark:border-border dark:hover:bg-accent dark:hover:text-accent-foreground">
                   <Plus className="h-4 w-4 mr-2" />
                   Novo Cliente
                 </Button>
@@ -139,14 +201,14 @@ const ClientesPage: React.FC = () => {
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input 
                 type="search" 
-                placeholder="Buscar cliente..." 
-                className="pl-8 bg-background text-foreground border-border placeholder:text-muted-foreground" 
+                placeholder="Buscar clientes..." 
+                className="pl-8 bg-background text-foreground border-border"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <Select value={serviceFilter} onValueChange={(value) => setServiceFilter(value)}>
-              <SelectTrigger className="w-[200px] bg-background text-foreground border-border">
+              <SelectTrigger className="w-[180px] bg-background text-foreground border-border">
                 <SelectValue placeholder="Todos os serviços" />
               </SelectTrigger>
               <SelectContent className="bg-popover text-popover-foreground border-border">
@@ -204,26 +266,30 @@ const ClientesPage: React.FC = () => {
                   </TableRow>
                 ) : (
                   filteredClients.map((client) => {
+                    const paymentStatus = getClientPaymentStatus(client);
                     const lastSession = client.sessions?.[0];
                     const lastPayment = client.payments?.[0] || lastSession?.payment;
-                    const hasPendingPayment = lastPayment?.status === PaymentStatus.PENDING;
+                    const isHighlighted = paymentStatus === 'overdue' || paymentStatus === 'pending';
                     
                     return (
                       <TableRow 
                         key={client.id} 
                         className={`cursor-pointer hover:bg-muted/50 border-b border-border ${
-                          hasPendingPayment ? 'bg-red-50 dark:bg-red-950/20' : ''
+                          isHighlighted ? 'bg-red-50 dark:bg-red-950/20' : ''
                         }`}
                       >
                         <TableCell>
-                          <div className="flex items-center">
-                            <UserCircle className="h-8 w-8 mr-2 text-muted-foreground" />
-                            <div className={`p-2 rounded-md ${hasPendingPayment ? 'bg-red-200 dark:bg-red-950 border border-red-400 dark:border-red-600' : ''}`}>
-                              <div className={`font-medium ${hasPendingPayment ? 'text-red-900 dark:text-red-50' : 'text-foreground'}`}>
-                                {client.firstName} {client.lastName}
-                              </div>
-                              <div className={`text-sm ${hasPendingPayment ? 'text-red-800 dark:text-red-200' : 'text-muted-foreground'}`}>
-                                {client.email}
+                          <div className="flex items-center gap-3">
+                            <UserCircle className="h-8 w-8 text-muted-foreground flex-shrink-0" />
+                            <div className="flex items-center gap-2">
+                              {getPaymentStatusIcon(paymentStatus)}
+                              <div>
+                                <div className="font-medium text-foreground">
+                                  {client.firstName} {client.lastName}
+                                </div>
+                                <div className="text-sm text-muted-foreground">
+                                  {client.email}
+                                </div>
                               </div>
                             </div>
                           </div>

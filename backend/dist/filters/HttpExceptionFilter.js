@@ -9,7 +9,7 @@ var HttpExceptionFilter_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.HttpExceptionFilter = void 0;
 const common_1 = require("@nestjs/common");
-let HttpExceptionFilter = exports.HttpExceptionFilter = HttpExceptionFilter_1 = class HttpExceptionFilter {
+let HttpExceptionFilter = HttpExceptionFilter_1 = class HttpExceptionFilter {
     constructor() {
         this.logger = new common_1.Logger(HttpExceptionFilter_1.name);
     }
@@ -35,6 +35,7 @@ let HttpExceptionFilter = exports.HttpExceptionFilter = HttpExceptionFilter_1 = 
         response.status(status).json(errorResponse);
     }
 };
+exports.HttpExceptionFilter = HttpExceptionFilter;
 exports.HttpExceptionFilter = HttpExceptionFilter = HttpExceptionFilter_1 = __decorate([
     (0, common_1.Catch)()
 ], HttpExceptionFilter);

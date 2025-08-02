@@ -14,7 +14,7 @@ const common_1 = require("@nestjs/common");
 const PrismaService_1 = require("../PrismaService");
 const ClientMapper_1 = require("./mappers/ClientMapper");
 const EPaymentStatus_1 = require("../../shared/Payment/enums/EPaymentStatus");
-let PostgresClientRepository = exports.PostgresClientRepository = class PostgresClientRepository {
+let PostgresClientRepository = class PostgresClientRepository {
     constructor(prisma) {
         this.prisma = prisma;
     }
@@ -78,6 +78,7 @@ let PostgresClientRepository = exports.PostgresClientRepository = class Postgres
         return clients.map(ClientMapper_1.ClientMapper.toDomain);
     }
 };
+exports.PostgresClientRepository = PostgresClientRepository;
 exports.PostgresClientRepository = PostgresClientRepository = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [PrismaService_1.PrismaService])

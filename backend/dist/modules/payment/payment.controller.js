@@ -15,7 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaymentController = void 0;
 const common_1 = require("@nestjs/common");
 const PrismaService_1 = require("../../repositories/PrismaService");
-let PaymentController = exports.PaymentController = class PaymentController {
+let PaymentController = class PaymentController {
     constructor(prisma) {
         this.prisma = prisma;
     }
@@ -201,6 +201,7 @@ let PaymentController = exports.PaymentController = class PaymentController {
         return { totalAmount: result._sum.amount || 0 };
     }
 };
+exports.PaymentController = PaymentController;
 __decorate([
     (0, common_1.Post)(),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),

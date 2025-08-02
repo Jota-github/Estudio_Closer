@@ -17,7 +17,7 @@ const common_1 = require("@nestjs/common");
 const PrismaService_1 = require("../../repositories/PrismaService");
 const CreateClientDto_1 = require("../../shared/Client/dto/CreateClientDto");
 const UpdateClientDto_1 = require("../../shared/Client/dto/UpdateClientDto");
-let ClientController = exports.ClientController = class ClientController {
+let ClientController = class ClientController {
     constructor(prisma) {
         this.prisma = prisma;
     }
@@ -103,6 +103,7 @@ let ClientController = exports.ClientController = class ClientController {
         return { message: 'All clients deleted successfully' };
     }
 };
+exports.ClientController = ClientController;
 __decorate([
     (0, common_1.Get)(),
     __param(0, (0, common_1.Query)('page')),

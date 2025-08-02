@@ -14,7 +14,7 @@ const common_1 = require("@nestjs/common");
 const PrismaService_1 = require("../PrismaService");
 const SessionMapper_1 = require("./mappers/SessionMapper");
 const ESessionStatus_1 = require("../../shared/Session/enums/ESessionStatus");
-let PostgresSessionRepository = exports.PostgresSessionRepository = class PostgresSessionRepository {
+let PostgresSessionRepository = class PostgresSessionRepository {
     constructor(prisma) {
         this.prisma = prisma;
     }
@@ -56,7 +56,7 @@ let PostgresSessionRepository = exports.PostgresSessionRepository = class Postgr
         startOfMonth.setHours(0, 0, 0, 0);
         return this.prisma.session.count({
             where: {
-                date: {
+                createdAt: {
                     gte: startOfMonth,
                 },
             },
@@ -83,6 +83,7 @@ let PostgresSessionRepository = exports.PostgresSessionRepository = class Postgr
         });
     }
 };
+exports.PostgresSessionRepository = PostgresSessionRepository;
 exports.PostgresSessionRepository = PostgresSessionRepository = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [PrismaService_1.PrismaService])

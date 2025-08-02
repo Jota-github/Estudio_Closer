@@ -51,15 +51,9 @@ export function ScrollHeader() {
     },
     {
       href: "/servicos",
-              label: "Sessões",
+      label: "Sessões & Pagamentos",
       icon: Package,
       active: router.pathname.startsWith("/servicos"),
-    },
-    {
-      href: "/pagamentos",
-              label: "Pagamentos",
-      icon: CreditCard,
-      active: router.pathname.startsWith("/pagamentos"),
     },
     {
       href: "/relatorios",

@@ -3,22 +3,130 @@ export declare class DashboardController {
     private readonly prisma;
     constructor(prisma: PrismaService);
     getDashboardStats(): Promise<{
-        totalClients: any;
+        totalClients: number;
         newClientsThisMonth: number;
-        totalSessions: any;
+        totalSessions: number;
         sessionsThisMonth: number;
-        pendingSessions: any;
-        completedSessions: any;
-        cancelledSessions: any;
-        refundedSessions: any;
+        pendingSessions: number;
+        completedSessions: number;
+        cancelledSessions: number;
+        refundedSessions: number;
         totalRevenue: number;
         pendingAmount: number;
-        deliveredPhotos: any;
-        pendingPhotos: any;
+        deliveredPhotos: number;
+        pendingPhotos: number;
     }>;
-    getRecentClients(): Promise<any>;
-    getPendingPayments(): Promise<any>;
-    getUpcomingSessions(): Promise<any>;
+    getRecentClients(): Promise<({
+        sessions: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: string;
+            serviceType: string;
+            photoDeliveryStatus: string;
+            clientId: string;
+        }[];
+        payments: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: string;
+            clientId: string;
+            amount: number;
+            currency: string;
+            method: string;
+            dueDate: Date | null;
+            sessionId: string | null;
+        }[];
+    } & {
+        firstName: string;
+        lastName: string;
+        email: string;
+        phone: string;
+        instagram: string | null;
+        photoUrl: string | null;
+        street: string;
+        city: string;
+        state: string;
+        zipCode: string;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+    })[]>;
+    getPendingPayments(): Promise<({
+        client: {
+            firstName: string;
+            lastName: string;
+            email: string;
+            phone: string;
+            instagram: string | null;
+            photoUrl: string | null;
+            street: string;
+            city: string;
+            state: string;
+            zipCode: string;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+        session: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: string;
+            serviceType: string;
+            photoDeliveryStatus: string;
+            clientId: string;
+        };
+    } & {
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: string;
+        clientId: string;
+        amount: number;
+        currency: string;
+        method: string;
+        dueDate: Date | null;
+        sessionId: string | null;
+    })[]>;
+    getUpcomingSessions(): Promise<({
+        client: {
+            firstName: string;
+            lastName: string;
+            email: string;
+            phone: string;
+            instagram: string | null;
+            photoUrl: string | null;
+            street: string;
+            city: string;
+            state: string;
+            zipCode: string;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+        payment: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: string;
+            clientId: string;
+            amount: number;
+            currency: string;
+            method: string;
+            dueDate: Date | null;
+            sessionId: string | null;
+        };
+    } & {
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: string;
+        serviceType: string;
+        photoDeliveryStatus: string;
+        clientId: string;
+    })[]>;
     private getNewClientsThisMonth;
     private getSessionsThisMonth;
     private getTotalRevenue;

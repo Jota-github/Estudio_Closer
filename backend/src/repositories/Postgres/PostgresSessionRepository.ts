@@ -54,7 +54,7 @@ export class PostgresSessionRepository implements ISessionRepository {
     
     return this.prisma.session.count({
       where: {
-        date: {
+        createdAt: {
           gte: startOfMonth,
         },
       },
