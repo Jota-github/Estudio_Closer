@@ -48,7 +48,7 @@ export declare class ClientController {
     }>;
     findOneClient(id: string): Promise<{
         sessions: ({
-            payment: {
+            payments: {
                 id: string;
                 createdAt: Date;
                 updatedAt: Date;
@@ -59,7 +59,7 @@ export declare class ClientController {
                 method: string;
                 dueDate: Date | null;
                 sessionId: string | null;
-            };
+            }[];
         } & {
             id: string;
             createdAt: Date;

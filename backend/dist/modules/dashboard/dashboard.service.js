@@ -110,7 +110,7 @@ let DashboardService = class DashboardService {
             },
             include: {
                 client: true,
-                payment: true
+                payments: true
             },
             orderBy: { createdAt: 'desc' },
             take: 10

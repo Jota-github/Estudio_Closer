@@ -20,25 +20,71 @@ export class SessionController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async createSession(@Body() createSessionData: {
-    date: string;
-    duration: number;
     status: string;
     serviceType: string;
     photoDeliveryStatus?: string;
     clientId: string;
   }) {
-    return this.prisma.session.create({
-      data: {
+    try {
+      console.log('Dados recebidos para criação de sessão:', createSessionData);
+      
+      // Validação básica
+      if (!createSessionData.status || !createSessionData.serviceType || !createSessionData.clientId) {
+        throw new Error('Dados obrigatórios não fornecidos');
+      }
+
+      // Verificar se o cliente existe
+      const client = await this.prisma.client.findUnique({
+        where: { id: createSessionData.clientId }
+      });
+
+      if (!client) {
+        throw new Error(`Cliente com ID ${createSessionData.clientId} não encontrado`);
+      }
+
+      const sessionData = {
         status: createSessionData.status,
         serviceType: createSessionData.serviceType,
         photoDeliveryStatus: createSessionData.photoDeliveryStatus || 'NOT_DELIVERED',
         clientId: createSessionData.clientId
-      },
-      include: {
-        client: true,
-        payment: true
+      };
+
+      console.log('Dados da sessão a serem criados:', sessionData);
+
+      const newSession = await this.prisma.session.create({
+        data: sessionData,
+        include: {
+          client: true,
+          payments: true
+        }
+      });
+
+      console.log('Sessão criada com sucesso:', newSession);
+
+      if (newSession.client) {
+        return {
+          ...newSession,
+          client: {
+            ...newSession.client,
+            name: {
+              firstName: newSession.client.firstName,
+              lastName: newSession.client.lastName,
+            },
+            address: {
+              street: newSession.client.street,
+              city: newSession.client.city,
+              state: newSession.client.state,
+              zipCode: newSession.client.zipCode,
+            }
+          }
+        };
       }
-    });
+
+      return newSession;
+    } catch (error) {
+      console.error('Erro ao criar sessão:', error);
+      throw error;
+    }
   }
 
   @Get()
@@ -60,7 +106,7 @@ export class SessionController {
         take: limitNum,
         include: {
           client: true,
-          payment: true
+          payments: true
         },
         orderBy: { createdAt: 'desc' }
       }),
@@ -156,7 +202,7 @@ export class SessionController {
       where: { id },
       include: {
         client: true,
-        payment: true
+        payments: true
       }
     });
 

@@ -62,7 +62,7 @@ import { UpdateClientDto } from '../../shared/Client/dto/UpdateClientDto';
         include: {
           sessions: {
             include: {
-              payment: true
+              payments: true
             },
             orderBy: { createdAt: 'desc' }
           },

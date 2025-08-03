@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Head from 'next/head';
 import { Button } from "@/components/ui/button";
 import { ScrollHeader } from "@/components/scroll-header";
@@ -6,212 +6,112 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ClienteSelector } from "@/components/cliente-selector";
 import { PageFooter } from "@/components/PageFooter";
-import { ApiService } from "@/services/api";
-import serviceTypeDefaults from '@/utils/service.type.defaults';
+import { ServicePaymentDetails } from "@/components/ServicePaymentDetails";
+import { useServiceForm } from "@/hooks/useServiceForm";
+import { ServiceType } from "@/types";
 
 const AdicionarServicoPage: React.FC = () => {
   const router = useRouter();
-  const [formData, setFormData] = useState({
-    clientId: '',
-    serviceType: '',
-    packageName: '',
-    qtdFotos: '',
-    valor: '',
-    desconto: '',
-    observacoes: '',
-    fotosEntregues: false
-  });
-  const [isLoading, setIsLoading] = useState(false);
-  const [availablePackages, setAvailablePackages] = useState<Array<{ nome: string; valor: string; qtdFotos: string }>>([])
-
-  const handleInputChange = (field: string, value: string | boolean) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
-
-  const handleServiceTypeChange = (serviceType: string) => {
-    const serviceDefaults = serviceTypeDefaults.find(s => s.type === serviceType);
-    
-    if (serviceDefaults && serviceDefaults.pacotes.length > 0) {
-      setAvailablePackages(serviceDefaults.pacotes);
-      // Seleciona o primeiro pacote por padrão
-      const firstPackage = serviceDefaults.pacotes[0];
-      setFormData(prev => ({
-        ...prev,
-        serviceType,
-        packageName: firstPackage.nome,
-        valor: firstPackage.valor,
-        qtdFotos: firstPackage.qtdFotos === 'ILIMITADAS' ? '999' : firstPackage.qtdFotos
-      }));
-    } else {
-      setAvailablePackages([]);
-      setFormData(prev => ({
-        ...prev,
-        serviceType,
-        packageName: '',
-        valor: '',
-        qtdFotos: ''
-      }));
-    }
-  };
-
-  const handlePackageChange = (packageName: string) => {
-    const selectedPackage = availablePackages.find(p => p.nome === packageName);
-    
-    if (selectedPackage) {
-      setFormData(prev => ({
-        ...prev,
-        packageName,
-        valor: selectedPackage.valor,
-        qtdFotos: selectedPackage.qtdFotos === 'ILIMITADAS' ? '999' : selectedPackage.qtdFotos
-      }));
-    }
-  };
-
-  // Função para calcular o total
-  const calculateTotal = () => {
-    const valor = parseFloat(formData.valor) || 0;
-    const desconto = parseFloat(formData.desconto) || 0;
-    return (valor - desconto).toFixed(2);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!formData.clientId) {
-      alert('Por favor, selecione um cliente');
-      return;
-    }
-
-    if (!formData.serviceType) {
-      alert('Por favor, selecione um tipo de serviço');
-      return;
-    }
-
-    if (!formData.valor) {
-      alert('Por favor, informe o valor da sessão');
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      const valor = parseFloat(formData.valor) || 0;
-      const desconto = parseFloat(formData.desconto) || 0;
-      const total = valor - desconto;
-
-      // Criar sessão
-      const sessionData = {
-        status: 'COMPLETED',
-        serviceType: formData.serviceType,
-        photoDeliveryStatus: formData.fotosEntregues ? 'DELIVERED' : 'NOT_DELIVERED',
-        clientId: formData.clientId
-      };
-
-      const session = await ApiService.createSession(sessionData);
-
-      // Criar pagamento
-      const paymentData = {
-        amount: total,
-        currency: 'BRL',
-        status: 'PENDING',
-        method: 'PIX',
-        clientId: formData.clientId,
-        sessionId: session.id
-      };
-
-      await ApiService.createPayment(paymentData);
-
-      alert('Sessão registrada com sucesso!');
-      router.push('/servicos');
-
-    } catch (error) {
-      console.error('Erro ao registrar sessão:', error);
-      alert('Erro ao registrar sessão. Tente novamente.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const {
+    formData,
+    isLoading,
+    availablePackages,
+    totalValue,
+    isClient,
+    handleInputChange,
+    handleServiceTypeChange,
+    handlePackageChange,
+    handleSubmit,
+  } = useServiceForm();
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Head>
         <title>Adicionar Serviço - Closer</title>
-        <meta name="description" content="Registre uma nova sessão fotográfica no sistema do Estudio Closer" />
+        <meta name="description" content="Registrar nova sessão ou serviço fotográfico" />
       </Head>
+
       <ScrollHeader />
-      <main className="flex-1">
+      
         <div className="container py-6">
           <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center">
-              <Button variant="ghost" size="sm" className="mr-2" onClick={() => router.push('/servicos')}>
+          <div className="flex items-center gap-3">
+            <Link href="/servicos">
+              <Button variant="ghost" size="sm">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Voltar
               </Button>
-              <h1 className="text-3xl font-bold text-foreground">Registrar Sessão/Serviço</h1>
-            </div>
-            <Link href="/clientes/cadastro">
-              <Button>
-                <Plus className="h-4 w-4 mr-2" />
-                Novo Cliente
-              </Button>
             </Link>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">Adicionar Serviço</h1>
+              <p className="text-muted-foreground">Registre uma nova sessão fotográfica</p>
+            </div>
+          </div>
+        </div>
           </div>
 
+      <main className="flex-1 container py-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-foreground">Detalhes da Sessão/Serviço</CardTitle>
-              <CardDescription className="text-muted-foreground">Preencha as informações da nova sessão ou serviço</CardDescription>
+            <CardTitle>Detalhes da Sessão/Serviço</CardTitle>
+            <CardDescription>
+              Preencha as informações da nova sessão ou serviço
+            </CardDescription>
             </CardHeader>
+
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
-                  <Label htmlFor="cliente" className="text-foreground">Cliente</Label>
+              {/* === SEÇÃO: CLIENTE === */}
+              <div className="space-y-2">
+                <Label htmlFor="cliente">Cliente *</Label>
                   <ClienteSelector 
                     onValueChange={(value) => handleInputChange('clientId', value)}
                     value={formData.clientId}
                   />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* === LADO ESQUERDO: DETALHES DO SERVIÇO === */}
                   <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-foreground">Informações do Serviço</h3>
+                  
+                  {/* Tipo de Serviço */}
                     <div className="space-y-2">
-                      <Label htmlFor="tipoServico" className="text-foreground">Tipo de Serviço</Label>
+                    <Label htmlFor="tipoServico">Tipo de Serviço *</Label>
                       <Select value={formData.serviceType} onValueChange={handleServiceTypeChange}>
                         <SelectTrigger id="tipoServico">
                           <SelectValue placeholder="Selecione o tipo de serviço" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="ACOMPANHAMENTO">Acompanhamento</SelectItem>
-                          <SelectItem value="ANIVERSARIO">Aniversário</SelectItem>
-                          <SelectItem value="BOOK">Book</SelectItem>
-                          <SelectItem value="CASAL">Casal</SelectItem>
-                          <SelectItem value="CASAMENTO">Casamento</SelectItem>
-                          <SelectItem value="DIA_DAS_MAES">Dia das Mães</SelectItem>
-                          <SelectItem value="ENSAIO_FAMILIA">Ensaio Família</SelectItem>
-                          <SelectItem value="ENSAIO_FEMININO">Ensaio Feminino</SelectItem>
-                          <SelectItem value="ENSAIO_GESTANTE">Ensaio Gestante</SelectItem>
-                          <SelectItem value="ENSAIO_INFANTIL">Ensaio Infantil</SelectItem>
-                          <SelectItem value="EVENTO">Evento</SelectItem>
-                          <SelectItem value="FORMATURA">Formatura</SelectItem>
-                          <SelectItem value="INSTITUCIONAL">Institucional</SelectItem>
-                          <SelectItem value="MEMORIAS_POLAROID">Memórias Polaroid</SelectItem>
-                          <SelectItem value="NEWBORN">Newborn</SelectItem>
-                          <SelectItem value="PARTO">Parto</SelectItem>
-                          <SelectItem value="SMASH_THE_CAKE">Smash the Cake</SelectItem>
+                        <SelectItem value={ServiceType.ACOMPANHAMENTO}>Acompanhamento</SelectItem>
+                        <SelectItem value={ServiceType.ANIVERSARIO}>Aniversário</SelectItem>
+                        <SelectItem value={ServiceType.BOOK}>Book</SelectItem>
+                        <SelectItem value={ServiceType.CASAL}>Casal</SelectItem>
+                        <SelectItem value={ServiceType.CASAMENTO}>Casamento</SelectItem>
+                        <SelectItem value={ServiceType.DIA_DAS_MAES}>Dia das Mães</SelectItem>
+                        <SelectItem value={ServiceType.ENSAIO_FAMILIA}>Ensaio Família</SelectItem>
+                        <SelectItem value={ServiceType.ENSAIO_FEMININO}>Ensaio Feminino</SelectItem>
+                        <SelectItem value={ServiceType.ENSAIO_GESTANTE}>Ensaio Gestante</SelectItem>
+                        <SelectItem value={ServiceType.ENSAIO_INFANTIL}>Ensaio Infantil</SelectItem>
+                        <SelectItem value={ServiceType.EVENTO}>Evento</SelectItem>
+                        <SelectItem value={ServiceType.FORMATURA}>Formatura</SelectItem>
+                        <SelectItem value={ServiceType.INSTITUCIONAL}>Institucional</SelectItem>
+                        <SelectItem value={ServiceType.MEMORIAS_POLAROID}>Memórias Polaroid</SelectItem>
+                        <SelectItem value={ServiceType.NEWBORN}>Newborn</SelectItem>
+                        <SelectItem value={ServiceType.PARTO}>Parto</SelectItem>
+                        <SelectItem value={ServiceType.SMASH_THE_CAKE}>Smash the Cake</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
+                  {/* Pacote (se disponível) */}
                     {availablePackages.length > 0 && (
                       <div className="space-y-2">
                         <Label htmlFor="pacote">Pacote</Label>
@@ -222,7 +122,7 @@ const AdicionarServicoPage: React.FC = () => {
                           <SelectContent>
                             {availablePackages.map((pkg, index) => (
                               <SelectItem key={index} value={pkg.nome}>
-                                {pkg.nome}
+                              {pkg.nome} - {pkg.qtdFotos} fotos - R$ {pkg.valor}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -230,96 +130,119 @@ const AdicionarServicoPage: React.FC = () => {
                       </div>
                     )}
 
+                  {/* Quantidade de Fotos */}
                     <div className="space-y-2">
                       <Label htmlFor="qtdFotos">Quantidade de Fotos</Label>
                       <Input 
                         id="qtdFotos" 
                         type="number" 
-                        placeholder="0"
                         value={formData.qtdFotos}
                         onChange={(e) => handleInputChange('qtdFotos', e.target.value)}
+                      placeholder="Ex: 50"
                       />
                     </div>
 
-                    <div className="flex items-center space-x-2 mt-4">
+                  {/* Fotos Entregues */}
+                  <div className="flex items-center space-x-2">
                       <Checkbox 
                         id="fotosEntregues"
                         checked={formData.fotosEntregues}
                         onCheckedChange={(checked) => handleInputChange('fotosEntregues', !!checked)}
                       />
-                      <Label
-                        htmlFor="fotosEntregues"
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                      >
-                        Fotos já entregues
-                      </Label>
+                    <Label htmlFor="fotosEntregues">Fotos já foram entregues</Label>
                     </div>
                   </div>
 
+                {/* === LADO DIREITO: VALORES === */}
                   <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-foreground">Valores</h3>
+                  
+                  {/* Valor */}
                     <div className="space-y-2">
-                      <Label htmlFor="valor">Valor (R$)</Label>
+                    <Label htmlFor="valor">Valor (R$) *</Label>
                       <Input 
                         id="valor" 
                         type="number" 
-                        placeholder="0,00"
+                      step="0.01"
                         value={formData.valor}
                         onChange={(e) => handleInputChange('valor', e.target.value)}
+                      placeholder="0.00"
+                      required
                       />
                     </div>
 
+                  {/* Desconto */}
                     <div className="space-y-2">
                       <Label htmlFor="desconto">Desconto (R$)</Label>
                       <Input 
                         id="desconto" 
                         type="number" 
-                        placeholder="0,00"
+                      step="0.01"
                         value={formData.desconto}
                         onChange={(e) => handleInputChange('desconto', e.target.value)}
+                      placeholder="0.00"
                       />
                     </div>
 
+                  {/* Total */}
                     <div className="space-y-2">
                       <Label htmlFor="total">Total (R$)</Label>
                       <Input 
                         id="total" 
                         type="number" 
-                        placeholder="0,00"
-                        className="font-bold"
-                        value={calculateTotal()}
+                      value={totalValue.toFixed(2)}
                         readOnly
+                      className="font-bold bg-muted"
                       />
-                    </div>
-
                   </div>
                 </div>
+              </div>
 
-                <div>
+              {/* === SEÇÃO: DETALHES DO PAGAMENTO === */}
+              <ServicePaymentDetails
+                formData={formData}
+                onFormChange={handleInputChange}
+                totalValue={totalValue}
+                isClient={isClient}
+              />
+
+              {/* === SEÇÃO: OBSERVAÇÕES === */}
+              <div className="space-y-2">
                   <Label htmlFor="observacoes">Observações</Label>
                   <Textarea 
                     id="observacoes" 
-                    placeholder="Observações adicionais sobre o serviço" 
-                    rows={3}
                     value={formData.observacoes}
                     onChange={(e) => handleInputChange('observacoes', e.target.value)}
+                  placeholder="Observações sobre a sessão..."
+                  rows={3}
                   />
                 </div>
               </form>
             </CardContent>
+
             <CardFooter className="flex justify-end space-x-4">
-                        <Button variant="outline" type="button" onClick={() => router.push('/servicos')} disabled={isLoading}>
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => router.push('/servicos')}
+              disabled={isLoading}
+            >
             Cancelar
           </Button>
-              <Button type="submit" onClick={handleSubmit} disabled={isLoading}>
-                {isLoading ? 'Salvando...' : 'Registrar Sessão'}
+            <Button
+              type="submit"
+              onClick={handleSubmit}
+              disabled={isLoading || !formData.clientId || !formData.serviceType || !formData.valor}
+            >
+              {isLoading ? 'Registrando...' : 'Registrar Sessão'}
               </Button>
             </CardFooter>
           </Card>
-        </div>
       </main>
+
       <PageFooter />
     </div>
-  )
-}
+  );
+};
 
 export default AdicionarServicoPage; 

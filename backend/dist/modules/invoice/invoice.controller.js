@@ -35,27 +35,31 @@ let InvoiceController = class InvoiceController {
                 take: limitNum,
                 include: {
                     client: true,
-                    payment: true
+                    payments: true
                 },
                 orderBy: { createdAt: 'desc' }
             }),
             this.prisma.session.count({ where })
         ]);
-        const invoices = sessions.map(session => ({
-            id: session.id,
-            number: `INV-${session.id.slice(-8).toUpperCase()}`,
-            amount: session.payment?.amount || 0,
-            status: session.payment?.status || 'PENDING',
-            dueDate: session.payment?.dueDate || session.createdAt,
-            issueDate: session.createdAt,
-            clientId: session.clientId,
-            client: session.client,
-            sessionId: session.id,
-            description: `Sessão de ${session.serviceType}`,
-            serviceType: session.serviceType,
-            createdAt: session.createdAt,
-            updatedAt: session.updatedAt
-        }));
+        const invoices = sessions.map(session => {
+            const totalAmount = session.payments.reduce((sum, payment) => sum + payment.amount, 0);
+            const firstPayment = session.payments[0];
+            return {
+                id: session.id,
+                number: `INV-${session.id.slice(-8).toUpperCase()}`,
+                amount: totalAmount,
+                status: firstPayment?.status || 'PENDING',
+                dueDate: firstPayment?.dueDate || session.createdAt,
+                issueDate: session.createdAt,
+                clientId: session.clientId,
+                client: session.client,
+                sessionId: session.id,
+                description: `Sessão de ${session.serviceType}`,
+                serviceType: session.serviceType,
+                createdAt: session.createdAt,
+                updatedAt: session.updatedAt
+            };
+        });
         return {
             invoices,
             total,
@@ -68,18 +72,20 @@ let InvoiceController = class InvoiceController {
             where: { id },
             include: {
                 client: true,
-                payment: true
+                payments: true
             }
         });
         if (!session) {
             return null;
         }
+        const totalAmount = session.payments.reduce((sum, payment) => sum + payment.amount, 0);
+        const firstPayment = session.payments[0];
         return {
             id: session.id,
             number: `INV-${session.id.slice(-8).toUpperCase()}`,
-            amount: session.payment?.amount || 0,
-            status: session.payment?.status || 'PENDING',
-            dueDate: session.payment?.dueDate || session.createdAt,
+            amount: totalAmount,
+            status: firstPayment?.status || 'PENDING',
+            dueDate: firstPayment?.dueDate || session.createdAt,
             issueDate: session.createdAt,
             clientId: session.clientId,
             client: session.client,

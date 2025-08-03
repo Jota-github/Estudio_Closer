@@ -40,7 +40,7 @@ export class InvoiceController {
         take: limitNum,
         include: {
           client: true,
-          payment: true
+          payments: true
         },
         orderBy: { createdAt: 'desc' }
       }),
@@ -48,21 +48,28 @@ export class InvoiceController {
     ]);
 
     // Transformar sessões em "faturas"
-    const invoices = sessions.map(session => ({
-      id: session.id,
-      number: `INV-${session.id.slice(-8).toUpperCase()}`,
-      amount: session.payment?.amount || 0,
-      status: session.payment?.status || 'PENDING',
-      dueDate: session.payment?.dueDate || session.createdAt,
-      issueDate: session.createdAt,
-      clientId: session.clientId,
-      client: session.client,
-      sessionId: session.id,
-      description: `Sessão de ${session.serviceType}`,
-      serviceType: session.serviceType,
-      createdAt: session.createdAt,
-      updatedAt: session.updatedAt
-    }));
+    const invoices = sessions.map(session => {
+      // Somar todos os pagamentos da sessão
+      const totalAmount = session.payments.reduce((sum, payment) => sum + payment.amount, 0);
+      // Usar o primeiro pagamento para status e data de vencimento, ou defaults
+      const firstPayment = session.payments[0];
+      
+      return {
+        id: session.id,
+        number: `INV-${session.id.slice(-8).toUpperCase()}`,
+        amount: totalAmount,
+        status: firstPayment?.status || 'PENDING',
+        dueDate: firstPayment?.dueDate || session.createdAt,
+        issueDate: session.createdAt,
+        clientId: session.clientId,
+        client: session.client,
+        sessionId: session.id,
+        description: `Sessão de ${session.serviceType}`,
+        serviceType: session.serviceType,
+        createdAt: session.createdAt,
+        updatedAt: session.updatedAt
+      };
+    });
 
     return {
       invoices,
@@ -78,7 +85,7 @@ export class InvoiceController {
       where: { id },
       include: {
         client: true,
-        payment: true
+        payments: true
       }
     });
 
@@ -86,12 +93,17 @@ export class InvoiceController {
       return null;
     }
 
+    // Somar todos os pagamentos da sessão
+    const totalAmount = session.payments.reduce((sum, payment) => sum + payment.amount, 0);
+    // Usar o primeiro pagamento para status e data de vencimento, ou defaults
+    const firstPayment = session.payments[0];
+
     return {
       id: session.id,
       number: `INV-${session.id.slice(-8).toUpperCase()}`,
-      amount: session.payment?.amount || 0,
-      status: session.payment?.status || 'PENDING',
-      dueDate: session.payment?.dueDate || session.createdAt,
+      amount: totalAmount,
+      status: firstPayment?.status || 'PENDING',
+      dueDate: firstPayment?.dueDate || session.createdAt,
       issueDate: session.createdAt,
       clientId: session.clientId,
       client: session.client,

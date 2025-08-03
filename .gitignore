@@ -87,6 +87,8 @@ prisma/migrations/
 # Build outputs
 build/
 dist/
+**/dist/
+**/build/
 *.tsbuildinfo
 
 # Package managers

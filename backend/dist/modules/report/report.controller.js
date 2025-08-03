@@ -68,24 +68,21 @@ let ReportController = class ReportController {
         console.log('Buscando dados para ano:', currentYear);
         const sessions = await this.prisma.session.findMany({
             where: {
-                payment: {
-                    status: 'COMPLETED',
-                    createdAt: {
-                        gte: new Date(`${currentYear}-01-01`),
-                        lte: new Date(`${currentYear}-12-31`)
+                payments: {
+                    some: {
+                        status: 'COMPLETED',
+                        createdAt: {
+                            gte: new Date(`${currentYear}-01-01`),
+                            lte: new Date(`${currentYear}-12-31`)
+                        }
                     }
                 }
             },
             include: {
-                payment: true
+                payments: true
             }
         });
         console.log('Sessões encontradas:', sessions.length);
-        console.log('Sessões com dados:', sessions.map(s => ({
-            month: s.payment.createdAt.getMonth(),
-            serviceType: s.serviceType,
-            amount: s.payment.amount
-        })));
         const monthNames = [
             'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
             'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
@@ -97,16 +94,19 @@ let ReportController = class ReportController {
         }));
         const monthlyServiceStats = {};
         sessions.forEach(session => {
-            const month = session.payment.createdAt.getMonth();
-            const serviceType = session.serviceType;
-            if (!monthlyServiceStats[month]) {
-                monthlyServiceStats[month] = {};
-            }
-            if (!monthlyServiceStats[month][serviceType]) {
-                monthlyServiceStats[month][serviceType] = { revenue: 0, count: 0 };
-            }
-            monthlyServiceStats[month][serviceType].revenue += session.payment.amount;
-            monthlyServiceStats[month][serviceType].count += 1;
+            const completedPayments = session.payments.filter(p => p.status === 'COMPLETED');
+            completedPayments.forEach(payment => {
+                const month = payment.createdAt.getMonth();
+                const serviceType = session.serviceType;
+                if (!monthlyServiceStats[month]) {
+                    monthlyServiceStats[month] = {};
+                }
+                if (!monthlyServiceStats[month][serviceType]) {
+                    monthlyServiceStats[month][serviceType] = { revenue: 0, count: 0 };
+                }
+                monthlyServiceStats[month][serviceType].revenue += payment.amount;
+                monthlyServiceStats[month][serviceType].count += 1;
+            });
         });
         monthlyData.forEach((monthData, monthIndex) => {
             const monthStats = monthlyServiceStats[monthIndex] || {};
@@ -124,7 +124,7 @@ let ReportController = class ReportController {
     async getServiceTypeStats() {
         const sessions = await this.prisma.session.findMany({
             include: {
-                payment: true
+                payments: true
             }
         });
         const serviceStats = {};
@@ -133,9 +133,9 @@ let ReportController = class ReportController {
                 serviceStats[session.serviceType] = { count: 0, revenue: 0 };
             }
             serviceStats[session.serviceType].count += 1;
-            if (session.payment?.status === 'COMPLETED') {
-                serviceStats[session.serviceType].revenue += session.payment.amount;
-            }
+            const completedPayments = session.payments.filter(p => p.status === 'COMPLETED');
+            const totalRevenue = completedPayments.reduce((sum, payment) => sum + payment.amount, 0);
+            serviceStats[session.serviceType].revenue += totalRevenue;
         });
         return Object.entries(serviceStats).map(([serviceType, stats]) => ({
             serviceType,
@@ -150,16 +150,17 @@ let ReportController = class ReportController {
             include: {
                 sessions: {
                     include: {
-                        payment: true
+                        payments: true
                     }
                 }
             }
         });
         const clientStats = clients.map(client => {
             const totalRevenue = client.sessions.reduce((sum, session) => {
-                return sum + (session.payment?.amount || 0);
+                const completedPayments = session.payments.filter(p => p.status === 'COMPLETED');
+                return sum + completedPayments.reduce((paymentSum, payment) => paymentSum + payment.amount, 0);
             }, 0);
-            const completedSessions = client.sessions.filter(session => session.payment?.status === 'COMPLETED').length;
+            const completedSessions = client.sessions.filter(session => session.payments.some(payment => payment.status === 'COMPLETED')).length;
             return {
                 id: client.id,
                 name: `${client.firstName} ${client.lastName}`,

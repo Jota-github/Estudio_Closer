@@ -56,7 +56,7 @@ let ClientController = class ClientController {
             include: {
                 sessions: {
                     include: {
-                        payment: true
+                        payments: true
                     },
                     orderBy: { createdAt: 'desc' }
                 },

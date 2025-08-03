@@ -81,26 +81,23 @@ export class ReportController {
     
     const sessions = await this.prisma.session.findMany({
       where: {
-        payment: {
-          status: 'COMPLETED',
-          createdAt: {
-            gte: new Date(`${currentYear}-01-01`),
-            lte: new Date(`${currentYear}-12-31`)
+        payments: {
+          some: {
+            status: 'COMPLETED',
+            createdAt: {
+              gte: new Date(`${currentYear}-01-01`),
+              lte: new Date(`${currentYear}-12-31`)
+            }
           }
         }
       },
       include: {
-        payment: true
+        payments: true
       }
     });
     
     console.log('Sessões encontradas:', sessions.length);
-    console.log('Sessões com dados:', sessions.map(s => ({
-      month: s.payment!.createdAt.getMonth(),
-      serviceType: s.serviceType,
-      amount: s.payment!.amount
-    })));
-
+    
     // Criar estrutura de dados mensais
     const monthNames = [
       'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
@@ -122,19 +119,24 @@ export class ReportController {
     const monthlyServiceStats: Record<number, Record<string, { revenue: number; count: number }>> = {};
 
     sessions.forEach(session => {
-      const month = session.payment!.createdAt.getMonth();
-      const serviceType = session.serviceType;
+      // Processar todos os pagamentos completos da sessão
+      const completedPayments = session.payments.filter(p => p.status === 'COMPLETED');
       
-      if (!monthlyServiceStats[month]) {
-        monthlyServiceStats[month] = {};
-      }
-      
-      if (!monthlyServiceStats[month][serviceType]) {
-        monthlyServiceStats[month][serviceType] = { revenue: 0, count: 0 };
-      }
-      
-      monthlyServiceStats[month][serviceType].revenue += session.payment!.amount;
-      monthlyServiceStats[month][serviceType].count += 1;
+      completedPayments.forEach(payment => {
+        const month = payment.createdAt.getMonth();
+        const serviceType = session.serviceType;
+        
+        if (!monthlyServiceStats[month]) {
+          monthlyServiceStats[month] = {};
+        }
+        
+        if (!monthlyServiceStats[month][serviceType]) {
+          monthlyServiceStats[month][serviceType] = { revenue: 0, count: 0 };
+        }
+        
+        monthlyServiceStats[month][serviceType].revenue += payment.amount;
+        monthlyServiceStats[month][serviceType].count += 1;
+      });
     });
 
     // Calcular proporções e popular monthlyData
@@ -158,7 +160,7 @@ export class ReportController {
   async getServiceTypeStats() {
     const sessions = await this.prisma.session.findMany({
       include: {
-        payment: true
+        payments: true
       }
     });
 
@@ -169,9 +171,11 @@ export class ReportController {
         serviceStats[session.serviceType] = { count: 0, revenue: 0 };
       }
       serviceStats[session.serviceType].count += 1;
-      if (session.payment?.status === 'COMPLETED') {
-        serviceStats[session.serviceType].revenue += session.payment.amount;
-      }
+      
+      // Somar receita de todos os pagamentos completos
+      const completedPayments = session.payments.filter(p => p.status === 'COMPLETED');
+      const totalRevenue = completedPayments.reduce((sum, payment) => sum + payment.amount, 0);
+      serviceStats[session.serviceType].revenue += totalRevenue;
     });
 
     return Object.entries(serviceStats).map(([serviceType, stats]) => ({
@@ -190,7 +194,7 @@ export class ReportController {
       include: {
         sessions: {
           include: {
-            payment: true
+            payments: true
           }
         }
       }
@@ -198,11 +202,12 @@ export class ReportController {
 
     const clientStats = clients.map(client => {
       const totalRevenue = client.sessions.reduce((sum, session) => {
-        return sum + (session.payment?.amount || 0);
+        const completedPayments = session.payments.filter(p => p.status === 'COMPLETED');
+        return sum + completedPayments.reduce((paymentSum, payment) => paymentSum + payment.amount, 0);
       }, 0);
 
       const completedSessions = client.sessions.filter(
-        session => session.payment?.status === 'COMPLETED'
+        session => session.payments.some(payment => payment.status === 'COMPLETED')
       ).length;
 
       return {

@@ -1,72 +1,58 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Head from 'next/head';
-import { ScrollHeader } from "../components/scroll-header"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card"
 import { Button } from "../components/ui/button"
 import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert"
-import { TrendingUp, DollarSign, Camera, Users, CheckCircle, Calendar, FileText } from "lucide-react"
-import { formatCurrency } from "../utils/helpers"
-import { ApiService } from "../services/api"
-import { StatsCard } from "../components/StatsCard"
+import { DollarSign, Users, FileText, AlertTriangle, RefreshCw } from "lucide-react"
 import { LoadingSpinner } from "../components/LoadingSpinner"
-import { PageFooter } from "../components/PageFooter"
 import { QuickActionsList } from "../components/QuickActionsList"
 import { SystemHeader } from "../components/SystemHeader"
+import { DashboardStatsComponent } from "../components/DashboardStats"
+import { useDashboard } from "../hooks/useDashboard"
 
 const Home: React.FC = () => {
-  const [stats, setStats] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchStats();
-  }, []);
-
-    const fetchStats = async () => {
-      try {
-        setLoading(true);
-        const dashboardStats = await ApiService.getDashboardStats();
-        setStats(dashboardStats);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Erro ao carregar estatísticas');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency', 
-      currency: 'BRL' 
-    }).format(value);
-  };
+  const {
+    stats,
+    loading,
+    error,
+    statsDescriptions,
+    formatCurrency,
+    refresh,
+    clearError,
+  } = useDashboard();
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen flex-col bg-background">
-        <ScrollHeader />
-        <main className="flex-1 pt-16">
-          <div className="container px-4 md:px-6 py-8">
-            <LoadingSpinner message="Carregando estatísticas..." />
-          </div>
-        </main>
-      </div>
-    );
+    return <LoadingSpinner message="Carregando estatísticas..." />;
   }
 
   if (error && !stats) {
     return (
-      <div className="flex min-h-screen flex-col bg-background">
-        <ScrollHeader />
-        <main className="flex-1 pt-16">
-          <div className="container px-4 md:px-6 py-8">
-            <Alert variant="destructive">
-              <AlertTitle>Erro</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
+      <>
+        <Head>
+          <title>Dashboard - Closer</title>
+          <meta name="description" content="Dashboard do sistema de gerenciamento do Estudio Closer" />
+        </Head>
+        <SystemHeader>
+          <div className="flex flex-col items-center justify-center py-12">
+            <Alert variant="destructive" className="max-w-md">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Erro ao carregar dashboard</AlertTitle>
+              <AlertDescription className="mb-4">
+                {error}
+              </AlertDescription>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={refresh}>
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Tentar novamente
+                </Button>
+                <Button variant="ghost" size="sm" onClick={clearError}>
+                  Fechar
+                </Button>
+              </div>
             </Alert>
           </div>
-        </main>
-      </div>
+        </SystemHeader>
+      </>
     );
   }
 
@@ -77,70 +63,47 @@ const Home: React.FC = () => {
         <meta name="description" content="Dashboard do sistema de gerenciamento do Estudio Closer" />
       </Head>
       <SystemHeader>
-        {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-              <StatsCard
-                title="Total de Clientes"
-                value={stats?.totalClients || 0}
-                description={`${stats?.newClientsThisMonth || 0} novo${stats?.newClientsThisMonth !== 1 ? 's' : ''} este mês`}
-                icon={Users}
-              />
-              <StatsCard
-                title="Valores a Receber"
-                value={formatCurrency(stats?.pendingAmount || 0)}
-                description={`${stats?.pendingSessions || 0} serviço${stats?.pendingSessions !== 1 ? 's' : ''} pendente${stats?.pendingSessions !== 1 ? 's' : ''}`}
-                icon={DollarSign}
-              />
-              <StatsCard
-                title="Sessões Este Mês"
-                value={stats?.sessionsThisMonth || 0}
-                description={`Total de ${stats?.totalSessions || 0} sessões`}
-                icon={Camera}
-                iconColor="text-blue-600"
-              />
-              <StatsCard
-                title="Fotos Entregues"
-                value={stats?.deliveredPhotos || 0}
-                description={`${stats?.pendingPhotos || 0} pendente${stats?.pendingPhotos !== 1 ? 's' : ''} de entrega`}
-                icon={CheckCircle}
-                iconColor="text-green-600"
-              />
+        {/* Error Alert (if stats loaded but with errors) */}
+        {error && stats && (
+          <Alert variant="destructive" className="mb-6">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertDescription>
+              {error}
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={clearError}
+                className="ml-2"
+              >
+                Fechar
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* Refresh Button */}
+        <div className="flex justify-end mb-6">
+          <Button variant="outline" onClick={refresh} disabled={loading}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            Atualizar
+          </Button>
             </div>
 
-            {/* Additional Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-              <StatsCard
-                title="Receita Total"
-                value={formatCurrency(stats?.totalRevenue || 0)}
-                description="Total recebido"
-                icon={TrendingUp}
-                iconColor="text-green-600"
-                valueColor="text-green-600"
-              />
-              <StatsCard
-                title="Clientes com Fotos Pendentes"
-                value={stats?.pendingPhotos || 0}
-                description="Precisam receber fotos"
-                icon={Camera}
-                iconColor="text-yellow-600"
-                valueColor="text-yellow-600"
-              />
-              <StatsCard
-                title="Clientes com Pagamentos Pendentes"
-                value={stats?.pendingSessions || 0}
-                description="Precisam efetuar pagamento"
-                icon={Calendar}
-                iconColor="text-red-600"
-                valueColor="text-red-600"
-              />
-            </div>
+        {/* Stats Section */}
+        <DashboardStatsComponent
+          stats={stats}
+          statsDescriptions={statsDescriptions}
+          formatCurrency={formatCurrency}
+        />
 
-            {/* Quick Actions - Novo Design de Lista */}
+        {/* Quick Actions */}
             <div className="grid grid-cols-1 gap-6">
               <Card>
                 <CardHeader>
                   <CardTitle>Ações Rápidas</CardTitle>
-                  <CardDescription>Acesse as funcionalidades principais do sistema</CardDescription>
+              <CardDescription>
+                Acesse as funcionalidades principais do sistema
+              </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <QuickActionsList 
@@ -171,7 +134,7 @@ const Home: React.FC = () => {
             </div>
       </SystemHeader>
     </>
-  )
-}
+  );
+};
 
 export default Home; 

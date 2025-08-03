@@ -313,12 +313,6 @@ const ServicosPage: React.FC = () => {
                     Nova Sessão
                   </Button>
                 </Link>
-                <Link href="/clientes/registrar-pagamento">
-                  <Button variant="outline">
-                    <CreditCard className="h-4 w-4 mr-2" />
-                    Registrar Pagamento
-                  </Button>
-                </Link>
               </div>
             </div>
 
@@ -444,19 +438,28 @@ const ServicosPage: React.FC = () => {
             </div>
 
             <Select value={serviceFilter} onValueChange={(value) => setServiceFilter(value === 'all' ? 'all' : value)}>
-              <SelectTrigger className="w-[150px]">
+              <SelectTrigger className="w-[170px]">
                 <SelectValue placeholder="Tipo Serviço" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value={ServiceType.ACOMPANHAMENTO}>Acompanhamento</SelectItem>
+                <SelectItem value={ServiceType.ANIVERSARIO}>Aniversário</SelectItem>
                 <SelectItem value={ServiceType.BOOK}>Book</SelectItem>
-                <SelectItem value={ServiceType.CASAMENTO}>Casamento</SelectItem>
-                <SelectItem value={ServiceType.EVENTO}>Evento</SelectItem>
-                <SelectItem value={ServiceType.NEWBORN}>Newborn</SelectItem>
-                <SelectItem value={ServiceType.ENSAIO_FAMILIA}>Família</SelectItem>
-                <SelectItem value={ServiceType.ENSAIO_GESTANTE}>Gestante</SelectItem>
-                <SelectItem value={ServiceType.ENSAIO_INFANTIL}>Infantil</SelectItem>
                 <SelectItem value={ServiceType.CASAL}>Casal</SelectItem>
+                <SelectItem value={ServiceType.CASAMENTO}>Casamento</SelectItem>
+                <SelectItem value={ServiceType.DIA_DAS_MAES}>Dia das Mães</SelectItem>
+                <SelectItem value={ServiceType.ENSAIO_FAMILIA}>Ensaio Família</SelectItem>
+                <SelectItem value={ServiceType.ENSAIO_FEMININO}>Ensaio Feminino</SelectItem>
+                <SelectItem value={ServiceType.ENSAIO_GESTANTE}>Ensaio Gestante</SelectItem>
+                <SelectItem value={ServiceType.ENSAIO_INFANTIL}>Ensaio Infantil</SelectItem>
+                <SelectItem value={ServiceType.EVENTO}>Evento</SelectItem>
+                <SelectItem value={ServiceType.FORMATURA}>Formatura</SelectItem>
+                <SelectItem value={ServiceType.INSTITUCIONAL}>Institucional</SelectItem>
+                <SelectItem value={ServiceType.MEMORIAS_POLAROID}>Memórias Polaroid</SelectItem>
+                <SelectItem value={ServiceType.NEWBORN}>Newborn</SelectItem>
+                <SelectItem value={ServiceType.PARTO}>Parto</SelectItem>
+                <SelectItem value={ServiceType.SMASH_THE_CAKE}>Smash the Cake</SelectItem>
               </SelectContent>
             </Select>
             <Select value={photoStatusFilter} onValueChange={(value) => setPhotoStatusFilter(value === 'all' ? 'all' : value)}>

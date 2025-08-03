@@ -28,8 +28,36 @@ export class PaymentController {
     clientId: string;
     sessionId?: string;
   }) {
+    try {
+      console.log('Dados recebidos para criação de pagamento:', createPaymentData);
+      
+      // Validação básica
+      if (!createPaymentData.amount || !createPaymentData.currency || !createPaymentData.status || !createPaymentData.method || !createPaymentData.clientId) {
+        throw new Error('Dados obrigatórios não fornecidos');
+      }
+
+      // Verificar se o cliente existe
+      const client = await this.prisma.client.findUnique({
+        where: { id: createPaymentData.clientId }
+      });
+
+      if (!client) {
+        throw new Error(`Cliente com ID ${createPaymentData.clientId} não encontrado`);
+      }
+
+      // Verificar se a sessão existe (se fornecida)
+      if (createPaymentData.sessionId) {
+        const session = await this.prisma.session.findUnique({
+          where: { id: createPaymentData.sessionId }
+        });
+
+        if (!session) {
+          throw new Error(`Sessão com ID ${createPaymentData.sessionId} não encontrada`);
+        }
+      }
+
     const paymentData: any = {
-      amount: createPaymentData.amount,
+        amount: parseFloat(createPaymentData.amount.toString()),
       currency: createPaymentData.currency,
       status: createPaymentData.status,
       method: createPaymentData.method,
@@ -44,6 +72,8 @@ export class PaymentController {
       paymentData.sessionId = createPaymentData.sessionId;
     }
 
+      console.log('Dados do pagamento a serem criados:', paymentData);
+
     const newPayment = await this.prisma.payment.create({
       data: paymentData,
       include: {
@@ -51,6 +81,8 @@ export class PaymentController {
         session: true
       }
     });
+
+      console.log('Pagamento criado com sucesso:', newPayment);
 
     if (newPayment.client) {
       return {
@@ -72,6 +104,10 @@ export class PaymentController {
     }
 
     return newPayment;
+    } catch (error) {
+      console.error('Erro ao criar pagamento:', error);
+      throw error;
+    }
   }
 
   @Get()

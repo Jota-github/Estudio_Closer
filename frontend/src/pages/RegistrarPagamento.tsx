@@ -1,498 +1,165 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Head from 'next/head';
-import { Button } from "../components/ui/button";
+import { Button } from "..121/components/ui/button";
 import { ScrollHeader } from "../components/scroll-header";
 import Link from "next/link";
-import { useRouter } from "next/router";
-import { ArrowLeft, CreditCard, DollarSign, Calendar, User, Package, AlertCircle, CheckCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
-import { Input } from "../components/ui/input";
-import { Label } from "../components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Alert, AlertDescription } from "../components/ui/alert";
-import { ApiService } from "../services/api";
-import { PaymentStatus, PaymentMethod, Client, Session } from "../types";
-import { formatDate, formatCurrency } from "../utils/helpers";
+import { ClientSessionSelector } from "../components/ClientSessionSelector";
+import { PaymentMethodSelector } from "../components/PaymentMethodSelector";
+import { usePaymentForm } from "../hooks/usePaymentForm";
 
 const RegistrarPagamento: React.FC = () => {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [clients, setClients] = useState<Client[]>([]);
-  const [sessions, setSessions] = useState<Session[]>([]);
-  const [filteredSessions, setFilteredSessions] = useState<Session[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [showNotification, setShowNotification] = useState(false);
-  const [notificationType, setNotificationType] = useState<'success' | 'error'>('success');
-
-  const [formData, setFormData] = useState({
-    clientId: '',
-    sessionId: '',
-    amount: '',
-    currency: 'BRL',
-    status: PaymentStatus.PENDING,
-    method: '',
-    dueDate: ''
-  });
-
-  // Auto-fill from URL params if coming from a session
-  useEffect(() => {
-    const { sessionId, clientId, amount } = router.query;
-    if (sessionId || clientId || amount) {
-      setFormData(prev => ({
-        ...prev,
-        sessionId: sessionId as string || '',
-        clientId: clientId as string || '',
-        amount: amount as string || ''
-      }));
-    }
-  }, [router.query]);
-
-  useEffect(() => {
-    fetchClients();
-    fetchSessions();
-  }, []);
-
-  useEffect(() => {
-    if (formData.clientId) {
-      const clientSessions = sessions.filter((session: Session) => session.clientId === formData.clientId);
-      setFilteredSessions(clientSessions);
-    } else {
-      setFilteredSessions([]);
-    }
-  }, [formData.clientId, sessions]);
-
-  const showAlert = (message: string, type: 'success' | 'error') => {
-    if (type === 'success') {
-      setSuccess(message);
-      setError(null);
-    } else {
-      setError(message);
-      setSuccess(null);
-    }
-    setNotificationType(type);
-    setShowNotification(true);
-    setTimeout(() => {
-      setShowNotification(false);
-      if (type === 'success') {
-        setSuccess(null);
-      } else {
-        setError(null);
-      }
-    }, 5000);
-  };
-
-  const fetchClients = async () => {
-    try {
-      const response = await ApiService.getAllClients(1, 100);
-      
-      // Handle both response structures (API response and mock data)
-      let clientsData;
-      if (response.clients) {
-        // Real API response structure
-        clientsData = response.clients;
-      } else if (response.data) {
-        // Mock data structure
-        clientsData = response.data;
-      } else if (Array.isArray(response)) {
-        // Direct array response
-        clientsData = response;
-      } else {
-        clientsData = [];
-      }
-      
-      setClients(Array.isArray(clientsData) ? clientsData : []);
-    } catch (error) {
-      console.error('Erro ao carregar clientes:', error);
-      showAlert('Não foi possível carregar os clientes.', 'error');
-    }
-  };
-
-  const fetchSessions = async () => {
-    try {
-      const response = await ApiService.getAllSessions({ page: 1, limit: 100 });
-      
-      // Handle both response structures (API response and mock data)
-      let sessionsData;
-      if (response.sessions) {
-        // Real API response structure
-        sessionsData = response.sessions;
-      } else if (response.data) {
-        // Mock data structure
-        sessionsData = response.data;
-      } else if (Array.isArray(response)) {
-        // Direct array response
-        sessionsData = response;
-      } else {
-        sessionsData = [];
-      }
-      
-      setSessions(Array.isArray(sessionsData) ? sessionsData : []);
-    } catch (error) {
-      console.error('Erro ao carregar sessões:', error);
-      showAlert('Não foi possível carregar as sessões.', 'error');
-    }
-  };
-
-  const validateForm = () => {
-    if (!formData.clientId) {
-      showAlert('Por favor, selecione um cliente.', 'error');
-      return false;
-    }
-    if (!formData.amount || parseFloat(formData.amount) <= 0) {
-      showAlert('Por favor, insira um valor válido maior que zero.', 'error');
-      return false;
-    }
-    if (!formData.method) {
-      showAlert('Por favor, selecione um método de pagamento.', 'error');
-      return false;
-    }
-    if (formData.dueDate && new Date(formData.dueDate) < new Date()) {
-      if (!window.confirm('A data de vencimento é anterior à data atual. Deseja continuar?')) {
-        return false;
-      }
-    }
-    return true;
-  };
-
-  const handleInputChange = (name: string, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-    
-    if (name === 'clientId') {
-      setFormData(prev => ({
-        ...prev,
-        sessionId: ''
-      }));
-    }
-
-    // Auto-fill amount if session is selected and has a price
-    if (name === 'sessionId' && value) {
-      const selectedSession = sessions.find(s => s.id === value);
-      if (selectedSession?.price && !formData.amount) {
-        setFormData(prev => ({
-          ...prev,
-          amount: selectedSession.price?.toString() || ''
-        }));
-      }
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!validateForm()) {
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const paymentData = {
-        clientId: formData.clientId,
-        sessionId: formData.sessionId || undefined,
-        amount: parseFloat(formData.amount),
-        currency: formData.currency,
-        status: formData.status,
-        method: formData.method,
-        dueDate: formData.dueDate || undefined
-      };
-
-      await ApiService.createPayment(paymentData);
-      showAlert('Pagamento registrado com sucesso! Redirecionando...', 'success');
-      
-      // Reset form
-      setFormData({
-        clientId: '',
-        sessionId: '',
-        amount: '',
-        currency: 'BRL',
-        status: PaymentStatus.PENDING,
-        method: '',
-        dueDate: ''
-      });
-
-      setTimeout(() => {
-        router.push('/servicos');
-      }, 2000);
-
-    } catch (error: any) {
-      console.error('Erro ao registrar pagamento:', error);
-      showAlert(error.message || 'Erro ao registrar pagamento. Tente novamente.', 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCancel = () => {
-    if (window.confirm("Deseja cancelar o registro? Todos os dados serão perdidos.")) {
-      router.push('/servicos');
-    }
-  };
-
-  const getClientName = (client: Client) => {
-    return client.name ? `${client.name.firstName} ${client.name.lastName}` : 'Cliente sem nome';
-  };
-
-  const getSessionLabel = (session: Session) => {
-    const serviceTypeLabels = {
-      'BOOK': 'Book Fotográfico',
-      'CASAMENTO': 'Casamento', 
-      'EVENTO': 'Evento',
-      'NEWBORN': 'Newborn',
-      'ENSAIO_FAMILIA': 'Ensaio Família',
-      'ENSAIO_GESTANTE': 'Ensaio Gestante',
-      'ENSAIO_INFANTIL': 'Ensaio Infantil',
-      'CASAL': 'Ensaio Casal'
-    };
-    
-    const serviceLabel = serviceTypeLabels[session.serviceType as keyof typeof serviceTypeLabels] || session.serviceType;
-    const dateLabel = session.createdAt ? ` - ${formatDate(session.createdAt)}` : '';
-    const priceLabel = session.price ? ` (${formatCurrency(session.price)})` : '';
-    
-    return `${serviceLabel}${dateLabel}${priceLabel}`;
-  };
+  const {
+    formData,
+    loading,
+    clients,
+    filteredSessions,
+    error,
+    success,
+    handleInputChange,
+    handleSubmit,
+    handleCancel,
+  } = usePaymentForm();
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       <Head>
-        <title>Registrar Pagamento - Estudio Closer</title>
-        <meta name="description" content="Registre um novo pagamento para um cliente do Estudio Closer." />
+        <title>Registrar Pagamento - Closer</title>
+        <meta name="description" content="Registre um novo pagamento para cliente ou sessão" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" href="/favicon.ico" />
       </Head>
-      <header className="sticky top-0 z-50 w-full border-b bg-background">
-        <div className="container flex h-16 items-center">
-          <ScrollHeader />
-        </div>
-      </header>
-      <main className="flex-1">
-        <div className="container py-6">
-          <div className="flex items-center mb-6">
-            <Button variant="ghost" size="sm" className="mr-2" onClick={() => router.push('/servicos')}>
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Voltar
+
+      <ScrollHeader />
+      
+      <div className="container py-4">
+        <div className="flex items-center gap-4 mb-6">
+          <Link href="/servicos">
+            <Button variant="ghost" size="sm">
+              <ArrowLeft className="h-4 w-4" />
             </Button>
-            <h1 className="text-3xl font-bold">Registrar Novo Pagamento</h1>
+          </Link>
+          <div>
+            <h1 className="text-xl font-semibold text-foreground">Registrar Pagamento</h1>
+            <p className="text-sm text-muted-foreground">Registre um novo pagamento</p>
           </div>
+        </div>
+      </div>
 
-          {/* Alertas com GIFs */}
-          {showNotification && error && (
-            <Alert variant="destructive" className="mb-6">
-              <div className="flex items-center">
-                <img src="/images/alerta.gif" alt="Erro" className="w-6 h-6 mr-2" />
-                <AlertDescription>{error}</AlertDescription>
-              </div>
-            </Alert>
-          )}
+      <main className="flex-1 container py-6">
+        {/* Notificações */}
+        {(error || success) && (
+          <Alert className={`mb-6 ${success ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`}>
+            {success ? (
+              <CheckCircle className="h-4 w-4 text-green-600" />
+            ) : (
+              <AlertCircle className="h-4 w-4 text-red-600" />
+            )}
+            <AlertDescription className={success ? 'text-green-800' : 'text-red-800'}>
+              {success || error}
+            </AlertDescription>
+          </Alert>
+        )}
 
-          {showNotification && success && (
-            <Alert className="mb-6 border-green-500/20 bg-green-500/10">
-              <div className="flex items-center">
-                <img src="/images/sucesso.gif" alt="Sucesso" className="w-6 h-6 mr-2" />
-                <AlertDescription className="text-green-800 dark:text-green-200">{success}</AlertDescription>
-              </div>
-            </Alert>
-          )}
+        <div className="max-w-4xl mx-auto">
+          <Card>
+            <CardHeader>
+              <CardTitle>Detalhes do Pagamento</CardTitle>
+              <CardDescription>
+                Preencha as informações do pagamento que será registrado
+              </CardDescription>
+            </CardHeader>
+            
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-8">
+                {/* Seleção de Cliente e Sessão */}
+                <div>
+                  <h3 className="text-lg font-medium text-foreground mb-4">Cliente e Sessão</h3>
+                  <ClientSessionSelector
+                    formData={{
+                      clientId: formData.clientId,
+                      sessionId: formData.sessionId,
+                    }}
+                    clients={clients}
+                    filteredSessions={filteredSessions}
+                    onInputChange={handleInputChange}
+                  />
+                </div>
 
-          <form onSubmit={handleSubmit}>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Informações do Cliente */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <User className="h-5 w-5" />
-                    Cliente
-                  </CardTitle>
-                  <CardDescription>
-                    Selecione o cliente para este pagamento.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="clientId">Cliente *</Label>
-                      <Select value={formData.clientId} onValueChange={(value) => handleInputChange('clientId', value)}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione um cliente" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {clients.map((client) => (
-                            <SelectItem key={client.id} value={client.id}>
-                              {getClientName(client)} - {client.email}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                {/* Detalhes do Pagamento */}
+                <div>
+                  <h3 className="text-lg font-medium text-foreground mb-4">Detalhes do Pagamento</h3>
+                  <PaymentMethodSelector
+                    formData={{
+                      amount: formData.amount,
+                      method: formData.method,
+                      status: formData.status,
+                      dueDate: formData.dueDate,
+                    }}
+                    onInputChange={handleInputChange}
+                  />
+                </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="sessionId">Sessão (Opcional)</Label>
-                      <Select value={formData.sessionId} onValueChange={(value) => handleInputChange('sessionId', value)} disabled={!formData.clientId}>
-                        <SelectTrigger>
-                          <SelectValue placeholder={formData.clientId ? "Selecione uma sessão" : "Primeiro selecione um cliente"} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="">Pagamento avulso (sem sessão)</SelectItem>
-                          {filteredSessions.map((session) => (
-                            <SelectItem key={session.id} value={session.id}>
-                              {getSessionLabel(session)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-muted-foreground">
-                        Vincule a uma sessão específica ou deixe vazio para pagamento avulso
-                      </p>
-                    </div>
+                {/* Botões de Ação */}
+                <div className="flex gap-4 pt-6">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleCancel}
+                    className="flex-1"
+                    disabled={loading}
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="flex-1"
+                    disabled={loading || !formData.clientId || !formData.amount || !formData.method}
+                  >
+                    {loading ? (
+                      <div className="flex items-center">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        Registrando...
+                      </div>
+                    ) : (
+                      <div className="flex items-center">
+                        <CheckCircle className="h-4 w-4 mr-2" />
+                        Registrar Pagamento
+                      </div>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+
+          {/* Informações Adicionais */}
+          <Card className="mt-6 bg-blue-500/10 border-blue-500/20">
+            <CardContent className="pt-6">
+              <div className="flex items-start space-x-3">
+                <div className="flex-shrink-0">
+                  <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-500/20">
+                    <AlertCircle className="h-4 w-4 text-blue-600" />
                   </div>
-                </CardContent>
-              </Card>
-
-              {/* Informações do Pagamento */}
-              <Card className="lg:col-span-2">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <DollarSign className="h-5 w-5" />
-                    Dados do Pagamento
-                  </CardTitle>
-                  <CardDescription>
-                    Informações detalhadas sobre o pagamento a ser registrado.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="amount">Valor * (R$)</Label>
-                      <Input
-                        id="amount"
-                        type="number"
-                        step="0.01"
-                        min="0.01"
-                        placeholder="0,00"
-                        value={formData.amount}
-                        onChange={(e) => handleInputChange('amount', e.target.value)}
-                        required
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        Valor em reais (use ponto para decimais)
-                      </p>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="method">Método de Pagamento *</Label>
-                      <Select value={formData.method} onValueChange={(value) => handleInputChange('method', value)}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione o método" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={PaymentMethod.PIX}>PIX</SelectItem>
-                          <SelectItem value={PaymentMethod.CREDIT_CARD}>Cartão de Crédito</SelectItem>
-                          <SelectItem value={PaymentMethod.DEBIT_CARD}>Cartão de Débito</SelectItem>
-                          <SelectItem value={PaymentMethod.BANK_TRANSFER}>Transferência Bancária</SelectItem>
-                          <SelectItem value={PaymentMethod.CASH}>Dinheiro</SelectItem>
-                          <SelectItem value={PaymentMethod.BOLETO}>Boleto</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="status">Status Inicial</Label>
-                      <Select value={formData.status} onValueChange={(value) => handleInputChange('status', value)}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={PaymentStatus.PENDING}>Pendente</SelectItem>
-                          <SelectItem value={PaymentStatus.COMPLETED}>Completo</SelectItem>
-                          <SelectItem value={PaymentStatus.CANCELLED}>Cancelado</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-muted-foreground">
-                        Geralmente deixe como "Pendente"
-                      </p>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="dueDate" className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4" />
-                        Data de Vencimento (Opcional)
-                      </Label>
-                      <Input
-                        id="dueDate"
-                        type="date"
-                        value={formData.dueDate}
-                        onChange={(e) => handleInputChange('dueDate', e.target.value)}
-                        min={new Date().toISOString().split('T')[0]}
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        Deixe vazio se não houver prazo específico
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-4 pt-6">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handleCancel}
-                      className="flex-1"
-                      disabled={loading}
-                    >
-                      Cancelar
-                    </Button>
-                    <Button
-                      type="submit"
-                      className="flex-1"
-                      disabled={loading || !formData.clientId || !formData.amount || !formData.method}
-                    >
-                      {loading ? (
-                        <div className="flex items-center">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                          Registrando...
-                        </div>
-                      ) : (
-                        <div className="flex items-center">
-                          <CheckCircle className="h-4 w-4 mr-2" />
-                          Registrar Pagamento
-                        </div>
-                      )}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Informações Adicionais */}
-            <Card className="mt-6 bg-blue-500/10 border-blue-500/20">
-              <CardContent className="pt-6">
-                <div className="flex items-start space-x-3">
-                  <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-white text-xs font-bold">i</span>
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-blue-700 dark:text-blue-300 mb-1">Próximos Passos</h4>
-                    <ul className="text-sm text-blue-600 dark:text-blue-400 space-y-1">
-                      <li>• Após registrar, o pagamento aparecerá na lista de pagamentos</li>
-                      <li>• Você poderá alterar o status quando receber o pagamento</li>
-                      <li>• Para pagamentos em atraso, você receberá alertas automáticos</li>
-                      <li>• É possível gerar faturas e relatórios posteriormente</li>
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-sm font-medium text-blue-900">Informações Importantes</h3>
+                  <div className="mt-2 text-sm text-blue-800">
+                    <ul className="list-disc list-inside space-y-1">
+                      <li>Verifique todos os dados antes de confirmar o registro</li>
+                      <li>A data de vencimento é opcional, mas recomendada para controle</li>
+                      <li>Pagamentos registrados podem ser editados posteriormente na lista de serviços</li>
+                      <li>Cliente é obrigatório, mas a sessão é opcional</li>
                     </ul>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          </form>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </main>
-      <footer className="border-t bg-muted/50">
-        <div className="container flex flex-col gap-4 py-10 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2">
-            <div className="font-bold text-xl text-foreground">ESTUDIO CLOSER</div>
-          </div>
-          <p className="text-sm text-muted-foreground">© 2025 Estudio Closer. Sistema de Gerenciamento.</p>
-        </div>
-      </footer>
     </div>
   );
 };

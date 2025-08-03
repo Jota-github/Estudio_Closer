@@ -110,7 +110,7 @@ export declare class DashboardService {
             createdAt: Date;
             updatedAt: Date;
         };
-        payment: {
+        payments: {
             id: string;
             createdAt: Date;
             updatedAt: Date;
@@ -121,7 +121,7 @@ export declare class DashboardService {
             method: string;
             dueDate: Date | null;
             sessionId: string | null;
-        };
+        }[];
     } & {
         id: string;
         createdAt: Date;

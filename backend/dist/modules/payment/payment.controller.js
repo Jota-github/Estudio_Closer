@@ -20,45 +20,71 @@ let PaymentController = class PaymentController {
         this.prisma = prisma;
     }
     async createPayment(createPaymentData) {
-        const paymentData = {
-            amount: createPaymentData.amount,
-            currency: createPaymentData.currency,
-            status: createPaymentData.status,
-            method: createPaymentData.method,
-            clientId: createPaymentData.clientId
-        };
-        if (createPaymentData.dueDate) {
-            paymentData.dueDate = new Date(createPaymentData.dueDate);
-        }
-        if (createPaymentData.sessionId) {
-            paymentData.sessionId = createPaymentData.sessionId;
-        }
-        const newPayment = await this.prisma.payment.create({
-            data: paymentData,
-            include: {
-                client: true,
-                session: true
+        try {
+            console.log('Dados recebidos para criação de pagamento:', createPaymentData);
+            if (!createPaymentData.amount || !createPaymentData.currency || !createPaymentData.status || !createPaymentData.method || !createPaymentData.clientId) {
+                throw new Error('Dados obrigatórios não fornecidos');
             }
-        });
-        if (newPayment.client) {
-            return {
-                ...newPayment,
-                client: {
-                    ...newPayment.client,
-                    name: {
-                        firstName: newPayment.client.firstName,
-                        lastName: newPayment.client.lastName,
-                    },
-                    address: {
-                        street: newPayment.client.street,
-                        city: newPayment.client.city,
-                        state: newPayment.client.state,
-                        zipCode: newPayment.client.zipCode,
-                    }
+            const client = await this.prisma.client.findUnique({
+                where: { id: createPaymentData.clientId }
+            });
+            if (!client) {
+                throw new Error(`Cliente com ID ${createPaymentData.clientId} não encontrado`);
+            }
+            if (createPaymentData.sessionId) {
+                const session = await this.prisma.session.findUnique({
+                    where: { id: createPaymentData.sessionId }
+                });
+                if (!session) {
+                    throw new Error(`Sessão com ID ${createPaymentData.sessionId} não encontrada`);
                 }
+            }
+            const paymentData = {
+                amount: parseFloat(createPaymentData.amount.toString()),
+                currency: createPaymentData.currency,
+                status: createPaymentData.status,
+                method: createPaymentData.method,
+                clientId: createPaymentData.clientId
             };
+            if (createPaymentData.dueDate) {
+                paymentData.dueDate = new Date(createPaymentData.dueDate);
+            }
+            if (createPaymentData.sessionId) {
+                paymentData.sessionId = createPaymentData.sessionId;
+            }
+            console.log('Dados do pagamento a serem criados:', paymentData);
+            const newPayment = await this.prisma.payment.create({
+                data: paymentData,
+                include: {
+                    client: true,
+                    session: true
+                }
+            });
+            console.log('Pagamento criado com sucesso:', newPayment);
+            if (newPayment.client) {
+                return {
+                    ...newPayment,
+                    client: {
+                        ...newPayment.client,
+                        name: {
+                            firstName: newPayment.client.firstName,
+                            lastName: newPayment.client.lastName,
+                        },
+                        address: {
+                            street: newPayment.client.street,
+                            city: newPayment.client.city,
+                            state: newPayment.client.state,
+                            zipCode: newPayment.client.zipCode,
+                        }
+                    }
+                };
+            }
+            return newPayment;
         }
-        return newPayment;
+        catch (error) {
+            console.error('Erro ao criar pagamento:', error);
+            throw error;
+        }
     }
     async findAllPayments(page, limit, status) {
         const pageNum = parseInt(page) || 1;

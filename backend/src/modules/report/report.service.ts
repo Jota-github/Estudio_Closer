@@ -64,7 +64,7 @@ export class ReportService {
       include: {
         sessions: {
           include: {
-            payment: true
+            payments: true
           }
         },
         payments: true
@@ -99,7 +99,7 @@ export class ReportService {
   async generateServiceReport() {
     const sessions = await this.prisma.session.findMany({
       include: {
-        payment: true,
+        payments: true,
         client: true
       }
     });
@@ -132,9 +132,10 @@ export class ReportService {
         stats.completedCount += 1;
       }
 
-      if (session.payment?.status === 'COMPLETED') {
-        stats.revenue += session.payment.amount;
-      }
+      // Somar receita de todos os pagamentos completos da sessão
+      const completedPayments = session.payments.filter(p => p.status === 'COMPLETED');
+      const sessionRevenue = completedPayments.reduce((sum, payment) => sum + payment.amount, 0);
+      stats.revenue += sessionRevenue;
     });
 
     return Object.entries(serviceStats).map(([serviceType, stats]) => ({
