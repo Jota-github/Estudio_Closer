@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Head from 'next/head';
 import { Button } from "../components/ui/button"
 import { ScrollHeader } from "../components/scroll-header"
 import { Input } from "../components/ui/input"
@@ -10,6 +11,7 @@ import { ApiService } from "../services/api"
 import { PaymentStatus, PhotoDeliveryStatus } from "../types"
 import { getPaymentStatusColor, getPhotoDeliveryStatusColor, getPaymentStatusLabel, getPhotoDeliveryStatusLabel } from "../utils/helpers"
 import { PageFooter } from "../components/PageFooter"
+import { SystemHeader } from "../components/SystemHeader"
 
 interface Client {
   id: string;
@@ -98,65 +100,41 @@ const ClientesPage: React.FC = () => {
         return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
       case 'overdue':
         return <AlertTriangle className="h-5 w-5 text-red-500" />;
-      case 'no_payment':
-        return <AlertTriangle className="h-5 w-5 text-gray-400" />;
       default:
-        return null;
-    }
-  };
-
-  const filteredClients = clients.filter((client: Client) => {
-    // Filtro por busca (nome e email)
-    const nameMatch = `${client.firstName} ${client.lastName}`.toLowerCase().includes(searchTerm.toLowerCase());
-    const emailMatch = client.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const searchMatch = nameMatch || emailMatch;
-    
-    // Filtro por serviço
-    const lastSession = client.sessions?.[0];
-    const serviceMatch = !serviceFilter || serviceFilter === 'all' || lastSession?.serviceType === serviceFilter;
-    
-    // Filtro por status de pagamento
-    const paymentStatus = getClientPaymentStatus(client);
-    let statusMatch = true;
-    
-    if (statusFilter !== 'all') {
-      switch (statusFilter) {
-        case 'PENDING':
-          statusMatch = paymentStatus === 'pending';
-          break;
-        case 'COMPLETED':
-          statusMatch = paymentStatus === 'paid';
-          break;
-        case 'OVERDUE':
-          statusMatch = paymentStatus === 'overdue';
-          break;
-        default:
-          statusMatch = true;
+        return <AlertTriangle className="h-5 w-5 text-gray-500" />;
       }
-    }
-    
-    return searchMatch && serviceMatch && statusMatch;
-  });
+  };
 
   const handleDeleteClient = async (clientId: string) => {
     if (window.confirm('Tem certeza que deseja excluir este cliente? Esta ação não pode ser desfeita.')) {
       try {
         await ApiService.deleteClient(clientId);
-        setClients((prev: Client[]) => prev.filter((c: Client) => c.id !== clientId));
+        setClients(clients.filter(client => client.id !== clientId));
       } catch (error) {
-        alert('Erro ao excluir cliente.');
+        console.error('Erro ao excluir cliente:', error);
+        alert('Erro ao excluir cliente. Tente novamente.');
       }
     }
   };
 
+  // Filtrar clientes baseado nos filtros
+  const filteredClients = clients.filter(client => {
+    const matchesSearch = `${client.firstName} ${client.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         client.email.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesService = serviceFilter === 'all' || 
+                          client.sessions?.some(session => session.serviceType === serviceFilter);
+    
+    const paymentStatus = getClientPaymentStatus(client);
+    const matchesStatus = statusFilter === 'all' || paymentStatus === statusFilter;
+    
+    return matchesSearch && matchesService && matchesStatus;
+  });
+
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-50 w-full border-b bg-background">
-          <div className="container flex h-16 items-center">
+      <div className="flex min-h-screen flex-col bg-background">
             <ScrollHeader />
-          </div>
-        </header>
         <main className="flex-1">
           <div className="container py-6">
             <div className="flex items-center justify-center h-64">
@@ -170,197 +148,218 @@ const ClientesPage: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-50 w-full border-b bg-background">
-        <div className="container flex h-16 items-center">
-          <ScrollHeader />
-        </div>
-      </header>
-      <main className="flex-1">
-        <div className="container py-6">
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold text-foreground">Clientes</h1>
-            <div className="flex items-center gap-2">
-              <Link href="/clientes/adicionar-servico">
-                <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Adicionar Serviço
-                </Button>
-              </Link>
-              <Link href="/clientes/cadastrar">
-                <Button variant="outline" className="bg-background text-foreground border-border hover:bg-accent hover:text-accent-foreground dark:bg-background dark:text-foreground dark:border-border dark:hover:bg-accent dark:hover:text-accent-foreground">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Novo Cliente
-                </Button>
-              </Link>
+    <>
+      <Head>
+        <title>Gerenciar Clientes - Closer</title>
+        <meta name="description" content="Gerencie clientes, serviços e pagamentos do Estudio Closer" />
+      </Head>
+      <SystemHeader title="Clientes" subtitle="Lista e gerenciamento de clientes cadastrados" showLogo={false}>
+        <div className="painel-conteudo-moderno dark:painel-conteudo-moderno">
+          <div className="container-painel">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-2">
+                <Link href="/clientes/adicionar-servico">
+                  <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Adicionar Serviço
+                  </Button>
+                </Link>
+                <Link href="/clientes/cadastrar">
+                  <Button variant="outline" className="bg-background text-foreground border-border hover:bg-accent hover:text-accent-foreground dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:hover:bg-gray-600">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Novo Cliente
+                  </Button>
+                </Link>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-4 mb-6">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input 
-                type="search" 
-                placeholder="Buscar clientes..." 
-                className="pl-8 bg-background text-foreground border-border"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
+            <div className="flex items-center gap-4 mb-6">
+              <div className="relative flex-1 max-w-sm">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground dark:text-gray-400" />
+                <Input 
+                  type="search" 
+                  placeholder="Buscar clientes..." 
+                  className="pl-8 bg-background text-foreground border-border dark:bg-gray-800 dark:text-gray-100 dark:border-gray-600"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              <Select value={serviceFilter} onValueChange={(value) => setServiceFilter(value)}>
+                <SelectTrigger className="w-[180px] bg-background text-foreground border-border dark:bg-gray-800 dark:text-gray-100 dark:border-gray-600">
+                  <SelectValue placeholder="Todos os serviços" />
+                </SelectTrigger>
+                <SelectContent className="bg-popover text-popover-foreground border-border dark:bg-gray-800 dark:text-gray-100 dark:border-gray-600">
+                  <SelectItem value="all">Todos os serviços</SelectItem>
+                  <SelectItem value="ACOMPANHAMENTO">Acompanhamento</SelectItem>
+                  <SelectItem value="ANIVERSARIO">Aniversário</SelectItem>
+                  <SelectItem value="BOOK">Book</SelectItem>
+                  <SelectItem value="CASAL">Casal</SelectItem>
+                  <SelectItem value="CASAMENTO">Casamento</SelectItem>
+                  <SelectItem value="DIA_DAS_MAES">Dia das Mães</SelectItem>
+                  <SelectItem value="ENSAIO_FAMILIA">Ensaio Família</SelectItem>
+                  <SelectItem value="ENSAIO_FEMININO">Ensaio Feminino</SelectItem>
+                  <SelectItem value="ENSAIO_GESTANTE">Ensaio Gestante</SelectItem>
+                  <SelectItem value="ENSAIO_INFANTIL">Ensaio Infantil</SelectItem>
+                  <SelectItem value="EVENTO">Evento</SelectItem>
+                  <SelectItem value="FORMATURA">Formatura</SelectItem>
+                  <SelectItem value="INSTITUCIONAL">Institucional</SelectItem>
+                  <SelectItem value="MEMORIAS_POLAROID">Memórias Polaroid</SelectItem>
+                  <SelectItem value="NEWBORN">Newborn</SelectItem>
+                  <SelectItem value="PARTO">Parto</SelectItem>
+                  <SelectItem value="SMASH_THE_CAKE">Smash the Cake</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value)}>
+                <SelectTrigger className="w-[180px] bg-background text-foreground border-border dark:bg-gray-800 dark:text-gray-100 dark:border-gray-600">
+                  <SelectValue placeholder="Todos os status" />
+                </SelectTrigger>
+                <SelectContent className="bg-popover text-popover-foreground border-border dark:bg-gray-800 dark:text-gray-100 dark:border-gray-600">
+                  <SelectItem value="all">Todos os status</SelectItem>
+                  <SelectItem value="PENDING">A receber</SelectItem>
+                  <SelectItem value="COMPLETED">Recebido</SelectItem>
+                  <SelectItem value="OVERDUE">Em atraso</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-            <Select value={serviceFilter} onValueChange={(value) => setServiceFilter(value)}>
-              <SelectTrigger className="w-[180px] bg-background text-foreground border-border">
-                <SelectValue placeholder="Todos os serviços" />
-              </SelectTrigger>
-              <SelectContent className="bg-popover text-popover-foreground border-border">
-                <SelectItem value="all">Todos os serviços</SelectItem>
-                <SelectItem value="ACOMPANHAMENTO">Acompanhamento</SelectItem>
-                <SelectItem value="ANIVERSARIO">Aniversário</SelectItem>
-                <SelectItem value="BOOK">Book</SelectItem>
-                <SelectItem value="CASAL">Casal</SelectItem>
-                <SelectItem value="CASAMENTO">Casamento</SelectItem>
-                <SelectItem value="DIA_DAS_MAES">Dia das Mães</SelectItem>
-                <SelectItem value="ENSAIO_FAMILIA">Ensaio Família</SelectItem>
-                <SelectItem value="ENSAIO_FEMININO">Ensaio Feminino</SelectItem>
-                <SelectItem value="ENSAIO_GESTANTE">Ensaio Gestante</SelectItem>
-                <SelectItem value="ENSAIO_INFANTIL">Ensaio Infantil</SelectItem>
-                <SelectItem value="EVENTO">Evento</SelectItem>
-                <SelectItem value="FORMATURA">Formatura</SelectItem>
-                <SelectItem value="INSTITUCIONAL">Institucional</SelectItem>
-                <SelectItem value="MEMORIAS_POLAROID">Memórias Polaroid</SelectItem>
-                <SelectItem value="NEWBORN">Newborn</SelectItem>
-                <SelectItem value="PARTO">Parto</SelectItem>
-                <SelectItem value="SMASH_THE_CAKE">Smash the Cake</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value)}>
-              <SelectTrigger className="w-[180px] bg-background text-foreground border-border">
-                <SelectValue placeholder="Todos os status" />
-              </SelectTrigger>
-              <SelectContent className="bg-popover text-popover-foreground border-border">
-                <SelectItem value="all">Todos os status</SelectItem>
-                <SelectItem value="PENDING">A receber</SelectItem>
-                <SelectItem value="COMPLETED">Recebido</SelectItem>
-                <SelectItem value="OVERDUE">Em atraso</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
 
-          <div className="rounded-md border border-border bg-card">
-            <Table>
-              <TableHeader className="bg-muted/50">
-                <TableRow className="border-b border-border hover:bg-muted/70">
-                  <TableHead className="text-card-foreground font-semibold">Cliente</TableHead>
-                  <TableHead className="text-card-foreground font-semibold">Último Serviço</TableHead>
-                  <TableHead className="text-card-foreground font-semibold">Valor</TableHead>
-                  <TableHead className="text-card-foreground font-semibold">Status Pagamento</TableHead>
-                  <TableHead className="text-card-foreground font-semibold">Fotos</TableHead>
-                  <TableHead className="text-right text-card-foreground font-semibold">Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredClients.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                      {loading ? 'Carregando...' : 'Nenhum cliente encontrado'}
-                    </TableCell>
+            <div className="rounded-md border border-border bg-card dark:bg-gray-800 dark:border-gray-600">
+              <Table>
+                <TableHeader className="bg-muted/50 dark:bg-gray-700">
+                  <TableRow className="border-b border-border hover:bg-muted/70 dark:border-gray-600 dark:hover:bg-gray-600">
+                    <TableHead className="text-card-foreground font-semibold dark:text-gray-100">Cliente</TableHead>
+                    <TableHead className="text-card-foreground font-semibold dark:text-gray-100">Último Serviço</TableHead>
+                    <TableHead className="text-card-foreground font-semibold dark:text-gray-100">Valor</TableHead>
+                    <TableHead className="text-card-foreground font-semibold dark:text-gray-100">Status Pagamento</TableHead>
+                    <TableHead className="text-card-foreground font-semibold dark:text-gray-100">Fotos</TableHead>
+                    <TableHead className="text-right text-card-foreground font-semibold dark:text-gray-100">Ações</TableHead>
                   </TableRow>
-                ) : (
-                  filteredClients.map((client) => {
-                    const paymentStatus = getClientPaymentStatus(client);
-                    const lastSession = client.sessions?.[0];
-                    const lastPayment = client.payments?.[0] || lastSession?.payment;
-                    const isHighlighted = paymentStatus === 'overdue' || paymentStatus === 'pending';
-                    
-                    return (
-                      <TableRow 
-                        key={client.id} 
-                        className={`cursor-pointer hover:bg-muted/50 border-b border-border ${
-                          isHighlighted ? 'bg-red-50 dark:bg-red-950/20' : ''
-                        }`}
-                      >
-                        <TableCell>
-                          <div className="flex items-center gap-3">
-                            <UserCircle className="h-8 w-8 text-muted-foreground flex-shrink-0" />
-                            <div className="flex items-center gap-2">
-                              {getPaymentStatusIcon(paymentStatus)}
-                              <div>
-                                <div className="font-medium text-foreground">
-                                  {client.firstName} {client.lastName}
-                                </div>
-                                <div className="text-sm text-muted-foreground">
-                                  {client.email}
+                </TableHeader>
+                <TableBody>
+                  {filteredClients.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground dark:text-gray-400">
+                        {loading ? 'Carregando...' : 'Nenhum cliente encontrado'}
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredClients.map((client) => {
+                      const paymentStatus = getClientPaymentStatus(client);
+                      const lastSession = client.sessions?.[0];
+                      const lastPayment = client.payments?.[0] || lastSession?.payment;
+                      const isHighlighted = paymentStatus === 'overdue' || paymentStatus === 'pending';
+                      
+                      return (
+                        <TableRow 
+                          key={client.id} 
+                          className={`cursor-pointer hover:bg-muted/50 border-b border-border dark:border-gray-600 dark:hover:bg-gray-700 ${
+                            isHighlighted ? 'bg-red-50 dark:bg-red-950/20' : ''
+                          }`}
+                        >
+                          <TableCell>
+                            <div className="flex items-center gap-3">
+                              <UserCircle className="h-8 w-8 text-muted-foreground dark:text-gray-400 flex-shrink-0" />
+                              <div className="flex items-center gap-2">
+                                {getPaymentStatusIcon(paymentStatus)}
+                                <div>
+                                  <div className="font-medium text-foreground dark:text-gray-100">
+                                    {client.firstName} {client.lastName}
+                                  </div>
+                                  <div className="text-sm text-muted-foreground dark:text-gray-400">
+                                    {client.email}
+                                  </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-foreground">
-                          {lastSession?.serviceType ? (
-                            <span className="capitalize">{lastSession.serviceType}</span>
-                          ) : (
-                            <span className="text-muted-foreground italic">Nenhum serviço</span>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-foreground font-medium">
-                          {lastPayment?.amount ? (
-                            `R$ ${lastPayment.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`
-                          ) : (
-                            <span className="text-muted-foreground">-</span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {lastPayment?.status ? (
-                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getPaymentStatusColor(lastPayment.status as PaymentStatus)}`}>
-                              {getPaymentStatusLabel(lastPayment.status as PaymentStatus)}
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400 border">
-                              Sem pagamento
-                            </span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {lastSession?.photoDeliveryStatus ? (
-                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getPhotoDeliveryStatusColor(lastSession.photoDeliveryStatus as PhotoDeliveryStatus)}`}>
-                              {getPhotoDeliveryStatusLabel(lastSession.photoDeliveryStatus as PhotoDeliveryStatus)}
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400 border">
-                              Sem fotos
-                            </span>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex gap-2 justify-end">
-                            <Link href={`/clientes/${client.id}/editar`}>
-                            <Button size="sm" variant="outline" className="bg-background text-foreground border-border hover:bg-accent hover:text-accent-foreground dark:bg-background dark:text-foreground dark:border-border dark:hover:bg-accent dark:hover:text-accent-foreground">
-                              <Edit className="h-3 w-3 mr-1" />
-                              Editar
-                            </Button>
-                            </Link>
-                            <Link href={`/clientes/${client.id}`}>
-                              <Button variant="ghost" size="sm" className="text-foreground hover:bg-accent hover:text-accent-foreground dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground">
-                                Ver detalhes
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">
+                              {lastSession ? (
+                                <>
+                                  <div className="font-medium text-foreground dark:text-gray-100">
+                                    {formatDate(lastSession.date)}
+                                  </div>
+                                  <div className="text-muted-foreground dark:text-gray-400">
+                                    {lastSession.serviceType}
+                                  </div>
+                                </>
+                              ) : (
+                                <span className="text-muted-foreground dark:text-gray-400">Nenhum serviço</span>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            {lastPayment ? (
+                              <div className="text-sm">
+                                <div className="font-medium text-foreground dark:text-gray-100">
+                                  R$ {lastPayment.amount.toFixed(2)}
+                                </div>
+                                <div className="text-muted-foreground dark:text-gray-400">
+                                  {lastPayment.method}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground dark:text-gray-400">Sem pagamento</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {lastPayment ? (
+                              <div className="flex items-center gap-2">
+                                {getPaymentStatusIcon(paymentStatus)}
+                                <span className="text-sm dark:text-gray-100">
+                                  {getPaymentStatusLabel(lastPayment.status as PaymentStatus)}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground dark:text-gray-400">Sem pagamento</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {lastSession ? (
+                              <div className="flex items-center gap-2">
+                                <div className={`w-2 h-2 rounded-full ${
+                                  lastSession.photoDeliveryStatus === 'DELIVERED' 
+                                    ? 'bg-green-500' 
+                                    : lastSession.photoDeliveryStatus === 'PENDING'
+                                    ? 'bg-yellow-500'
+                                    : 'bg-red-500'
+                                }`} />
+                                <span className="text-sm dark:text-gray-100">
+                                  {getPhotoDeliveryStatusLabel(lastSession.photoDeliveryStatus as PhotoDeliveryStatus)}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground dark:text-gray-400">N/A</span>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              <Link href={`/clientes/${client.id}`}>
+                                <Button variant="ghost" size="sm" className="dark:text-gray-100 dark:hover:bg-gray-600">
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                              </Link>
+                              <Button 
+                                variant="ghost" 
+                                size="sm"
+                                onClick={() => handleDeleteClient(client.id)}
+                                className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                              >
+                                <Trash2 className="h-4 w-4" />
                               </Button>
-                            </Link>
-                            <Button size="sm" variant="destructive" onClick={() => handleDeleteClient(client.id)}>
-                              <Trash2 className="h-3 w-3 mr-1" />
-                              Excluir
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            </div>
           </div>
         </div>
-      </main>
-      <PageFooter />
-    </div>
-  )
-}
+      </SystemHeader>
+    </>
+  );
+};
 
 export default ClientesPage; 

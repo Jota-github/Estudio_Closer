@@ -1,3 +1,4 @@
+import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
 import { ServiceType } from "../types";
 import { getServiceTypeLabel, formatCurrency } from "../utils/helpers";
@@ -13,7 +14,7 @@ interface ServiceDonutChartProps {
 
 export const ServiceTypeDonutChart: React.FC<ServiceDonutChartProps> = ({ data }) => {
   return (
-    <ResponsiveContainer width="100%" height={300}>
+    <ResponsiveContainer width="100%" height={600}>
       <PieChart>
         <Pie
           data={data}
@@ -21,12 +22,12 @@ export const ServiceTypeDonutChart: React.FC<ServiceDonutChartProps> = ({ data }
           nameKey="serviceType"
           cx="50%"
           cy="50%"
-          innerRadius={60}
-          outerRadius={100}
+          innerRadius={120}
+          outerRadius={220}
           paddingAngle={3}
-          label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`}
+          label={({ name, percent }: { name: string; percent: number }) => `${(percent * 100).toFixed(0)}%`}
         >
-          {data.map((entry, index) => (
+          {data.map((entry: any, index: number) => (
             <Cell key={`cell-${index}`} fill={entry.color} />
           ))}
         </Pie>

@@ -1,48 +1,57 @@
 import React, { useState, useEffect } from 'react';
-import { Button } from "../components/ui/button"
+import Head from 'next/head';
 import { ScrollHeader } from "../components/scroll-header"
-import Link from 'next/link'
-import { Users, DollarSign, Camera, CheckCircle, AlertCircle, TrendingUp, Calendar, Clock, FileText } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card"
-import { ApiService } from "../services/api"
-import { DashboardStats } from "../services/interfaces"
+import { Button } from "../components/ui/button"
 import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert"
+import { TrendingUp, DollarSign, Camera, Users, CheckCircle, Calendar, FileText } from "lucide-react"
+import { formatCurrency } from "../utils/helpers"
+import { ApiService } from "../services/api"
 import { StatsCard } from "../components/StatsCard"
 import { LoadingSpinner } from "../components/LoadingSpinner"
 import { PageFooter } from "../components/PageFooter"
+import { QuickActionsList } from "../components/QuickActionsList"
+import { SystemHeader } from "../components/SystemHeader"
 
 const Home: React.FC = () => {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    fetchStats();
+  }, []);
+
     const fetchStats = async () => {
       try {
         setLoading(true);
-        setError(null);
         const dashboardStats = await ApiService.getDashboardStats();
         setStats(dashboardStats);
-      } catch (error) {
-        console.error('Erro ao carregar estatísticas:', error);
-        setError('Não foi possível carregar as estatísticas. Por favor, tente novamente mais tarde.');
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Erro ao carregar estatísticas');
       } finally {
         setLoading(false);
       }
     };
 
-    fetchStats();
-  }, []);
-
   const formatCurrency = (value: number) => {
-    return value.toLocaleString('pt-BR', { 
+    return new Intl.NumberFormat('pt-BR', {
       style: 'currency', 
       currency: 'BRL' 
-    });
+    }).format(value);
   };
 
   if (loading) {
-    return <LoadingSpinner message="Carregando estatísticas..." />;
+    return (
+      <div className="flex min-h-screen flex-col bg-background">
+        <ScrollHeader />
+        <main className="flex-1 pt-16">
+          <div className="container px-4 md:px-6 py-8">
+            <LoadingSpinner message="Carregando estatísticas..." />
+          </div>
+        </main>
+      </div>
+    );
   }
 
   if (error && !stats) {
@@ -62,28 +71,13 @@ const Home: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <ScrollHeader />
-      <main className="flex-1">
-        {/* Header Section */}
-        <section className="bg-primary py-12">
-          <div className="container px-4 md:px-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4">
-                <img src="/images/logo-closer.png" alt="Estudio Closer" width={80} height={80} />
-                <div>
-                  <h1 className="text-3xl font-bold text-primary-foreground">Sistema de Gerenciamento</h1>
-                  <p className="text-primary-foreground/80">Estudio Closer - Controle de Clientes e Serviços</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Dashboard Cards */}
-        <section className="py-8">
-          <div className="container px-4 md:px-6">
-            {/* Main Stats */}
+    <>
+      <Head>
+        <title>Dashboard - Closer</title>
+        <meta name="description" content="Dashboard do sistema de gerenciamento do Estudio Closer" />
+      </Head>
+      <SystemHeader>
+        {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
               <StatsCard
                 title="Total de Clientes"
@@ -141,41 +135,42 @@ const Home: React.FC = () => {
               />
             </div>
 
-            {/* Quick Actions */}
+            {/* Quick Actions - Novo Design de Lista */}
             <div className="grid grid-cols-1 gap-6">
               <Card>
                 <CardHeader>
                   <CardTitle>Ações Rápidas</CardTitle>
                   <CardDescription>Acesse as funcionalidades principais do sistema</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <Link href="/servicos" className="block">
-                    <Button className="w-full justify-start" size="lg">
-                      <DollarSign className="mr-2 h-5 w-5" />
-                      Gerenciar Serviços e Recebimentos
-                    </Button>
-                  </Link>
-                  <Link href="/clientes" className="block">
-                    <Button className="w-full justify-start" size="lg" variant="outline">
-                      <Users className="mr-2 h-5 w-5" />
-                      Gerenciar Clientes
-                    </Button>
-                  </Link>
-                  <Link href="/relatorios" className="block">
-                    <Button className="w-full justify-start" size="lg" variant="outline">
-                      <FileText className="mr-2 h-5 w-5" />
-                      Visualizar Relatórios
-                    </Button>
-                  </Link>
+                <CardContent>
+                  <QuickActionsList 
+                    actions={[
+                      {
+                        href: "/servicos",
+                        icon: DollarSign,
+                        title: "Gerenciar Serviços e Recebimentos",
+                        description: "Controle de sessões, pagamentos e entregas",
+                        isPrimary: true
+                      },
+                      {
+                        href: "/clientes",
+                        icon: Users,
+                        title: "Gerenciar Clientes",
+                        description: "Cadastro e informações dos clientes"
+                      },
+                      {
+                        href: "/relatorios",
+                        icon: FileText,
+                        title: "Visualizar Relatórios",
+                    description: "Análises e estatísticas do negócio"
+                      }
+                    ]}
+                  />
                 </CardContent>
               </Card>
             </div>
-          </div>
-        </section>
-      </main>
-
-      <PageFooter />
-    </div>
+      </SystemHeader>
+    </>
   )
 }
 

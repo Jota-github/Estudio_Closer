@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import Head from 'next/head';
 import { Button } from "../components/ui/button"
 import { ScrollHeader } from "../components/scroll-header"
 import { Input } from "../components/ui/input"
@@ -12,6 +13,7 @@ import { getSessionStatusColor, getSessionStatusLabel, getPhotoDeliveryStatusCol
 import { ApiService } from "../services/api"
 import Link from 'next/link'
 import { PageFooter } from "../components/PageFooter"
+import { SystemHeader } from "../components/SystemHeader"
 
 interface SessionWithDetails extends Session {
   client?: {
@@ -262,7 +264,7 @@ const ServicosPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col bg-background">
+      <div className="flex min-h-screen flex-col bg-page-moderno">
         <ScrollHeader />
         <main className="flex-1">
           <div className="container py-6">
@@ -277,42 +279,48 @@ const ServicosPage: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <ScrollHeader />
-      <main className="flex-1">
-        <div className="container py-6">
-          {/* Alert de notificações */}
-          {showAlert && (
-            <div className="mb-4">
-              <Alert className={alertType === 'success' ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}>
-                <div className="flex items-center">
-                  {alertType === 'success' ? (
-                    <img src="/images/sucesso.gif" alt="Sucesso" className="w-6 h-6 mr-2" />
-                  ) : (
-                    <img src="/images/alerta.gif" alt="Alerta" className="w-6 h-6 mr-2" />
-                  )}
-                  <AlertDescription className={alertType === 'success' ? 'text-green-800' : 'text-red-800'}>
-                    {alertMessage}
-                  </AlertDescription>
-                </div>
-              </Alert>
-            </div>
-          )}
+    <>
+      <Head>
+        <title>Gerenciar Serviços - Closer</title>
+        <meta name="description" content="Gerencie sessões fotográficas, pagamentos e entregas do Estudio Closer" />
+      </Head>
+      <SystemHeader title="Sessões & Pagamentos" subtitle="Gerencie suas sessões fotográficas e controle financeiro" showLogo={false}>
+        <div className="painel-conteudo-moderno dark:painel-conteudo-moderno">
+          <div className="container-painel">
+            {/* Alert de notificações */}
+            {showAlert && (
+              <div className="mb-4">
+                <Alert className={alertType === 'success' ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}>
+                  <div className="flex items-center">
+                    {alertType === 'success' ? (
+                      <img src="/images/sucesso.gif" alt="Sucesso" className="w-6 h-6 mr-2" />
+                    ) : (
+                      <img src="/images/alerta.gif" alt="Alerta" className="w-6 h-6 mr-2" />
+                    )}
+                    <AlertDescription className={alertType === 'success' ? 'text-green-800' : 'text-red-800'}>
+                      {alertMessage}
+                    </AlertDescription>
+                  </div>
+                </Alert>
+              </div>
+            )}
 
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">Sessões & Pagamentos</h1>
-              <p className="text-muted-foreground mt-1">Gerencie suas sessões fotográficas e controle financeiro</p>
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-2">
+                <Link href="/servicos/adicionar">
+                  <Button>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Nova Sessão
+                  </Button>
+                </Link>
+                <Link href="/clientes/registrar-pagamento">
+                  <Button variant="outline">
+                    <CreditCard className="h-4 w-4 mr-2" />
+                    Registrar Pagamento
+                  </Button>
+                </Link>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Link href="/servicos/adicionar">
-                <Button>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nova Sessão
-                </Button>
-              </Link>
-            </div>
-          </div>
 
           {/* Cards de Indicadores */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-4 mb-6">
@@ -626,10 +634,10 @@ const ServicosPage: React.FC = () => {
               </TableBody>
             </Table>
           </div>
+          </div>
         </div>
-      </main>
-      <PageFooter />
-    </div>
+      </SystemHeader>
+    </>
   )
 }
 

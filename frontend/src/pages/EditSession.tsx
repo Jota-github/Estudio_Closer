@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import { ApiService } from '../services/api';
 import { Session, SessionStatus, PhotoDeliveryStatus, ServiceType } from '../types';
+import { getServiceTypeLabel } from '../utils/helpers';
 
 const EditSessionPage: React.FC = () => {
   const router = useRouter();
@@ -143,21 +145,28 @@ const EditSessionPage: React.FC = () => {
   }
 
   return (
+    <>
+      <Head>
+        <title>Editar Sessão - Closer</title>
+        <meta name="description" content="Edite os detalhes da sessão fotográfica" />
+      </Head>
     <div className="flex min-h-screen flex-col bg-background">
       <ScrollHeader />
       <main className="flex-1">
         <div className="container py-6">
           {/* Header */}
-          <div className="flex items-center mb-6">
-            <Button variant="ghost" size="sm" className="mr-2" onClick={() => router.push(`/servicos/${id}`)}>
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center">
+                <Button variant="ghost" size="sm" className="mr-2" onClick={handleCancel}>
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Voltar
+                  Cancelar
             </Button>
             <div>
               <h1 className="text-3xl font-bold text-foreground">Editar Sessão</h1>
               <p className="text-muted-foreground mt-1">
-                Modifique as informações da sessão
+                    {session ? getServiceTypeLabel(session.serviceType) : 'Carregando...'}
               </p>
+                </div>
             </div>
           </div>
 
@@ -248,6 +257,7 @@ const EditSessionPage: React.FC = () => {
       </main>
       <PageFooter />
     </div>
+    </>
   );
 };
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Head from 'next/head';
 import { Button } from "../components/ui/button";
 import { ScrollHeader } from "../components/scroll-header";
 import Link from "next/link";
@@ -256,6 +257,10 @@ const RegistrarPagamento: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <Head>
+        <title>Registrar Pagamento - Estudio Closer</title>
+        <meta name="description" content="Registre um novo pagamento para um cliente do Estudio Closer." />
+      </Head>
       <header className="sticky top-0 z-50 w-full border-b bg-background">
         <div className="container flex h-16 items-center">
           <ScrollHeader />

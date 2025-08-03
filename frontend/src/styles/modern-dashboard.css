@@ -1,0 +1,418 @@
+/* Modern Dashboard Styles - Design Limpo e Profissional */
+
+/* Importar fontes modernas do Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+
+/* Aplicar Inter como fonte padrão */
+body {
+  font-family: 'Inter', sans-serif !important;
+}
+
+/* Fundo cinza claro global para todas as páginas */
+.bg-page-moderno {
+  background-color: #F8F9FA !important; /* Mesmo tom do header */
+  min-height: 100vh;
+}
+
+/* MODO ESCURO - Fundo escuro para todas as páginas */
+.dark .bg-page-moderno {
+  background-color: #0F172A !important; /* Azul escuro muito escuro */
+  min-height: 100vh;
+}
+
+/* 1. Header Moderno - Branco Limpo com Toque de Cor */
+.modern-header {
+  background: #F8F9FA !important; /* Cinza bem claro, mais neutro */
+  border-bottom: 2px solid #E2E8F0; /* Borda sutil */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* MODO ESCURO - Header escuro */
+.dark .modern-header {
+  background: #1E293B !important; /* Azul escuro */
+  border-bottom: 2px solid #334155; /* Borda mais escura */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* 2. Cards Modernos - Sem Bordas, Com Sombras e Profundidade */
+.modern-card {
+  background-color: #FFFFFF;
+  border-radius: 12px; /* Bordas mais arredondadas */
+  border: none; /* Remove a borda original */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* Sombra suave e difusa */
+  padding: 28px; /* Mais espaçamento interno */
+  transition: all 0.2s ease-in-out; /* Efeito suave ao passar o mouse */
+  position: relative;
+}
+
+/* MODO ESCURO - Cards escuros */
+.dark .modern-card {
+  background-color: #1E293B !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  border: 1px solid #334155;
+}
+
+.modern-card:hover {
+  transform: translateY(-3px); /* Leve elevação no hover */
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1); /* Sombra mais forte */
+}
+
+.dark .modern-card:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* Borda de destaque opcional no topo */
+.modern-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #FFC107 0%, #FFD76B 100%);
+  border-radius: 12px 12px 0 0;
+}
+
+/* 3. Painel de Conteúdo Unificado - Para páginas como Clientes */
+.painel-conteudo-moderno {
+  background-color: #FFFFFF;
+  border-radius: 16px; /* Bordas mais arredondadas para painéis grandes */
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* Sombra suave */
+  padding: 32px; /* Mais espaçamento para painéis grandes */
+  margin: 24px 0;
+  transition: all 0.2s ease-in-out;
+}
+
+/* MODO ESCURO - Painel escuro */
+.dark .painel-conteudo-moderno {
+  background-color: #1E293B !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  border: 1px solid #334155;
+}
+
+/* Container para organizar o conteúdo dentro do painel */
+.container-painel {
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* 3. Tipografia Moderna - Hierarquia Clara com Poppins e Inter */
+
+/* Valor Principal do Card (Ex: "R$ 13.900,00", "19") - Máximo Destaque */
+.valor-principal-card {
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 2.25rem !important; /* 36px - maior para mais impacto */
+  font-weight: 700 !important; /* Bold */
+  color: #1A202C !important; /* Preto suave para legibilidade */
+  line-height: 1.1;
+  margin: 12px 0 6px 0;
+  letter-spacing: -0.5px; /* Aproximar letras para números */
+}
+
+/* MODO ESCURO - Valor principal claro */
+.dark .valor-principal-card {
+  color: #F1F5F9 !important;
+}
+
+/* Título do Card (Ex: "Receita Total", "Fotos Entregues") - Poppins Medium */
+.titulo-card {
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 0.875rem !important; /* 14px */
+  font-weight: 500 !important; /* Medium */
+  color: #4A5568 !important; /* Cinza escuro para profundidade */
+  margin-bottom: 6px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* MODO ESCURO - Título claro */
+.dark .titulo-card {
+  color: #CBD5E1 !important;
+}
+
+/* Texto de Suporte (Ex: "Total recebido", "0 pendentes") - Inter Regular */
+.texto-suporte-card {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.75rem !important; /* 12px */
+  font-weight: 400 !important; /* Regular */
+  color: #6c757d !important; /* Cinza médio como sugerido */
+  line-height: 1.4;
+  margin-top: 6px;
+}
+
+/* MODO ESCURO - Texto de suporte claro */
+.dark .texto-suporte-card {
+  color: #94A3B8 !important;
+}
+
+/* Título Principal da Página */
+.titulo-principal-pagina {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 1.5rem !important; /* 24px */
+  font-weight: 600 !important; /* Semi-bold */
+  color: #1A202C !important;
+}
+
+/* MODO ESCURO - Título principal claro */
+.dark .titulo-principal-pagina {
+  color: #F1F5F9 !important;
+}
+
+/* 4. Layout Interno dos Cards - Estrutura Organizada */
+
+/* Container do cabeçalho do card (título + ícone) */
+.card-header-layout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+/* Ícones dos Cards - Posicionados à direita, estilo sutil */
+.icone-card {
+  color: #718096 !important; /* Cinza médio, consistente */
+  opacity: 0.7;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* MODO ESCURO - Ícones mais claros */
+.dark .icone-card {
+  color: #94A3B8 !important;
+}
+
+/* Container do conteúdo principal */
+.card-content-layout {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Espaçamento entre seções do card */
+.card-section-spacing {
+  margin-bottom: 8px;
+}
+
+/* 5. Elementos Específicos do Header */
+
+/* Título do sistema no header */
+.header-title {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 1.5rem !important; /* 24px */
+  font-weight: 600 !important; /* Semi-bold */
+  color: #1A202C !important;
+}
+
+/* MODO ESCURO - Título do header claro */
+.dark .header-title {
+  color: #F1F5F9 !important;
+}
+
+/* Subtítulo do header */
+.header-subtitle {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.875rem !important; /* 14px */
+  font-weight: 400 !important;
+  color: #718096 !important;
+}
+
+/* MODO ESCURO - Subtítulo claro */
+.dark .header-subtitle {
+  color: #94A3B8 !important;
+}
+
+/* Link ativo na navegação */
+.nav-link-active {
+  color: #FFC107 !important;
+  font-weight: 500 !important;
+}
+
+/* Borda amarela para item ativo */
+.nav-link-active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #FFC107;
+}
+
+       /* 4. Botões com Cor da Marca - Hierarquia Visual Clara */
+
+       /* Botão Primário - Máximo Destaque (Preenchido) */
+       .botao-primario-moderno {
+         background: #FFC107 !important; /* Amarelo sólido da marca */
+         border: 2px solid #FFC107 !important;
+         color: #1A202C !important; /* Texto escuro para contraste */
+         font-weight: 700 !important; /* Bold para mais destaque */
+         font-family: 'Poppins', sans-serif !important;
+         font-size: 16px !important;
+         transition: all 0.3s ease-in-out;
+         box-shadow: 0 4px 12px rgba(255, 193, 7, 0.25);
+         border-radius: 10px;
+         padding: 16px 24px !important;
+         position: relative;
+         overflow: hidden;
+       }
+
+       .botao-primario-moderno:hover {
+         background: #FCA903 !important; /* Amarelo um pouco mais escuro */
+         border-color: #FCA903 !important;
+         transform: translateY(-3px);
+         box-shadow: 0 6px 20px rgba(255, 193, 7, 0.35);
+       }
+
+       .botao-primario-moderno:active {
+         transform: translateY(-1px);
+         box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+       }
+
+       /* Botões Secundários - Contraste Sofisticado (Cinza Premium) */
+       .botao-secundario-moderno {
+         background: #4A5568 !important; /* Cinza-chumbo sofisticado */
+         border: 1px solid #2D3748 !important; /* Borda cinza mais escura */
+         color: #FFFFFF !important; /* Texto branco para excelente legibilidade */
+         font-weight: 600 !important;
+         font-family: 'Inter', sans-serif !important;
+         font-size: 15px !important;
+         transition: all 0.3s ease-in-out;
+         border-radius: 10px;
+         padding: 14px 22px !important;
+         position: relative;
+         overflow: hidden;
+       }
+
+       .botao-secundario-moderno:hover {
+         background: #2D3748 !important; /* Cinza mais escuro no hover */
+         border-color: #1A202C !important;
+         color: #FFFFFF !important; /* Mantém texto branco */
+         transform: translateY(-2px);
+         box-shadow: 0 4px 12px rgba(45, 55, 72, 0.25);
+       }
+
+       .botao-secundario-moderno:active {
+         transform: translateY(-1px);
+         box-shadow: 0 2px 8px rgba(45, 55, 72, 0.3);
+       }
+
+       /* Efeito de brilho sutil nos botões */
+       .botao-primario-moderno::before {
+         content: '';
+         position: absolute;
+         top: 0;
+         left: -100%;
+         width: 100%;
+         height: 100%;
+         background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+         transition: left 0.5s;
+       }
+
+       .botao-primario-moderno:hover::before {
+         left: 100%;
+       }
+
+       /* Efeito de brilho mais sutil para botões secundários */
+       .botao-secundario-moderno::before {
+         content: '';
+         position: absolute;
+         top: 0;
+         left: -100%;
+         width: 100%;
+         height: 100%;
+         background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+         transition: left 0.5s;
+       }
+
+       .botao-secundario-moderno:hover::before {
+         left: 100%;
+       }
+
+/* 9. Melhorias Gerais */
+.container-moderno {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* 10. Grid Cards com Espaçamento Otimizado */
+.grid-cards-moderno {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+/* 11. Animações Suaves */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+/* 12. Cards de Ações Rápidas */
+.card-acao-rapida {
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 193, 7, 0.1);
+}
+
+/* MODO ESCURO - Cards de ação rápida escuros */
+.dark .card-acao-rapida {
+  background: #1E293B !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  border: 1px solid #334155;
+}
+
+.card-acao-rapida:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  border-color: rgba(255, 193, 7, 0.3);
+}
+
+.dark .card-acao-rapida:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* 13. Responsividade Melhorada */
+@media (max-width: 768px) {
+  .valor-principal-card {
+    font-size: 1.875rem !important; /* ~30px */
+  }
+  
+  .grid-cards-moderno {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+/* 14. Estados de Foco para Acessibilidade */
+.botao-primario-moderno:focus,
+.botao-secundario-moderno:focus {
+  outline: 2px solid #FFC107;
+  outline-offset: 2px;
+}
+
+/* 15. Indicadores de Status Coloridos */
+.status-positivo {
+  color: #48BB78 !important;
+}
+
+.status-atencao {
+  color: #ED8936 !important;
+}
+
+.status-critico {
+  color: #F56565 !important;
+} 

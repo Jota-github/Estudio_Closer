@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import Head from 'next/head';
 import { Button } from "@/components/ui/button";
 import { ScrollHeader } from "@/components/scroll-header";
 import { Input } from "@/components/ui/input";
@@ -143,6 +144,10 @@ const AdicionarServicoPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <Head>
+        <title>Adicionar Serviço - Closer</title>
+        <meta name="description" content="Registre uma nova sessão fotográfica no sistema do Estudio Closer" />
+      </Head>
       <ScrollHeader />
       <main className="flex-1">
         <div className="container py-6">

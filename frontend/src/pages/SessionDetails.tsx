@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -158,6 +159,11 @@ const SessionDetailsPage: React.FC = () => {
   }
 
   return (
+    <>
+      <Head>
+        <title>Detalhes da Sessão - Closer</title>
+        <meta name="description" content="Visualize detalhes completos da sessão fotográfica" />
+      </Head>
     <div className="flex min-h-screen flex-col bg-background">
       <ScrollHeader />
       <main className="flex-1">
@@ -413,6 +419,7 @@ const SessionDetailsPage: React.FC = () => {
       </main>
       <PageFooter />
     </div>
+    </>
   );
 };
 
