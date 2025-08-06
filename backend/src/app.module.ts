@@ -8,6 +8,9 @@ import { SessionModule } from './modules/session/session.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { InvoiceModule } from './modules/invoice/invoice.module';
 import { ReportModule } from './modules/report/report.module';
+import { NotificationModule } from './modules/notification/notification.module';
+import { EmailModule } from './modules/email/email.module';
+import { AutomationModule } from './modules/automation/automation.module';
 import { PrismaModule } from './repositories/PrismaModule';
 
 @Module({
@@ -20,6 +23,9 @@ import { PrismaModule } from './repositories/PrismaModule';
     DashboardModule,
     InvoiceModule,
     ReportModule,
+    NotificationModule,
+    EmailModule,
+    AutomationModule,
   ],
   controllers: [AppController],
   providers: [AppService],

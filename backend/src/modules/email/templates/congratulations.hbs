@@ -1,0 +1,235 @@
+<html lang='pt-BR'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <title>Parabéns! Data Especial</title>
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #9b59b6;
+      }
+      .logo {
+        max-width: 150px;
+        height: auto;
+        margin-bottom: 15px;
+      }
+      h1 {
+        color: #9b59b6;
+        margin: 0;
+        font-size: 28px;
+      }
+      .celebration-box {
+        background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        margin: 25px 0;
+        position: relative;
+        overflow: hidden;
+      }
+      .celebration-box::before {
+        content: '🎉';
+        position: absolute;
+        top: -10px;
+        left: -10px;
+        font-size: 40px;
+        animation: bounce 2s infinite;
+      }
+      .celebration-box::after {
+        content: '🎊';
+        position: absolute;
+        bottom: -10px;
+        right: -10px;
+        font-size: 40px;
+        animation: bounce 2s infinite 1s;
+      }
+      @keyframes bounce {
+        0%,
+        20%,
+        60%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-20px);
+        }
+        80% {
+          transform: translateY(-10px);
+        }
+      }
+      .special-offer {
+        background: #fff8e1;
+        border: 3px dashed #ffc107;
+        padding: 25px;
+        border-radius: 12px;
+        margin: 25px 0;
+        text-align: center;
+      }
+      .coupon-code {
+        background: #e74c3c;
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        font-size: 24px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        display: inline-block;
+        margin: 15px 0;
+        border: 3px solid #c0392b;
+      }
+      .footer {
+        text-align: center;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+        color: #666;
+        font-size: 14px;
+      }
+      .button {
+        display: inline-block;
+        background: linear-gradient(45deg, #e74c3c, #f39c12);
+        color: white;
+        padding: 15px 30px;
+        text-decoration: none;
+        border-radius: 25px;
+        margin: 15px 10px;
+        font-weight: bold;
+        font-size: 16px;
+        box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        transition: transform 0.3s ease;
+      }
+      .button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+      }
+      .memories-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin: 20px 0;
+      }
+      .memory-card {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        border: 2px solid #e9ecef;
+      }
+    </style>
+  </head>
+  <body>
+    <div class='container'>
+      <div class='header'>
+        {{#if studioLogo}}
+          <img src='{{studioLogo}}' alt='{{studioName}}' class='logo' />
+        {{/if}}
+        <h1>🎉 PARABÉNS! 🎉</h1>
+      </div>
+
+      <div class='content'>
+        <p>Querido(a) <strong>{{clientName}}</strong>,</p>
+
+        <div class='celebration-box'>
+          <h2 style='margin: 10px 0; color: white; font-size: 32px;'>
+            {{#if anniversaryDate}}
+              💕 FELIZ ANIVERSÁRIO DE CASAMENTO! 💕
+            {{else}}
+              🎂 FELIZ ANIVERSÁRIO! 🎂
+            {{/if}}
+          </h2>
+          <p style='margin: 0; font-size: 18px;'>Que este dia seja repleto de
+            alegria e momentos especiais!</p>
+        </div>
+
+        {{#if anniversaryDate}}
+          <p>Hoje marca mais um ano de amor e cumplicidade! Lembrar de vocês
+            durante nossa sessão de fotos nos enche de alegria. O amor de vocês
+            é verdadeiramente inspirador! 💖</p>
+
+          <div class='memories-grid'>
+            <div class='memory-card'>
+              <h4>📸 Suas Fotos</h4>
+              <p>Momentos únicos capturados com carinho</p>
+            </div>
+            <div class='memory-card'>
+              <h4>💝 Memórias</h4>
+              <p>Cada clique uma lembrança eterna</p>
+            </div>
+          </div>
+        {{else}}
+          <p>Mais um ano de vida, mais um ano de experiências e memórias
+            incríveis! Esperamos ter feito parte de algumas dessas memórias
+            especiais através das nossas sessões de fotos! 🎈</p>
+        {{/if}}
+
+        <div class='special-offer'>
+          <h3>🎁 PRESENTE ESPECIAL PARA VOCÊ!</h3>
+          <p>Como forma de comemorar esta data tão especial, preparamos um
+            desconto exclusivo:</p>
+
+          <div class='coupon-code'>
+            {{couponCode}}
+          </div>
+
+          <p><strong>{{discountAmount}}% OFF</strong>
+            em qualquer sessão de fotos!</p>
+          <p><small>Válido até: <strong>{{validUntil}}</strong></small></p>
+        </div>
+
+        {{#if customMessage}}
+          <div
+            style='background: #e8f5e8; border-left: 4px solid #27ae60; padding: 20px; margin: 20px 0; border-radius: 0 8px 8px 0;'
+          >
+            <h3>💌 Mensagem Especial</h3>
+            <p
+              style='font-style: italic; font-size: 16px;'
+            >{{customMessage}}</p>
+          </div>
+        {{/if}}
+
+        <p>Que tal imortalizar este momento especial com uma nova sessão de
+          fotos? Estamos aqui para capturar cada sorriso, cada olhar e cada
+          momento de felicidade!</p>
+
+        <div style='text-align: center;'>
+          <a
+            href='whatsapp://send?phone=5511999999999&text=Oi! Vi o cupom de aniversário e gostaria de agendar uma sessão!'
+            class='button'
+          >
+            📱 Agendar Sessão
+          </a>
+          <a
+            href='whatsapp://send?phone=5511999999999&text=Obrigado(a) pela lembrança do meu aniversário! ❤️'
+            class='button'
+          >
+            💬 Agradecer
+          </a>
+        </div>
+      </div>
+
+      <div class='footer'>
+        <p><strong>{{studioName}}</strong></p>
+        <p>Criando memórias inesquecíveis através da fotografia ❤️</p>
+        <p><em>Desejamos muito amor, saúde e felicidade! 🌟</em></p>
+      </div>
+    </div>
+  </body>
+</html>

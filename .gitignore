@@ -119,3 +119,202 @@ Desktop.ini
 # Logs
 *.log
 logs/
+
+# Email templates compiled
+**/templates/*.js
+**/templates/*.js.map
+
+# Environment files with sensitive data
+.env*
+!.env.example
+backend/.env*
+!backend/env.example
+frontend/.env*
+!frontend/.env.example
+
+# Email service temporary files
+email-queue/
+email-logs/
+*.eml
+
+# SMTP credentials and configs
+smtp-config.json
+mail-config.json
+
+# Automation service logs
+automation-logs/
+cron-logs/
+
+# Generated Prisma client
+**/node_modules/.prisma/
+**/prisma/generated/
+
+# Test coverage and reports
+coverage/
+*.lcov
+test-results/
+playwright-report/
+test-results-*/
+
+# VS Code workspace settings (keep some, ignore others)
+.vscode/settings.json.local
+.vscode/launch.json.local
+.vscode/*.log
+
+# Node.js debugging
+inspector-*.log
+.node_repl_history
+
+# PM2 (if used for process management)
+ecosystem.config.js
+pm2.config.js
+.pm2/
+
+# SSL certificates and keys
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+ssl/
+certificates/
+
+# Backup files
+*.backup
+*.bak
+*.old
+backup/
+backups/
+
+# IDE specific files
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS specific
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+# Windows specific
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Docker volumes and data
+docker-data/
+postgres-data/
+mysql-data/
+redis-data/
+
+# Upload directories
+uploads/
+public/uploads/
+temp-uploads/
+
+# Generated documentation
+docs/generated/
+api-docs/
+
+# Performance and monitoring
+*.cpuprofile
+*.heapprofile
+*.heapsnapshot
+
+# Sentry and error tracking
+.sentryclirc
+sentry.properties
+
+# Projeto Closer - Arquivos específicos
+# Dados sensíveis do estúdio
+studio-config.json
+client-data-export/
+session-photos/
+photo-delivery/
+
+# Templates de e-mail compilados
+backend/src/modules/email/templates/*.compiled.hbs
+backend/src/modules/email/templates/dist/
+
+# Arquivos de configuração local do estúdio
+studio.local.json
+photographer-settings.json
+
+# Logs específicos do Closer
+closer-*.log
+session-*.log
+email-*.log
+automation-*.log
+
+# Dados de teste
+test-data/
+sample-photos/
+mock-sessions/
+
+# Relatórios gerados
+reports/generated/
+metrics-export/
+dashboard-cache/
+
+# Configurações de produção
+production.env
+prod.env
+staging.env
+
+# Bruno API collections com dados sensíveis
+Closer/*.local.bru
+Closer/environments/
+
+# Cache do Next.js específico
+frontend/.next/cache/
+frontend/.next/static/chunks/
+
+# Build específico do backend
+backend/dist/
+backend/build/
+
+# Arquivos de migração temporários
+backend/prisma/migrations/draft/
+backend/prisma/migrations/tmp/
+
+# Arquivos específicos do sistema de e-mail
+**/email-templates/*.compiled.js
+**/email-templates/*.compiled.js.map
+email-queue.json
+email-stats.json
+
+# Cache específico do TypeScript
+**/*.tsbuildinfo
+**/tsconfig.tsbuildinfo
+
+# Build outputs específicos
+backend/dist/**/*
+frontend/.next/**/*
+frontend/out/**/*
+**/build/**/*
+**/dist/**/*
+
+# Node.js específico
+**/.node-version
+**/node_modules/**/*
+
+# Logs específicos do sistema
+email-service.log
+automation-service.log
+session-*.log
+client-*.log
+
+# Dados temporários do sistema
+temp-uploads/
+processing-queue/
+session-cache/
+client-photos-temp/
+
+# Configurações locais de desenvolvimento
+*.local.json
+dev-config.json
+local-settings.json

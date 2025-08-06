@@ -1,1 +1,0 @@
-{"statusCode":404,"timestamp":"2025-07-26T14:47:35.870Z","path":"/reports/test-pdf","method":"GET","message":"Cannot GET /reports/test-pdf","error":{"message":"Cannot GET /reports/test-pdf","error":"Not Found","statusCode":404}}

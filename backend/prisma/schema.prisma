@@ -29,6 +29,10 @@ model Client {
   updatedAt DateTime   @updatedAt
   sessions  Session[]
   payments  Payment[]
+  notifications Notification[]
+  feedbacks Feedback[]
+  messages Message[]
+  importantDates ImportantDate[]
 }
 
 model Session {
@@ -39,6 +43,8 @@ model Session {
   clientId            String
   client              Client    @relation(fields: [clientId], references: [id])
   payments            Payment[]
+  notifications       Notification[]
+  feedbacks          Feedback[]
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
@@ -61,4 +67,119 @@ model Payment {
 
   @@index([clientId])
   @@index([sessionId])
+}
+
+// Sistema de Notificações
+model Notification {
+  id          String   @id @default(uuid())
+  type        String   // EMAIL, WHATSAPP, SMS
+  status      String   // PENDING, SENT, FAILED
+  subject     String?
+  content     String
+  templateId  String?
+  template    EmailTemplate? @relation(fields: [templateId], references: [id])
+  clientId    String
+  client      Client   @relation("NotificationClient", fields: [clientId], references: [id])
+  sessionId   String?
+  session     Session? @relation(fields: [sessionId], references: [id])
+  scheduledAt DateTime?
+  sentAt      DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([clientId])
+  @@index([sessionId])
+  @@index([templateId])
+}
+
+// Templates de Email
+model EmailTemplate {
+  id          String   @id @default(uuid())
+  name        String
+  subject     String
+  content     String
+  variables   Json?    // Template variables
+  type        String   // PRE_SESSION, POST_SESSION, REMINDER, CONGRATULATIONS
+  isActive    Boolean  @default(true)
+  notifications Notification[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Sistema de Feedback
+model Feedback {
+  id          String   @id @default(uuid())
+  rating      Int      // 1-5 stars
+  comment     String?
+  type        String   // SESSION_FEEDBACK, GENERAL_FEEDBACK
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id])
+  sessionId   String?
+  session     Session? @relation(fields: [sessionId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([clientId])
+  @@index([sessionId])
+}
+
+// Sistema de Mensagens (Chat interno)
+model Message {
+  id        String   @id @default(uuid())
+  content   String
+  type      String   // TEXT, IMAGE, FILE
+  senderId  String   // Client ID
+  client    Client   @relation(fields: [senderId], references: [id])
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([senderId])
+}
+
+// Datas Importantes dos Clientes
+model ImportantDate {
+  id          String   @id @default(uuid())
+  title       String   // "Aniversário", "Casamento", etc.
+  date        DateTime
+  type        String   // BIRTHDAY, WEDDING, ANNIVERSARY, OTHER
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id])
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([clientId])
+  @@index([date])
+}
+
+// Sistema de Cupons e Campanhas
+model Coupon {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  description String
+  discount    Float    // Percentage or fixed amount
+  type        String   // PERCENTAGE, FIXED
+  validFrom   DateTime
+  validUntil  DateTime
+  maxUses     Int?
+  usedCount   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Métricas e KPIs
+model Metric {
+  id          String   @id @default(uuid())
+  name        String   // "sessions_per_month", "avg_revenue_per_client", etc.
+  value       Float
+  period      String   // "daily", "weekly", "monthly", "yearly"
+  date        DateTime
+  metadata    Json?    // Additional data
+  createdAt   DateTime @default(now())
+
+  @@index([name])
+  @@index([date])
+  @@index([period])
 }

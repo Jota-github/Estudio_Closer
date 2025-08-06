@@ -1,10 +1,16 @@
-import React from 'react';
-import Head from 'next/head';
-import { Button } from "..121/components/ui/button";
+import React from "react";
+import Head from "next/head";
+import { Button } from "../components/ui/button";
 import { ScrollHeader } from "../components/scroll-header";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle, AlertCircle } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
 import { Alert, AlertDescription } from "../components/ui/alert";
 import { ClientSessionSelector } from "../components/ClientSessionSelector";
 import { PaymentMethodSelector } from "../components/PaymentMethodSelector";
@@ -27,13 +33,16 @@ const RegistrarPagamento: React.FC = () => {
     <div className="flex min-h-screen flex-col bg-background">
       <Head>
         <title>Registrar Pagamento - Closer</title>
-        <meta name="description" content="Registre um novo pagamento para cliente ou sessão" />
+        <meta
+          name="description"
+          content="Registre um novo pagamento para cliente ou sessão"
+        />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
       <ScrollHeader />
-      
+
       <div className="container py-4">
         <div className="flex items-center gap-4 mb-6">
           <Link href="/servicos">
@@ -42,8 +51,12 @@ const RegistrarPagamento: React.FC = () => {
             </Button>
           </Link>
           <div>
-            <h1 className="text-xl font-semibold text-foreground">Registrar Pagamento</h1>
-            <p className="text-sm text-muted-foreground">Registre um novo pagamento</p>
+            <h1 className="text-xl font-semibold text-foreground">
+              Registrar Pagamento
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Registre um novo pagamento
+            </p>
           </div>
         </div>
       </div>
@@ -51,13 +64,21 @@ const RegistrarPagamento: React.FC = () => {
       <main className="flex-1 container py-6">
         {/* Notificações */}
         {(error || success) && (
-          <Alert className={`mb-6 ${success ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`}>
+          <Alert
+            className={`mb-6 ${
+              success
+                ? "border-green-500 bg-green-50"
+                : "border-red-500 bg-red-50"
+            }`}
+          >
             {success ? (
               <CheckCircle className="h-4 w-4 text-green-600" />
             ) : (
               <AlertCircle className="h-4 w-4 text-red-600" />
             )}
-            <AlertDescription className={success ? 'text-green-800' : 'text-red-800'}>
+            <AlertDescription
+              className={success ? "text-green-800" : "text-red-800"}
+            >
               {success || error}
             </AlertDescription>
           </Alert>
@@ -71,12 +92,14 @@ const RegistrarPagamento: React.FC = () => {
                 Preencha as informações do pagamento que será registrado
               </CardDescription>
             </CardHeader>
-            
+
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-8">
                 {/* Seleção de Cliente e Sessão */}
                 <div>
-                  <h3 className="text-lg font-medium text-foreground mb-4">Cliente e Sessão</h3>
+                  <h3 className="text-lg font-medium text-foreground mb-4">
+                    Cliente e Sessão
+                  </h3>
                   <ClientSessionSelector
                     formData={{
                       clientId: formData.clientId,
@@ -90,7 +113,9 @@ const RegistrarPagamento: React.FC = () => {
 
                 {/* Detalhes do Pagamento */}
                 <div>
-                  <h3 className="text-lg font-medium text-foreground mb-4">Detalhes do Pagamento</h3>
+                  <h3 className="text-lg font-medium text-foreground mb-4">
+                    Detalhes do Pagamento
+                  </h3>
                   <PaymentMethodSelector
                     formData={{
                       amount: formData.amount,
@@ -116,7 +141,12 @@ const RegistrarPagamento: React.FC = () => {
                   <Button
                     type="submit"
                     className="flex-1"
-                    disabled={loading || !formData.clientId || !formData.amount || !formData.method}
+                    disabled={
+                      loading ||
+                      !formData.clientId ||
+                      !formData.amount ||
+                      !formData.method
+                    }
                   >
                     {loading ? (
                       <div className="flex items-center">
@@ -145,12 +175,22 @@ const RegistrarPagamento: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-sm font-medium text-blue-900">Informações Importantes</h3>
+                  <h3 className="text-sm font-medium text-blue-900">
+                    Informações Importantes
+                  </h3>
                   <div className="mt-2 text-sm text-blue-800">
                     <ul className="list-disc list-inside space-y-1">
-                      <li>Verifique todos os dados antes de confirmar o registro</li>
-                      <li>A data de vencimento é opcional, mas recomendada para controle</li>
-                      <li>Pagamentos registrados podem ser editados posteriormente na lista de serviços</li>
+                      <li>
+                        Verifique todos os dados antes de confirmar o registro
+                      </li>
+                      <li>
+                        A data de vencimento é opcional, mas recomendada para
+                        controle
+                      </li>
+                      <li>
+                        Pagamentos registrados podem ser editados posteriormente
+                        na lista de serviços
+                      </li>
                       <li>Cliente é obrigatório, mas a sessão é opcional</li>
                     </ul>
                   </div>
@@ -164,4 +204,4 @@ const RegistrarPagamento: React.FC = () => {
   );
 };
 
-export default RegistrarPagamento; 
+export default RegistrarPagamento;

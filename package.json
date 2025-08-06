@@ -6,7 +6,7 @@
     "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
     "dev": "concurrently \"npm run docker:up\" \"npm run dev:backend\" \"npm run dev:frontend\"",
     "dev:backend": "cd backend && npm run start:dev",
-    "dev:frontend": "cd frontend && npm start",
+    "dev:frontend": "cd frontend && npm run dev",
     "docker:up": "cd backend && docker-compose up -d",
     "docker:down": "cd backend && docker-compose down",
     "docker:restart": "npm run docker:down && npm run docker:up",
@@ -16,7 +16,12 @@
     "build:frontend": "cd frontend && npm run build",
     "start": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
     "start:backend": "cd backend && npm run start",
-    "start:frontend": "cd frontend && npm start"
+    "start:frontend": "cd frontend && npm start",
+    "test": "cd frontend && npm run test",
+    "test:ui": "cd frontend && npm run test:ui",
+    "test:headed": "cd frontend && npm run test:headed",
+    "test:debug": "cd frontend && npm run test:debug",
+    "test:report": "cd frontend && npm run test:report"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",

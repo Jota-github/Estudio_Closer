@@ -1,0 +1,206 @@
+<html lang='pt-BR'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <title>Lembrete: Sua Sessão de Fotos</title>
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #f9f9f9;
+      }
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f39c12;
+      }
+      .logo {
+        max-width: 150px;
+        height: auto;
+        margin-bottom: 15px;
+      }
+      h1 {
+        color: #f39c12;
+        margin: 0;
+        font-size: 24px;
+      }
+      .urgent-reminder {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        color: white;
+        padding: 25px;
+        border-radius: 12px;
+        text-align: center;
+        margin: 25px 0;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.02);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .session-details {
+        background: #fff8e1;
+        border: 2px solid #f39c12;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 20px 0;
+      }
+      .detail-item {
+        margin: 10px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .detail-label {
+        font-weight: bold;
+        color: #555;
+      }
+      .detail-value {
+        color: #333;
+        font-weight: bold;
+      }
+      .footer {
+        text-align: center;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+        color: #666;
+        font-size: 14px;
+      }
+      .button {
+        display: inline-block;
+        background: #f39c12;
+        color: white;
+        padding: 12px 25px;
+        text-decoration: none;
+        border-radius: 6px;
+        margin: 15px 10px;
+        font-weight: bold;
+        font-size: 16px;
+      }
+      .button.emergency {
+        background: #e74c3c;
+        animation: blink 1.5s infinite;
+      }
+      @keyframes blink {
+        0%,
+        50% {
+          opacity: 1;
+        }
+        51%,
+        100% {
+          opacity: 0.7;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class='container'>
+      <div class='header'>
+        {{#if studioLogo}}
+          <img src='{{studioLogo}}' alt='{{studioName}}' class='logo' />
+        {{/if}}
+        <h1>⏰ Lembrete Importante!</h1>
+      </div>
+
+      <div class='content'>
+        <p>Olá, <strong>{{clientName}}</strong>!</p>
+
+        <div class='urgent-reminder'>
+          <h2 style='margin: 10px 0; color: white; font-size: 28px;'>🚨 SESSÃO
+            AMANHÃ! 🚨</h2>
+          <p style='margin: 0; font-size: 18px;'>Não se esqueça da sua sessão de
+            fotos!</p>
+        </div>
+
+        <p>Este é um lembrete amigável de que sua sessão de fotos está chegando.
+          Estamos ansiosos para criar memórias incríveis com você!</p>
+
+        <div class='session-details'>
+          <h3>📅 Confirmação dos Detalhes</h3>
+          <div class='detail-item'>
+            <span class='detail-label'>🎭 Tipo de Sessão:</span>
+            <span class='detail-value'>{{sessionType}}</span>
+          </div>
+          <div class='detail-item'>
+            <span class='detail-label'>📅 Data:</span>
+            <span class='detail-value'>{{sessionDate}}</span>
+          </div>
+          <div class='detail-item'>
+            <span class='detail-label'>🕐 Horário:</span>
+            <span class='detail-value'>{{sessionTime}}</span>
+          </div>
+          <div class='detail-item'>
+            <span class='detail-label'>📍 Local:</span>
+            <span class='detail-value'>{{sessionLocation}}</span>
+          </div>
+          <div class='detail-item'>
+            <span class='detail-label'>👨‍🎨 Fotógrafo:</span>
+            <span class='detail-value'>{{photographerName}}</span>
+          </div>
+        </div>
+
+        <div
+          style='background: #e8f5e8; border-left: 4px solid #27ae60; padding: 15px; margin: 20px 0;'
+        >
+          <h3>✅ Checklist de Última Hora</h3>
+          <ul style='margin: 10px 0;'>
+            <li>☐ Roupas separadas e passadas</li>
+            <li>☐ Acessórios escolhidos</li>
+            <li>☐ Endereço salvo no GPS</li>
+            <li>☐ Celular carregado</li>
+            <li>☐ Boa noite de sono</li>
+          </ul>
+        </div>
+
+        {{#if customMessage}}
+          <div
+            style='background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0;'
+          >
+            <h3>📝 Lembrete Especial</h3>
+            <p>{{customMessage}}</p>
+          </div>
+        {{/if}}
+
+        <p><strong>Precisa reagendar ou tem alguma dúvida de última hora?</strong>
+          Entre em contato conosco imediatamente!</p>
+
+        <div style='text-align: center;'>
+          <a
+            href='whatsapp://send?phone=5511999999999&text=Oi! É sobre minha sessão de amanhã...'
+            class='button emergency'
+          >
+            🆘 CONTATO URGENTE
+          </a>
+          <a href='tel:+5511999999999' class='button'>
+            📞 Ligar Agora
+          </a>
+        </div>
+      </div>
+
+      <div class='footer'>
+        <p><strong>{{studioName}}</strong></p>
+        <p>Criando memórias inesquecíveis através da fotografia ❤️</p>
+        <p><em>Este é um e-mail automático. Não responda diretamente a este
+            e-mail.</em></p>
+      </div>
+    </div>
+  </body>
+</html>
