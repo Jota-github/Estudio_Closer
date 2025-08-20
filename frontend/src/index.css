@@ -61,25 +61,56 @@
   }
 }
 
+/* Cores da Marca - Estudio Closer */
+:root {
+  --closer-orange: #f97316;
+  --closer-orange-light: #fb923c;
+  --closer-orange-dark: #ea580c;
+  --closer-orange-50: #fff7ed;
+  --closer-orange-100: #ffedd5;
+  --closer-orange-200: #fed7aa;
+  --closer-orange-300: #fdba74;
+  --closer-orange-400: #fb923c;
+  --closer-orange-500: #f97316;
+  --closer-orange-600: #ea580c;
+  --closer-orange-700: #c2410c;
+  --closer-orange-800: #9a3412;
+  --closer-orange-900: #7c2d12;
+}
+
+/* Classes utilitárias para cores da marca */
+.btn-closer-primary {
+  background-color: var(--closer-orange);
+  color: white;
+  border: none;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-closer-primary:hover {
+  background-color: var(--closer-orange-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+}
+
 /* Melhorias adicionais para o modo escuro */
 @layer utilities {
   .dark {
     color-scheme: dark;
   }
-  
+
   /* Garantir melhor contraste para textos no modo escuro */
   .dark .text-gray-500 {
     @apply text-muted-foreground;
   }
-  
+
   .dark .text-gray-600 {
     @apply text-muted-foreground;
   }
-  
+
   .dark .hover\\:bg-gray-50:hover {
     @apply hover:bg-muted/50;
   }
-  
+
   /* Melhorar visibilidade de bordas e elementos de separação */
   .dark table,
   .dark thead,
@@ -89,14 +120,14 @@
   .dark th {
     border-color: hsl(var(--border));
   }
-  
+
   /* Garantir que select nativo também funcione bem no modo escuro */
   .dark select {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     border-color: hsl(var(--border));
   }
-  
+
   .dark select option {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
@@ -105,14 +136,14 @@
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
+    "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
 }

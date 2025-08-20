@@ -10,100 +10,107 @@ import {
   NotFoundException,
   Query,
   Patch,
-} from "@nestjs/common";
+} from '@nestjs/common';
 import { PrismaService } from '../../repositories/PrismaService';
 
-@Controller("payments")
+@Controller('payments')
 export class PaymentController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async createPayment(@Body() createPaymentData: {
-    amount: number;
-    currency: string;
-    status: string;
-    method: string;
-    dueDate?: string;
-    clientId: string;
-    sessionId?: string;
-  }) {
+  async createPayment(
+    @Body()
+    createPaymentData: {
+      amount: number;
+      currency: string;
+      status: string;
+      method: string;
+      dueDate?: string;
+      clientId: string;
+      sessionId?: string;
+    },
+  ) {
     try {
-      console.log('Dados recebidos para criação de pagamento:', createPaymentData);
-      
       // Validação básica
-      if (!createPaymentData.amount || !createPaymentData.currency || !createPaymentData.status || !createPaymentData.method || !createPaymentData.clientId) {
+      if (
+        !createPaymentData.amount ||
+        !createPaymentData.currency ||
+        !createPaymentData.status ||
+        !createPaymentData.method ||
+        !createPaymentData.clientId
+      ) {
         throw new Error('Dados obrigatórios não fornecidos');
       }
 
       // Verificar se o cliente existe
       const client = await this.prisma.client.findUnique({
-        where: { id: createPaymentData.clientId }
+        where: { id: createPaymentData.clientId },
       });
 
       if (!client) {
-        throw new Error(`Cliente com ID ${createPaymentData.clientId} não encontrado`);
+        throw new Error(
+          `Cliente com ID ${createPaymentData.clientId} não encontrado`,
+        );
       }
 
       // Verificar se a sessão existe (se fornecida)
       if (createPaymentData.sessionId) {
         const session = await this.prisma.session.findUnique({
-          where: { id: createPaymentData.sessionId }
+          where: { id: createPaymentData.sessionId },
         });
 
         if (!session) {
-          throw new Error(`Sessão com ID ${createPaymentData.sessionId} não encontrada`);
+          throw new Error(
+            `Sessão com ID ${createPaymentData.sessionId} não encontrada`,
+          );
         }
       }
 
-    const paymentData: any = {
+      const paymentData: any = {
         amount: parseFloat(createPaymentData.amount.toString()),
-      currency: createPaymentData.currency,
-      status: createPaymentData.status,
-      method: createPaymentData.method,
-      clientId: createPaymentData.clientId
-    };
-
-    if (createPaymentData.dueDate) {
-      paymentData.dueDate = new Date(createPaymentData.dueDate);
-    }
-
-    if (createPaymentData.sessionId) {
-      paymentData.sessionId = createPaymentData.sessionId;
-    }
-
-      console.log('Dados do pagamento a serem criados:', paymentData);
-
-    const newPayment = await this.prisma.payment.create({
-      data: paymentData,
-      include: {
-        client: true,
-        session: true
-      }
-    });
-
-      console.log('Pagamento criado com sucesso:', newPayment);
-
-    if (newPayment.client) {
-      return {
-        ...newPayment,
-        client: {
-          ...newPayment.client,
-          name: {
-            firstName: newPayment.client.firstName,
-            lastName: newPayment.client.lastName,
-          },
-          address: {
-            street: newPayment.client.street,
-            city: newPayment.client.city,
-            state: newPayment.client.state,
-            zipCode: newPayment.client.zipCode,
-          }
-        }
+        currency: createPaymentData.currency,
+        status: createPaymentData.status,
+        method: createPaymentData.method,
+        clientId: createPaymentData.clientId,
       };
-    }
 
-    return newPayment;
+      if (createPaymentData.dueDate) {
+        paymentData.dueDate = new Date(createPaymentData.dueDate);
+      }
+
+      if (createPaymentData.sessionId) {
+        paymentData.sessionId = createPaymentData.sessionId;
+      }
+
+      const newPayment = await this.prisma.payment.create({
+        data: paymentData,
+        include: {
+          client: true,
+          session: true,
+        },
+      });
+
+      if (newPayment.client) {
+        return {
+          ...newPayment,
+          client: {
+            ...newPayment.client,
+            name: {
+              firstName: newPayment.client.firstName,
+              lastName: newPayment.client.lastName,
+            },
+            address: {
+              street: newPayment.client.street,
+              city: newPayment.client.city,
+              state: newPayment.client.state,
+              zipCode: newPayment.client.zipCode,
+            },
+          },
+        };
+      }
+
+      return newPayment;
     } catch (error) {
       console.error('Erro ao criar pagamento:', error);
       throw error;
@@ -114,7 +121,7 @@ export class PaymentController {
   async findAllPayments(
     @Query('page') page?: string,
     @Query('limit') limit?: string,
-    @Query('status') status?: string
+    @Query('status') status?: string,
   ) {
     const pageNum = parseInt(page) || 1;
     const limitNum = parseInt(limit) || 10;
@@ -129,14 +136,14 @@ export class PaymentController {
         take: limitNum,
         include: {
           client: true,
-          session: true
+          session: true,
         },
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: 'desc' },
       }),
-      this.prisma.payment.count({ where })
+      this.prisma.payment.count({ where }),
     ]);
 
-    const transformedPayments = payments.map(payment => {
+    const transformedPayments = payments.map((payment) => {
       if (payment.client) {
         return {
           ...payment,
@@ -151,8 +158,8 @@ export class PaymentController {
               city: payment.client.city,
               state: payment.client.state,
               zipCode: payment.client.zipCode,
-            }
-          }
+            },
+          },
         };
       }
       return payment;
@@ -162,18 +169,18 @@ export class PaymentController {
       payments: transformedPayments,
       total,
       page: pageNum,
-      totalPages: Math.ceil(total / limitNum)
+      totalPages: Math.ceil(total / limitNum),
     };
   }
 
-  @Get(":id")
-  async findOnePayment(@Param("id") id: string) {
+  @Get(':id')
+  async findOnePayment(@Param('id') id: string) {
     const payment = await this.prisma.payment.findUnique({
       where: { id },
       include: {
         client: true,
-        session: true
-      }
+        session: true,
+      },
     });
 
     if (payment && payment.client) {
@@ -190,17 +197,17 @@ export class PaymentController {
             city: payment.client.city,
             state: payment.client.state,
             zipCode: payment.client.zipCode,
-          }
-        }
+          },
+        },
       };
     }
 
     return payment;
   }
 
-  @Patch(":id/status")
+  @Patch(':id/status')
   async updatePaymentStatus(
-    @Param("id") id: string,
+    @Param('id') id: string,
     @Body() { status }: { status: string },
   ) {
     const updatedPayment = await this.prisma.payment.update({
@@ -226,19 +233,19 @@ export class PaymentController {
             city: updatedPayment.client.city,
             state: updatedPayment.client.state,
             zipCode: updatedPayment.client.zipCode,
-          }
-        }
+          },
+        },
       };
     }
 
     return updatedPayment;
   }
 
-  @Delete(":id")
+  @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async removePayment(@Param("id") id: string) {
+  async removePayment(@Param('id') id: string) {
     return this.prisma.payment.delete({
-      where: { id }
+      where: { id },
     });
   }
 
@@ -249,38 +256,38 @@ export class PaymentController {
     return { message: 'All payments deleted successfully' };
   }
 
-  @Get("total-amount-pending")
+  @Get('total-amount-pending')
   async getTotalAmountPending() {
     const result = await this.prisma.payment.aggregate({
       where: { status: 'PENDING' },
-      _sum: { amount: true }
+      _sum: { amount: true },
     });
     return { totalAmount: result._sum.amount || 0 };
   }
 
-  @Get("total-amount-paid")
+  @Get('total-amount-paid')
   async getTotalAmountPaid() {
     const result = await this.prisma.payment.aggregate({
       where: { status: 'COMPLETED' },
-      _sum: { amount: true }
+      _sum: { amount: true },
     });
     return { totalAmount: result._sum.amount || 0 };
   }
 
-  @Get("total-amount-cancelled")
+  @Get('total-amount-cancelled')
   async getTotalAmountCancelled() {
     const result = await this.prisma.payment.aggregate({
       where: { status: 'CANCELLED' },
-      _sum: { amount: true }
+      _sum: { amount: true },
     });
     return { totalAmount: result._sum.amount || 0 };
   }
 
-  @Get("total-amount-refunded")
+  @Get('total-amount-refunded')
   async getTotalAmountRefunded() {
     const result = await this.prisma.payment.aggregate({
       where: { status: 'REFUNDED' },
-      _sum: { amount: true }
+      _sum: { amount: true },
     });
     return { totalAmount: result._sum.amount || 0 };
   }

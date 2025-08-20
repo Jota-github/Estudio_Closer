@@ -1,5 +1,6 @@
 import React from "react";
 import Head from "next/head";
+import { useRouter } from "next/router";
 import {
   Card,
   CardContent,
@@ -24,6 +25,7 @@ import { DashboardStatsComponent } from "../components/DashboardStats";
 import { useDashboard } from "../hooks/useDashboard";
 
 const Home: React.FC = () => {
+  const router = useRouter();
   const {
     stats,
     loading,
@@ -33,6 +35,14 @@ const Home: React.FC = () => {
     refresh,
     clearError,
   } = useDashboard();
+
+  const handleAddClient = () => {
+    router.push("/clientes/cadastrar");
+  };
+
+  const handleAddService = () => {
+    router.push("/servicos/adicionar");
+  };
 
   if (loading) {
     return <LoadingSpinner message="Carregando estatísticas..." />;
@@ -108,23 +118,14 @@ const Home: React.FC = () => {
           </Button>
         </div>
 
-        {/* Stats Section or Empty State */}
-        {stats && Object.values(stats).some((value) => value > 0) ? (
-          <DashboardStatsComponent
-            stats={stats}
-            statsDescriptions={statsDescriptions}
-            formatCurrency={formatCurrency}
-          />
-        ) : (
-          <EmptyState
-            icon={DollarSign}
-            title="Nenhum dado disponível"
-            description="Comece cadastrando clientes e criando sessões para ver estatísticas do seu negócio."
-            actionLabel="Cadastrar Cliente"
-            onAction={() => (window.location.href = "/clientes/cadastrar")}
-            variant="compact"
-          />
-        )}
+        {/* Stats Section */}
+        <DashboardStatsComponent
+          stats={stats}
+          statsDescriptions={statsDescriptions}
+          formatCurrency={formatCurrency}
+          onAddClient={handleAddClient}
+          onAddService={handleAddService}
+        />
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 gap-6">

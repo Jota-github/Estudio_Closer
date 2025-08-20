@@ -10,56 +10,60 @@ import {
   NotFoundException,
   Query,
   Patch,
-} from "@nestjs/common";
+} from '@nestjs/common';
 import { PrismaService } from '../../repositories/PrismaService';
 
-@Controller("sessions")
+@Controller('sessions')
 export class SessionController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async createSession(@Body() createSessionData: {
-    status: string;
-    serviceType: string;
-    photoDeliveryStatus?: string;
-    clientId: string;
-  }) {
+  async createSession(
+    @Body()
+    createSessionData: {
+      status: string;
+      serviceType: string;
+      photoDeliveryStatus?: string;
+      clientId: string;
+    },
+  ) {
     try {
-      console.log('Dados recebidos para criação de sessão:', createSessionData);
-      
       // Validação básica
-      if (!createSessionData.status || !createSessionData.serviceType || !createSessionData.clientId) {
+      if (
+        !createSessionData.status ||
+        !createSessionData.serviceType ||
+        !createSessionData.clientId
+      ) {
         throw new Error('Dados obrigatórios não fornecidos');
       }
 
       // Verificar se o cliente existe
       const client = await this.prisma.client.findUnique({
-        where: { id: createSessionData.clientId }
+        where: { id: createSessionData.clientId },
       });
 
       if (!client) {
-        throw new Error(`Cliente com ID ${createSessionData.clientId} não encontrado`);
+        throw new Error(
+          `Cliente com ID ${createSessionData.clientId} não encontrado`,
+        );
       }
 
       const sessionData = {
         status: createSessionData.status,
         serviceType: createSessionData.serviceType,
-        photoDeliveryStatus: createSessionData.photoDeliveryStatus || 'NOT_DELIVERED',
-        clientId: createSessionData.clientId
+        photoDeliveryStatus:
+          createSessionData.photoDeliveryStatus || 'NOT_DELIVERED',
+        clientId: createSessionData.clientId,
       };
-
-      console.log('Dados da sessão a serem criados:', sessionData);
 
       const newSession = await this.prisma.session.create({
         data: sessionData,
         include: {
           client: true,
-          payments: true
-        }
+          payments: true,
+        },
       });
-
-      console.log('Sessão criada com sucesso:', newSession);
 
       if (newSession.client) {
         return {
@@ -75,8 +79,8 @@ export class SessionController {
               city: newSession.client.city,
               state: newSession.client.state,
               zipCode: newSession.client.zipCode,
-            }
-          }
+            },
+          },
         };
       }
 
@@ -91,7 +95,7 @@ export class SessionController {
   async findAllSessions(
     @Query('page') page?: string,
     @Query('limit') limit?: string,
-    @Query('status') status?: string
+    @Query('status') status?: string,
   ) {
     const pageNum = parseInt(page) || 1;
     const limitNum = parseInt(limit) || 10;
@@ -106,14 +110,14 @@ export class SessionController {
         take: limitNum,
         include: {
           client: true,
-          payments: true
+          payments: true,
         },
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: 'desc' },
       }),
-      this.prisma.session.count({ where })
+      this.prisma.session.count({ where }),
     ]);
 
-    const transformedSessions = sessions.map(session => {
+    const transformedSessions = sessions.map((session) => {
       if (session.client) {
         return {
           ...session,
@@ -128,8 +132,8 @@ export class SessionController {
               city: session.client.city,
               state: session.client.state,
               zipCode: session.client.zipCode,
-            }
-          }
+            },
+          },
         };
       }
       return session;
@@ -139,71 +143,71 @@ export class SessionController {
       sessions: transformedSessions,
       total,
       page: pageNum,
-      totalPages: Math.ceil(total / limitNum)
+      totalPages: Math.ceil(total / limitNum),
     };
   }
 
-  @Get("stats/quantity")
+  @Get('stats/quantity')
   async getSessionsQuantity() {
     const count = await this.prisma.session.count();
     return { quantity: count };
   }
 
-  @Get("stats/this-month")
+  @Get('stats/this-month')
   async getSessionsThisMonth() {
     const startOfMonth = new Date();
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
-    
+
     const count = await this.prisma.session.count({
       where: {
-        createdAt: { gte: startOfMonth }
-      }
+        createdAt: { gte: startOfMonth },
+      },
     });
-    
+
     return { quantity: count };
   }
 
-  @Get("stats/pending")
+  @Get('stats/pending')
   async getPendingSessions() {
     const count = await this.prisma.session.count({
-      where: { status: 'PENDING' }
+      where: { status: 'PENDING' },
     });
     return { quantity: count };
   }
 
-  @Get("stats/completed")
+  @Get('stats/completed')
   async getCompletedSessions() {
     const count = await this.prisma.session.count({
-      where: { status: 'COMPLETED' }
+      where: { status: 'COMPLETED' },
     });
     return { quantity: count };
   }
 
-  @Get("stats/cancelled")
+  @Get('stats/cancelled')
   async getCancelledSessions() {
     const count = await this.prisma.session.count({
-      where: { status: 'CANCELLED' }
+      where: { status: 'CANCELLED' },
     });
     return { quantity: count };
   }
 
-  @Get("stats/refunded")
+  @Get('stats/refunded')
   async getRefundedSessions() {
     const count = await this.prisma.session.count({
-      where: { status: 'REFUNDED' }
+      where: { status: 'REFUNDED' },
     });
     return { quantity: count };
   }
 
-  @Get(":id")
-  async findOneSession(@Param("id") id: string) {
+  @Get(':id')
+  async findOneSession(@Param('id') id: string) {
     const session = await this.prisma.session.findUnique({
       where: { id },
       include: {
         client: true,
-        payments: true
-      }
+        payments: true,
+      },
     });
 
     if (session && session.client) {
@@ -220,17 +224,17 @@ export class SessionController {
             city: session.client.city,
             state: session.client.state,
             zipCode: session.client.zipCode,
-          }
-        }
+          },
+        },
       };
     }
 
     return session;
   }
 
-  @Patch(":id/status")
+  @Patch(':id/status')
   async updateSessionStatus(
-    @Param("id") id: string,
+    @Param('id') id: string,
     @Body() { status }: { status: string },
   ) {
     return this.prisma.session.update({
@@ -239,9 +243,9 @@ export class SessionController {
     });
   }
 
-  @Patch(":id/photo-delivery-status")
+  @Patch(':id/photo-delivery-status')
   async updatePhotoDeliveryStatus(
-    @Param("id") id: string,
+    @Param('id') id: string,
     @Body() { photoDeliveryStatus }: { photoDeliveryStatus: string },
   ) {
     return this.prisma.session.update({
@@ -250,16 +254,16 @@ export class SessionController {
     });
   }
 
-  @Delete(":id")
+  @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async removeSession(@Param("id") id: string) {
+  async removeSession(@Param('id') id: string) {
     // Remove payment associado se existir
     await this.prisma.payment.deleteMany({
-      where: { sessionId: id }
+      where: { sessionId: id },
     });
 
     return this.prisma.session.delete({
-      where: { id }
+      where: { id },
     });
   }
 
@@ -268,9 +272,9 @@ export class SessionController {
   async removeAllSessions() {
     // Remove payments associados primeiro
     await this.prisma.payment.deleteMany({
-      where: { sessionId: { not: null } }
+      where: { sessionId: { not: null } },
     });
-    
+
     await this.prisma.session.deleteMany();
     return { message: 'All sessions deleted successfully' };
   }

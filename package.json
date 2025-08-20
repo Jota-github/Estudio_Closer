@@ -5,6 +5,7 @@
   "scripts": {
     "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
     "dev": "concurrently \"npm run docker:up\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "start:dev": "concurrently \"npm run docker:up\" \"npm run dev:backend\" \"npm run dev:frontend\"",
     "dev:backend": "cd backend && npm run start:dev",
     "dev:frontend": "cd frontend && npm run dev",
     "docker:up": "cd backend && docker-compose up -d",
@@ -35,9 +36,5 @@
     "management"
   ],
   "author": "Estudio Closer",
-  "license": "MIT",
-  "dependencies": {
-    "@nestjs/mapped-types": "^2.1.0",
-    "papaparse": "^5.5.3"
-  }
+  "license": "MIT"
 }

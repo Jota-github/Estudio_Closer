@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, DollarSign, Camera, Users, CheckCircle, Calendar } from 'lucide-react';
+import { TrendingUp, DollarSign, Camera, Users, CheckCircle, Calendar, Plus, Package } from 'lucide-react';
 import { StatsCard } from '@/components/StatsCard';
 
 interface DashboardStats {
@@ -23,12 +23,16 @@ interface DashboardStatsProps {
     pendingPhotos: string;
   };
   formatCurrency: (value: number) => string;
+  onAddClient?: () => void;
+  onAddService?: () => void;
 }
 
 export const DashboardStatsComponent: React.FC<DashboardStatsProps> = ({
   stats,
   statsDescriptions,
   formatCurrency,
+  onAddClient,
+  onAddService,
 }) => {
   return (
     <>
@@ -39,12 +43,19 @@ export const DashboardStatsComponent: React.FC<DashboardStatsProps> = ({
           value={stats?.totalClients || 0}
           description={statsDescriptions.newClients}
           icon={Users}
+          emptyAction={onAddClient ? {
+            label: "Adicionar primeiro cliente",
+            onClick: onAddClient,
+            icon: Plus
+          } : undefined}
+          emptyMessage="Comece cadastrando seu primeiro cliente"
         />
         <StatsCard
           title="Valores a Receber"
           value={formatCurrency(stats?.pendingAmount || 0)}
           description={statsDescriptions.pendingSessions}
           icon={DollarSign}
+          emptyMessage="Nenhum valor pendente no momento"
         />
         <StatsCard
           title="Sessões Este Mês"
@@ -52,6 +63,12 @@ export const DashboardStatsComponent: React.FC<DashboardStatsProps> = ({
           description={statsDescriptions.totalSessions}
           icon={Camera}
           iconColor="text-blue-600"
+          emptyAction={onAddService ? {
+            label: "Registe primeira sessão",
+            onClick: onAddService,
+            icon: Package
+          } : undefined}
+          emptyMessage="Registe sua primeira sessão fotográfica"
         />
         <StatsCard
           title="Fotos Entregues"
@@ -59,6 +76,7 @@ export const DashboardStatsComponent: React.FC<DashboardStatsProps> = ({
           description={statsDescriptions.pendingPhotos}
           icon={CheckCircle}
           iconColor="text-green-600"
+          emptyMessage="Nenhuma foto entregue ainda"
         />
       </div>
 
@@ -71,6 +89,7 @@ export const DashboardStatsComponent: React.FC<DashboardStatsProps> = ({
           icon={TrendingUp}
           iconColor="text-green-600"
           valueColor="text-green-600"
+          emptyMessage="Suas receitas aparecerão aqui assim que a primeira sessão for paga"
         />
         <StatsCard
           title="Clientes com Fotos Pendentes"
@@ -79,6 +98,7 @@ export const DashboardStatsComponent: React.FC<DashboardStatsProps> = ({
           icon={Camera}
           iconColor="text-yellow-600"
           valueColor="text-yellow-600"
+          emptyMessage="Nenhuma foto pendente de entrega"
         />
         <StatsCard
           title="Clientes com Pagamentos Pendentes"
@@ -87,6 +107,7 @@ export const DashboardStatsComponent: React.FC<DashboardStatsProps> = ({
           icon={Calendar}
           iconColor="text-red-600"
           valueColor="text-red-600"
+          emptyMessage="Nenhum pagamento pendente"
         />
       </div>
     </>

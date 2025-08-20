@@ -1,47 +1,81 @@
-import axios from 'axios';
-import { DashboardStats, SessionFilters } from './interfaces';
+import axios, { AxiosError } from "axios";
+import { DashboardStats, SessionFilters } from "./interfaces";
+import { handleApiError } from "../utils/api-error-handler";
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3244';
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3244";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
+  timeout: 10000,
 });
+
+// Add request interceptor for debugging
+api.interceptors.request.use(
+  (config) => {
+    console.log("API Request:", config.method?.toUpperCase(), config.url);
+    return config;
+  },
+  (error) => {
+    console.error("API Request Error:", error);
+    return Promise.reject(error);
+  }
+);
+
+// Add response interceptor for better error handling
+api.interceptors.response.use(
+  (response) => {
+    console.log("API Response:", response.status, response.config.url);
+    return response;
+  },
+  (error: AxiosError) => {
+    const apiError = handleApiError(error);
+    console.error("API Error:", apiError);
+    return Promise.reject(apiError);
+  }
+);
 
 export type { DashboardStats };
 
 export class ApiService {
   // Dashboard endpoints
   static async getDashboardStats(): Promise<DashboardStats> {
-    const response = await api.get<DashboardStats>('/dashboard/stats');
+    const response = await api.get<DashboardStats>("/dashboard/stats");
     return response.data;
   }
 
   static async getRecentClients() {
-    const response = await api.get('/dashboard/recent-clients');
+    const response = await api.get("/dashboard/recent-clients");
     return response.data;
   }
 
   static async getPendingPayments() {
-    const response = await api.get('/dashboard/pending-payments');
+    const response = await api.get("/dashboard/pending-payments");
     return response.data;
   }
 
   static async getUpcomingSessions() {
-    const response = await api.get('/dashboard/upcoming-sessions');
+    const response = await api.get("/dashboard/upcoming-sessions");
     return response.data;
   }
 
   // Client endpoints
   static async getQuantityOfClients(): Promise<{ quantity: number }> {
-    const response = await api.get<{ quantity: number }>('/clients/stats/quantity');
+    const response = await api.get<{ quantity: number }>(
+      "/clients/stats/quantity"
+    );
     return response.data;
   }
 
-  static async getQuantityOfNewClientsThisMonth(): Promise<{ quantity: number }> {
-    const response = await api.get<{ quantity: number }>('/clients/stats/new-this-month');
+  static async getQuantityOfNewClientsThisMonth(): Promise<{
+    quantity: number;
+  }> {
+    const response = await api.get<{ quantity: number }>(
+      "/clients/stats/new-this-month"
+    );
     return response.data;
   }
 
@@ -55,18 +89,21 @@ export class ApiService {
     return response.data;
   }
 
-  static async updateClient(clientId: string, data: {
-    firstName?: string;
-    lastName?: string;
-    email?: string;
-    phone?: string;
-    instagram?: string;
-    photoUrl?: string | null;
-    street?: string;
-    city?: string;
-    state?: string;
-    zipCode?: string;
-  }) {
+  static async updateClient(
+    clientId: string,
+    data: {
+      firstName?: string;
+      lastName?: string;
+      email?: string;
+      phone?: string;
+      instagram?: string;
+      photoUrl?: string | null;
+      street?: string;
+      city?: string;
+      state?: string;
+      zipCode?: string;
+    }
+  ) {
     return api.put(`/clients/${clientId}`, data);
   }
 
@@ -75,7 +112,7 @@ export class ApiService {
   }
 
   static async getClientsWithOwingMoney() {
-    const response = await api.get('/clients/with-owing-money');
+    const response = await api.get("/clients/with-owing-money");
     return response.data;
   }
 
@@ -85,8 +122,8 @@ export class ApiService {
   }
 
   static async createClient(clientData: {
-      firstName: string;
-      lastName: string;
+    firstName: string;
+    lastName: string;
     email: string;
     phone: string;
     instagram?: string | null;
@@ -96,51 +133,65 @@ export class ApiService {
     state?: string;
     zipCode?: string;
   }) {
-    const response = await api.post('/clients', clientData);
+    const response = await api.post("/clients", clientData);
     return response.data;
   }
 
   // Session endpoints
   static async getQuantityOfSessions(): Promise<{ quantity: number }> {
-    const response = await api.get<{ quantity: number }>('/sessions/stats/quantity');
+    const response = await api.get<{ quantity: number }>(
+      "/sessions/stats/quantity"
+    );
     return response.data;
   }
 
   static async getQuantityOfSessionsThisMonth(): Promise<{ quantity: number }> {
-    const response = await api.get<{ quantity: number }>('/sessions/stats/this-month');
+    const response = await api.get<{ quantity: number }>(
+      "/sessions/stats/this-month"
+    );
     return response.data;
   }
 
   static async getQuantityOfPendingSessions(): Promise<{ quantity: number }> {
-    const response = await api.get<{ quantity: number }>('/sessions/stats/pending');
+    const response = await api.get<{ quantity: number }>(
+      "/sessions/stats/pending"
+    );
     return response.data;
   }
 
   static async getQuantityOfCompletedSessions(): Promise<{ quantity: number }> {
-    const response = await api.get<{ quantity: number }>('/sessions/stats/completed');
+    const response = await api.get<{ quantity: number }>(
+      "/sessions/stats/completed"
+    );
     return response.data;
   }
 
   static async getQuantityOfCancelledSessions(): Promise<{ quantity: number }> {
-    const response = await api.get<{ quantity: number }>('/sessions/stats/cancelled');
+    const response = await api.get<{ quantity: number }>(
+      "/sessions/stats/cancelled"
+    );
     return response.data;
   }
 
   static async getQuantityOfRefundedSessions(): Promise<{ quantity: number }> {
-    const response = await api.get<{ quantity: number }>('/sessions/stats/refunded');
+    const response = await api.get<{ quantity: number }>(
+      "/sessions/stats/refunded"
+    );
     return response.data;
   }
 
-  static async getAllSessions(filters?: SessionFilters & { page?: number; limit?: number }) {
+  static async getAllSessions(
+    filters?: SessionFilters & { page?: number; limit?: number }
+  ) {
     const params = new URLSearchParams();
-    
-    if (filters?.status) params.append('status', filters.status);
-    if (filters?.serviceType) params.append('serviceType', filters.serviceType);
-    if (filters?.clientId) params.append('clientId', filters.clientId);
 
-    if (filters?.page) params.append('page', filters.page.toString());
-    if (filters?.limit) params.append('limit', filters.limit.toString());
-    
+    if (filters?.status) params.append("status", filters.status);
+    if (filters?.serviceType) params.append("serviceType", filters.serviceType);
+    if (filters?.clientId) params.append("clientId", filters.clientId);
+
+    if (filters?.page) params.append("page", filters.page.toString());
+    if (filters?.limit) params.append("limit", filters.limit.toString());
+
     const response = await api.get(`/sessions?${params.toString()}`);
     return response.data;
   }
@@ -156,17 +207,17 @@ export class ApiService {
     photoDeliveryStatus?: string;
     clientId: string;
   }) {
-    const response = await api.post('/sessions', sessionData);
+    const response = await api.post("/sessions", sessionData);
     return response.data;
   }
 
   // Payment endpoints
   static async getAllPayments(page = 1, limit = 10, status?: string) {
     const params = new URLSearchParams();
-    params.append('page', page.toString());
-    params.append('limit', limit.toString());
-    if (status) params.append('status', status);
-    
+    params.append("page", page.toString());
+    params.append("limit", limit.toString());
+    if (status) params.append("status", status);
+
     const response = await api.get(`/payments?${params.toString()}`);
     return response.data;
   }
@@ -185,27 +236,35 @@ export class ApiService {
     clientId: string;
     sessionId?: string;
   }) {
-    const response = await api.post('/payments', paymentData);
+    const response = await api.post("/payments", paymentData);
     return response.data;
   }
 
   static async getTotalAmountPending(): Promise<{ totalAmount: number }> {
-    const response = await api.get<{ totalAmount: number }>('/payments/stats/pending-amount');
+    const response = await api.get<{ totalAmount: number }>(
+      "/payments/stats/pending-amount"
+    );
     return response.data;
   }
 
   static async getTotalAmountPaid(): Promise<{ totalAmount: number }> {
-    const response = await api.get<{ totalAmount: number }>('/payments/stats/paid-amount');
+    const response = await api.get<{ totalAmount: number }>(
+      "/payments/stats/paid-amount"
+    );
     return response.data;
   }
 
   static async getTotalAmountCancelled(): Promise<{ totalAmount: number }> {
-    const response = await api.get<{ totalAmount: number }>('/payments/stats/cancelled-amount');
+    const response = await api.get<{ totalAmount: number }>(
+      "/payments/stats/cancelled-amount"
+    );
     return response.data;
   }
 
   static async getTotalAmountRefunded(): Promise<{ totalAmount: number }> {
-    const response = await api.get<{ totalAmount: number }>('/payments/stats/refunded-amount');
+    const response = await api.get<{ totalAmount: number }>(
+      "/payments/stats/refunded-amount"
+    );
     return response.data;
   }
 
@@ -217,10 +276,10 @@ export class ApiService {
   // Invoice endpoints
   static async getAllInvoices(page = 1, limit = 10, status?: string) {
     const params = new URLSearchParams();
-    params.append('page', page.toString());
-    params.append('limit', limit.toString());
-    if (status) params.append('status', status);
-    
+    params.append("page", page.toString());
+    params.append("limit", limit.toString());
+    if (status) params.append("status", status);
+
     const response = await api.get(`/invoices?${params.toString()}`);
     return response.data;
   }
@@ -238,7 +297,7 @@ export class ApiService {
     dueDate: string;
     description: string;
   }) {
-    const response = await api.post('/invoices', invoiceData);
+    const response = await api.post("/invoices", invoiceData);
     return response.data;
   }
 
@@ -248,7 +307,9 @@ export class ApiService {
   }
 
   static async downloadInvoicePDF(id: string) {
-    const response = await api.get(`/invoices/${id}/download`, { responseType: 'blob' });
+    const response = await api.get(`/invoices/${id}/download`, {
+      responseType: "blob",
+    });
     return response.data;
   }
 
@@ -268,26 +329,33 @@ export class ApiService {
     return response.data;
   }
 
-  static async updateSessionPhotoDeliveryStatus(id: string, photoDeliveryStatus: string) {
-    const response = await api.patch(`/sessions/${id}/photo-delivery-status`, { photoDeliveryStatus });
+  static async updateSessionPhotoDeliveryStatus(
+    id: string,
+    photoDeliveryStatus: string
+  ) {
+    const response = await api.patch(`/sessions/${id}/photo-delivery-status`, {
+      photoDeliveryStatus,
+    });
     return response.data;
   }
 
   // Report endpoints
   static async getRevenueByMonth(year?: number) {
-    const params = year ? `?year=${year}` : '';
+    const params = year ? `?year=${year}` : "";
     const response = await api.get(`/reports/revenue-by-month${params}`);
     return response.data;
   }
 
   static async getMonthlyServiceDistribution(year?: number) {
-    const params = year ? `?year=${year}` : '';
-    const response = await api.get(`/reports/monthly-service-distribution${params}`);
+    const params = year ? `?year=${year}` : "";
+    const response = await api.get(
+      `/reports/monthly-service-distribution${params}`
+    );
     return response.data;
   }
 
   static async getServiceTypeStats() {
-    const response = await api.get('/reports/service-type-stats');
+    const response = await api.get("/reports/service-type-stats");
     return response.data;
   }
 
@@ -297,34 +365,34 @@ export class ApiService {
   }
 
   static async getSystemMetrics() {
-    const response = await api.get('/reports/system-metrics');
+    const response = await api.get("/reports/system-metrics");
     return response.data;
   }
 
   static async getResumoRelatorio() {
-    const response = await api.get('/reports/resumo');
+    const response = await api.get("/reports/resumo");
     return response.data;
   }
 
   // System configuration
   static async getSystemConfig() {
-    const response = await api.get('/system/config');
+    const response = await api.get("/system/config");
     return response.data;
   }
 
   static async updateSystemConfig(config: any) {
-    const response = await api.put('/system/config', config);
+    const response = await api.put("/system/config", config);
     return response.data;
   }
 
   // Service types
   static async getServiceTypes() {
-    const response = await api.get('/service-types');
+    const response = await api.get("/service-types");
     return response.data;
   }
 
   static async createServiceType(serviceType: any) {
-    const response = await api.post('/service-types', serviceType);
+    const response = await api.post("/service-types", serviceType);
     return response.data;
   }
 
@@ -340,12 +408,12 @@ export class ApiService {
 
   // User management
   static async getUsers() {
-    const response = await api.get('/users');
+    const response = await api.get("/users");
     return response.data;
   }
 
   static async createUser(user: any) {
-    const response = await api.post('/users', user);
+    const response = await api.post("/users", user);
     return response.data;
   }
 
@@ -361,14 +429,14 @@ export class ApiService {
 
   // Email templates
   static async getEmailTemplates() {
-    const response = await api.get('/email-templates');
+    const response = await api.get("/email-templates");
     return response.data;
   }
 
   static async updateEmailTemplates(templates: any) {
-    const response = await api.put('/email-templates', templates);
+    const response = await api.put("/email-templates", templates);
     return response.data;
   }
 }
 
-export default api; 
+export default api;

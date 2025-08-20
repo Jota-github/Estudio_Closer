@@ -29,7 +29,7 @@ model Client {
   updatedAt DateTime   @updatedAt
   sessions  Session[]
   payments  Payment[]
-  notifications Notification[]
+  notifications Notification[] @relation("NotificationClient")
   feedbacks Feedback[]
   messages Message[]
   importantDates ImportantDate[]
