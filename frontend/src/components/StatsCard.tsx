@@ -1,7 +1,7 @@
-import React from 'react';
+import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
-import { LucideIcon, Plus, TrendingUp } from 'lucide-react';
+import { LucideIcon, Plus, TrendingUp } from "lucide-react";
 
 interface StatsCardProps {
   title: string;
@@ -28,7 +28,7 @@ export const StatsCard: React.FC<StatsCardProps> = ({
   valueColor = "text-foreground",
   isEmpty = false,
   emptyAction,
-  emptyMessage
+  emptyMessage,
 }) => {
   const isZeroValue = value === 0 || value === "0" || value === "R$ 0,00";
   const shouldShowEmptyState = isEmpty || isZeroValue;
@@ -36,14 +36,15 @@ export const StatsCard: React.FC<StatsCardProps> = ({
   return (
     <Card className="transition-all duration-200 hover:shadow-md">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <CardTitle className="text-sm font-medium text-muted-foreground">
+          {title}
+        </CardTitle>
         {Icon && (
-          <Icon 
+          <Icon
             className={`h-4 w-4 ${
-              shouldShowEmptyState 
-                ? "text-orange-500" 
-                : iconColor
-            }`} 
+              shouldShowEmptyState ? "text-orange-500" : iconColor
+            }`}
+            strokeWidth={2.5}
           />
         )}
       </CardHeader>
@@ -58,7 +59,9 @@ export const StatsCard: React.FC<StatsCardProps> = ({
               size="sm"
               className="btn-closer-primary"
             >
-              {emptyAction.icon && <emptyAction.icon className="h-3 w-3 mr-1" />}
+              {emptyAction.icon && (
+                <emptyAction.icon className="h-3 w-3 mr-1" />
+              )}
               {emptyAction.label}
             </Button>
           </div>
@@ -77,4 +80,4 @@ export const StatsCard: React.FC<StatsCardProps> = ({
       </CardContent>
     </Card>
   );
-}; 
+};

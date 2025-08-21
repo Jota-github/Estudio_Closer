@@ -1,27 +1,21 @@
 import React from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../components/ui/card";
-import { Button } from "../components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
+import { Button } from "../components/ui/button";
 import {
-  DollarSign,
+  Wallet,
   Users,
   FileText,
   AlertTriangle,
   RefreshCw,
 } from "lucide-react";
-import { EmptyState } from "../components/EmptyState";
 import { LoadingSpinner } from "../components/LoadingSpinner";
-import { QuickActionsList } from "../components/QuickActionsList";
+import { QuickActionsSection } from "../components/QuickActionsSection";
 import { SystemHeader } from "../components/SystemHeader";
 import { DashboardStatsComponent } from "../components/DashboardStats";
+import { ErrorAlert } from "../components/ErrorAlert";
+import { RefreshButton } from "../components/RefreshButton";
 import { useDashboard } from "../hooks/useDashboard";
 
 const Home: React.FC = () => {
@@ -91,31 +85,11 @@ const Home: React.FC = () => {
       </Head>
       <SystemHeader>
         {/* Error Alert (if stats loaded but with errors) */}
-        {error && stats && (
-          <Alert variant="destructive" className="mb-6">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertDescription>
-              {error}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearError}
-                className="ml-2"
-              >
-                Fechar
-              </Button>
-            </AlertDescription>
-          </Alert>
-        )}
+        {error && stats && <ErrorAlert message={error} onClose={clearError} />}
 
         {/* Refresh Button */}
         <div className="flex justify-end mb-6">
-          <Button variant="outline" onClick={refresh} disabled={loading}>
-            <RefreshCw
-              className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`}
-            />
-            Atualizar
-          </Button>
+          <RefreshButton onClick={refresh} loading={loading} />
         </div>
 
         {/* Stats Section */}
@@ -129,39 +103,28 @@ const Home: React.FC = () => {
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Ações Rápidas</CardTitle>
-              <CardDescription>
-                Acesse as funcionalidades principais do sistema
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <QuickActionsList
-                actions={[
-                  {
-                    href: "/servicos",
-                    icon: DollarSign,
-                    title: "Gerenciar Serviços e Recebimentos",
-                    description: "Controle de sessões, pagamentos e entregas",
-                    isPrimary: true,
-                  },
-                  {
-                    href: "/clientes",
-                    icon: Users,
-                    title: "Gerenciar Clientes",
-                    description: "Cadastro e informações dos clientes",
-                  },
-                  {
-                    href: "/relatorios",
-                    icon: FileText,
-                    title: "Visualizar Relatórios",
-                    description: "Análises e estatísticas do negócio",
-                  },
-                ]}
-              />
-            </CardContent>
-          </Card>
+          <QuickActionsSection
+            actions={[
+              {
+                href: "/servicos",
+                icon: Wallet,
+                title: "Gerenciar Serviços e Recebimentos",
+                description: "Controle de sessões, pagamentos e entregas",
+              },
+              {
+                href: "/clientes",
+                icon: Users,
+                title: "Gerenciar Clientes",
+                description: "Cadastro e informações dos clientes",
+              },
+              {
+                href: "/relatorios",
+                icon: FileText,
+                title: "Visualizar Relatórios",
+                description: "Análises e estatísticas do negócio",
+              },
+            ]}
+          />
         </div>
       </SystemHeader>
     </>
