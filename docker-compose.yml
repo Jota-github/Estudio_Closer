@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   # Serviço do Banco de Dados PostgreSQL
@@ -40,15 +40,26 @@ services:
       - ./backend:/usr/src/app
       - /usr/src/app/node_modules
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3244/health"]
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:3244/health",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
     restart: unless-stopped
-    command: npm run start:dev
-    entrypoint: [ "sh", "-c", "npx prisma migrate deploy && node dist/main.js" ]
-
+    command:
+      [
+        "sh",
+        "-lc",
+        "npm ci || npm install; npx prisma generate; npx prisma migrate deploy; npm run start:dev",
+      ]
 
   # Serviço da Aplicação (Frontend)
   frontend:
@@ -69,7 +80,15 @@ services:
       backend:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3007"]
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:3007",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -83,4 +102,4 @@ volumes:
 
 networks:
   default:
-    name: closer_network 
+    name: closer_network

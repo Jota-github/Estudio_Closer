@@ -1,5 +1,5 @@
 # --- Estágio de Desenvolvimento ---
-FROM node:18-alpine AS development
+FROM node:20-alpine AS development
 
 # Define o diretório de trabalho
 WORKDIR /usr/src/app
@@ -7,8 +7,8 @@ WORKDIR /usr/src/app
 # Copia o package.json e package-lock.json
 COPY package*.json ./
 
-# Instala as dependências
-RUN npm install
+# Instala as dependências (dev) de forma reprodutível
+RUN npm ci
 
 # Copia o código da aplicação
 COPY . .
@@ -23,12 +23,13 @@ EXPOSE 3244
 CMD ["npm", "run", "start:dev"]
 
 # --- Estágio de Build ---
-FROM node:18-alpine AS build
+FROM node:20-alpine AS build
 
 WORKDIR /usr/src/app
 
 COPY package*.json ./
-RUN npm install
+# Instala todas as dependências (inclui dev para build)
+RUN npm ci
 
 COPY . .
 
@@ -38,20 +39,25 @@ RUN npx prisma generate
 # Executa o build da aplicação
 RUN npm run build
 
+# Remove dependências de desenvolvimento, deixando apenas produção
+RUN npm prune --omit=dev
+
 # --- Estágio de Produção ---
-FROM node:18-alpine AS production
+FROM node:20-alpine AS production
 
 WORKDIR /usr/src/app
 
+# Define ambiente somente produção
+ENV NODE_ENV=production
+
+# Copia apenas artefatos necessários do build
 COPY package*.json ./
-RUN npm install --only=production
-
-COPY . .
+COPY --from=build /usr/src/app/node_modules ./node_modules
 COPY --from=build /usr/src/app/dist ./dist
-
-# Gera o cliente Prisma para produção
-RUN npx prisma generate
 
 EXPOSE 3244
 
-CMD ["node", "dist/main"] 
+# Executa como usuário não-root (presente na imagem oficial do Node)
+USER node
+
+CMD ["node", "dist/main"]

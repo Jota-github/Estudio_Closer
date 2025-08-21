@@ -12,6 +12,7 @@ import { NotificationModule } from './modules/notification/notification.module';
 import { EmailModule } from './modules/email/email.module';
 import { AutomationModule } from './modules/automation/automation.module';
 import { PrismaModule } from './repositories/PrismaModule';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { PrismaModule } from './repositories/PrismaModule';
     NotificationModule,
     EmailModule,
     AutomationModule,
+  HealthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
