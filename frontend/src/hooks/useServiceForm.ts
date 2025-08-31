@@ -174,6 +174,18 @@ export const useServiceForm = () => {
           };
 
           await ApiService.createPayment(paymentData);
+          // Show toast for each credit card payment registered
+          try {
+            const { toast } = await import("@/components/ui/use-toast");
+            toast({
+              title: "Pagamento no cartão registrado",
+              description: `Parcela ${
+                i + 1
+              }/${installmentsNum} no valor de R$ ${installmentValues[
+                i
+              ].toFixed(2)}.`,
+            });
+          } catch {}
         }
       } else {
         // Pagamento único

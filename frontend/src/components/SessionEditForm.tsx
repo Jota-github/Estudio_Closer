@@ -1,10 +1,17 @@
-import React from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Save } from 'lucide-react';
-import { SessionStatus, PhotoDeliveryStatus } from '@/types';
+import React from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Save } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { SessionStatus, PhotoDeliveryStatus } from "@/types";
 
 interface SessionEditFormProps {
   formData: {
@@ -16,6 +23,12 @@ interface SessionEditFormProps {
   onCancel: () => void;
   saving: boolean;
   hasChanges: boolean;
+  onRefund?: () => void;
+  canRefund?: boolean;
+  refunding?: boolean;
+  refundAmount?: string;
+  onRefundAmountChange?: (value: string) => void;
+  onPartialRefund?: () => void;
 }
 
 export const SessionEditForm: React.FC<SessionEditFormProps> = ({
@@ -25,6 +38,12 @@ export const SessionEditForm: React.FC<SessionEditFormProps> = ({
   onCancel,
   saving,
   hasChanges,
+  onRefund,
+  canRefund,
+  refunding,
+  refundAmount,
+  onRefundAmountChange,
+  onPartialRefund,
 }) => {
   return (
     <form onSubmit={onSubmit}>
@@ -36,14 +55,23 @@ export const SessionEditForm: React.FC<SessionEditFormProps> = ({
           {/* Status da Sessão */}
           <div className="space-y-2">
             <Label htmlFor="status">Status da Sessão</Label>
-            <Select value={formData.status} onValueChange={(value) => onInputChange('status', value)}>
+            <Select
+              value={formData.status}
+              onValueChange={(value) => onInputChange("status", value)}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Selecione o status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={SessionStatus.COMPLETED}>Completada</SelectItem>
-                <SelectItem value={SessionStatus.CANCELLED}>Cancelada</SelectItem>
-                <SelectItem value={SessionStatus.REFUNDED}>Reembolsada</SelectItem>
+                <SelectItem value={SessionStatus.COMPLETED}>
+                  Completada
+                </SelectItem>
+                <SelectItem value={SessionStatus.CANCELLED}>
+                  Cancelada
+                </SelectItem>
+                <SelectItem value={SessionStatus.REFUNDED}>
+                  Reembolsada
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -51,23 +79,65 @@ export const SessionEditForm: React.FC<SessionEditFormProps> = ({
           {/* Status das Fotos */}
           <div className="space-y-2">
             <Label htmlFor="photoDeliveryStatus">Status das Fotos</Label>
-            <Select 
-              value={formData.photoDeliveryStatus} 
-              onValueChange={(value) => onInputChange('photoDeliveryStatus', value)}
+            <Select
+              value={formData.photoDeliveryStatus}
+              onValueChange={(value) =>
+                onInputChange("photoDeliveryStatus", value)
+              }
             >
               <SelectTrigger>
                 <SelectValue placeholder="Selecione o status das fotos" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={PhotoDeliveryStatus.NOT_DELIVERED}>Não Entregues</SelectItem>
-                <SelectItem value={PhotoDeliveryStatus.PARTIAL_DELIVERED}>Entrega Parcial</SelectItem>
-                <SelectItem value={PhotoDeliveryStatus.DELIVERED}>Entregues</SelectItem>
+                <SelectItem value={PhotoDeliveryStatus.NOT_DELIVERED}>
+                  Não Entregues
+                </SelectItem>
+                <SelectItem value={PhotoDeliveryStatus.PARTIAL_DELIVERED}>
+                  Entrega Parcial
+                </SelectItem>
+                <SelectItem value={PhotoDeliveryStatus.DELIVERED}>
+                  Entregues
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           {/* Actions */}
-          <div className="flex gap-4 pt-4">
+          <div className="flex gap-4 pt-4 flex-col sm:flex-row">
+            {canRefund && (
+              <div className="flex flex-col sm:flex-row gap-3 w-full">
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="Valor da devolução (R$)"
+                  value={refundAmount || ""}
+                  onChange={(e) => onRefundAmountChange?.(e.target.value)}
+                  className="flex-1"
+                  disabled={saving || refunding}
+                />
+                <div className="flex gap-3 w-full sm:w-auto">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={onPartialRefund}
+                    className="flex-1 sm:flex-none border-amber-500 text-amber-600 hover:text-amber-700"
+                    disabled={saving || refunding}
+                  >
+                    {refunding ? "Processando..." : "Devolver parcial"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={onRefund}
+                    className="flex-1 sm:flex-none border-red-500 text-red-600 hover:text-red-700"
+                    disabled={saving || refunding}
+                  >
+                    {refunding ? "Processando..." : "Devolver total"}
+                  </Button>
+                </div>
+              </div>
+            )}
             <Button
               type="button"
               variant="outline"
@@ -106,4 +176,4 @@ export const SessionEditForm: React.FC<SessionEditFormProps> = ({
       </Card>
     </form>
   );
-}; 
+};

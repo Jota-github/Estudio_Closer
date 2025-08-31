@@ -17,7 +17,8 @@ export class DashboardController {
       cancelledSessions,
       refundedSessions,
       totalRevenue,
-      pendingAmount
+      pendingAmount,
+      paymentStats,
     ] = await Promise.all([
       this.prisma.client.count(),
       this.getNewClientsThisMonth(),
@@ -28,12 +29,17 @@ export class DashboardController {
       this.prisma.session.count({ where: { status: 'CANCELLED' } }),
       this.prisma.session.count({ where: { status: 'REFUNDED' } }),
       this.getTotalRevenue(),
-      this.getPendingAmount()
+      this.getPendingAmount(),
+      this.getPaymentStatsByMethod(),
     ]);
 
     const [deliveredPhotos, pendingPhotos] = await Promise.all([
-      this.prisma.session.count({ where: { photoDeliveryStatus: 'DELIVERED' } }),
-      this.prisma.session.count({ where: { photoDeliveryStatus: 'NOT_DELIVERED' } })
+      this.prisma.session.count({
+        where: { photoDeliveryStatus: 'DELIVERED' },
+      }),
+      this.prisma.session.count({
+        where: { photoDeliveryStatus: 'NOT_DELIVERED' },
+      }),
     ]);
 
     return {
@@ -48,7 +54,8 @@ export class DashboardController {
       totalRevenue,
       pendingAmount,
       deliveredPhotos,
-      pendingPhotos
+      pendingPhotos,
+      paymentStats,
     };
   }
 
@@ -60,36 +67,30 @@ export class DashboardController {
       include: {
         sessions: {
           take: 1,
-          orderBy: { createdAt: 'desc' }
+          orderBy: { createdAt: 'desc' },
         },
         payments: {
           take: 1,
-          orderBy: { createdAt: 'desc' }
-        }
-      }
+          orderBy: { createdAt: 'desc' },
+        },
+      },
     });
   }
 
   @Get('pending-payments')
   async getPendingPayments() {
     return this.prisma.payment.findMany({
-      where: { 
-        OR: [
+      where: {
+        AND: [
           { status: 'PENDING' },
-          {
-            AND: [
-              { dueDate: { not: null } },
-              { dueDate: { lt: new Date() } },
-              { status: { not: 'COMPLETED' } }
-            ]
-          }
-        ]
+          { method: { not: 'CREDIT_CARD' } }, // Excluir pagamentos de cartão dos pendentes
+        ],
       },
       include: {
         client: true,
-        session: true
+        session: true,
       },
-      orderBy: { dueDate: 'asc' }
+      orderBy: { dueDate: 'asc' },
     });
   }
 
@@ -97,14 +98,14 @@ export class DashboardController {
   async getUpcomingSessions() {
     return this.prisma.session.findMany({
       where: {
-        status: 'SCHEDULED'
+        status: 'SCHEDULED',
       },
       include: {
         client: true,
-        payments: true
+        payments: true,
       },
       orderBy: { createdAt: 'desc' },
-      take: 10
+      take: 10,
     });
   }
 
@@ -112,11 +113,11 @@ export class DashboardController {
     const startOfMonth = new Date();
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
-    
+
     return this.prisma.client.count({
       where: {
-        createdAt: { gte: startOfMonth }
-      }
+        createdAt: { gte: startOfMonth },
+      },
     });
   }
 
@@ -124,27 +125,62 @@ export class DashboardController {
     const startOfMonth = new Date();
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
-    
+
     return this.prisma.session.count({
       where: {
-        createdAt: { gte: startOfMonth }
-      }
+        createdAt: { gte: startOfMonth },
+      },
     });
   }
 
   private async getTotalRevenue(): Promise<number> {
     const result = await this.prisma.payment.aggregate({
       where: { status: 'COMPLETED' },
-      _sum: { amount: true }
+      _sum: { amount: true },
     });
     return result._sum.amount || 0;
   }
 
   private async getPendingAmount(): Promise<number> {
     const result = await this.prisma.payment.aggregate({
-      where: { status: 'PENDING' },
-      _sum: { amount: true }
+      where: {
+        AND: [
+          { status: 'PENDING' },
+          { method: { not: 'CREDIT_CARD' } }, // Excluir cartão dos pendentes
+        ],
+      },
+      _sum: { amount: true },
     });
     return result._sum.amount || 0;
   }
-} 
+
+  private async getPaymentStatsByMethod() {
+    const methods = ['PIX', 'CREDIT_CARD', 'CASH', 'BANK_TRANSFER'];
+    const stats = {};
+
+    for (const method of methods) {
+      const [count, total] = await Promise.all([
+        this.prisma.payment.count({
+          where: {
+            method,
+            status: 'COMPLETED',
+          },
+        }),
+        this.prisma.payment.aggregate({
+          where: {
+            method,
+            status: 'COMPLETED',
+          },
+          _sum: { amount: true },
+        }),
+      ]);
+
+      stats[method] = {
+        count,
+        total: total._sum.amount || 0,
+      };
+    }
+
+    return stats;
+  }
+}

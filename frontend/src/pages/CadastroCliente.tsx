@@ -18,6 +18,7 @@ const CadastroClientePage: React.FC = () => {
     isLoading,
     errors,
     handleInputChange,
+    handleAddressChange,
     handleImageUpload,
     handleSubmit,
     handleCancel,
@@ -28,28 +29,32 @@ const CadastroClientePage: React.FC = () => {
     <div className="flex min-h-screen flex-col bg-background">
       <Head>
         <title>Cadastrar Cliente - Closer</title>
-        <meta name="description" content="Cadastre novos clientes no sistema do Estudio Closer" />
+        <meta
+          name="description"
+          content="Cadastre novos clientes no sistema do Estudio Closer"
+        />
       </Head>
-      
+
       <ScrollHeader />
-      
+
       <main className="flex-1">
         <div className="container py-6">
           <div className="flex items-center mb-6">
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="mr-2" 
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mr-2"
               onClick={() => router.back()}
               disabled={isLoading}
             >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Voltar
-          </Button>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Voltar
+            </Button>
             <div>
-            <h1 className="text-3xl font-bold">Cadastrar Novo Cliente</h1>
+              <h1 className="text-3xl font-bold">Cadastrar Novo Cliente</h1>
               <p className="text-muted-foreground mt-1">
-                Adicione as informações do cliente para começar a registrar serviços
+                Adicione as informações do cliente para começar a registrar
+                serviços
               </p>
             </div>
           </div>
@@ -68,6 +73,7 @@ const CadastroClientePage: React.FC = () => {
               <ClientPersonalInfo
                 formData={formData}
                 onInputChange={handleInputChange}
+                onAddressChange={handleAddressChange}
                 onSubmit={handleSubmit}
                 onCancel={handleCancel}
                 isLoading={isLoading}
@@ -87,8 +93,9 @@ const CadastroClientePage: React.FC = () => {
                       Próximos Passos
                     </h4>
                     <p className="text-sm text-blue-600 dark:text-blue-400">
-                      Após cadastrar o cliente, você poderá adicionar serviços na aba "Adicionar Serviço". 
-                      Lá você poderá selecionar este cliente e registrar todos os serviços contratados.
+                      Após cadastrar o cliente, você poderá adicionar serviços
+                      na aba "Adicionar Serviço". Lá você poderá selecionar este
+                      cliente e registrar todos os serviços contratados.
                     </p>
                   </div>
                 </div>
@@ -97,10 +104,10 @@ const CadastroClientePage: React.FC = () => {
           </form>
         </div>
       </main>
-      
+
       <PageFooter />
     </div>
   );
 };
 
-export default CadastroClientePage; 
+export default CadastroClientePage;

@@ -27,6 +27,7 @@ export class PaymentController {
       status: string;
       method: string;
       dueDate?: string;
+      installments?: number;
       clientId: string;
       sessionId?: string;
     },
@@ -67,16 +68,74 @@ export class PaymentController {
         }
       }
 
+      const isCreditCard = createPaymentData.method === 'CREDIT_CARD';
+      const installments = Number(createPaymentData.installments || 1);
+
+      // Handle credit card installments: create one payment per month
+      if (isCreditCard && installments > 1) {
+        const createdPayments = [] as any[];
+        const baseDate = new Date(); // Always use current date as base
+
+        // Calculate installment amount (divide total by number of installments)
+        const installmentAmount =
+          parseFloat(createPaymentData.amount.toString()) / installments;
+
+        for (let i = 0; i < installments; i++) {
+          const dueDate = new Date(baseDate);
+          dueDate.setMonth(baseDate.getMonth() + i + 1); // Start from next month
+
+          const installmentData: any = {
+            amount: installmentAmount,
+            currency: createPaymentData.currency,
+            status: 'COMPLETED', // Credit card payments are always considered paid immediately
+            method: createPaymentData.method,
+            clientId: createPaymentData.clientId,
+            dueDate,
+          };
+
+          if (createPaymentData.sessionId) {
+            installmentData.sessionId = createPaymentData.sessionId;
+          }
+
+          const created = await this.prisma.payment.create({
+            data: installmentData,
+          });
+          createdPayments.push(created);
+
+          // Register a system notification for each credit card payment entry
+          await this.prisma.notification.create({
+            data: {
+              type: 'SYSTEM',
+              status: 'SENT',
+              subject: 'Pagamento no cartão processado',
+              content: `Parcela ${i + 1}/${installments} no valor de R$ ${installmentData.amount.toFixed(2)} processada com sucesso. Vencimento: ${dueDate.toLocaleDateString('pt-BR')}.`,
+              clientId: createPaymentData.clientId,
+              sessionId: createPaymentData.sessionId || null,
+              scheduledAt: new Date(),
+              sentAt: new Date(),
+            },
+          });
+        }
+
+        return { payments: createdPayments };
+      }
+
+      // Single payment flow
       const paymentData: any = {
         amount: parseFloat(createPaymentData.amount.toString()),
         currency: createPaymentData.currency,
-        status: createPaymentData.status,
+        status: isCreditCard ? 'COMPLETED' : createPaymentData.status, // Credit card is always completed
         method: createPaymentData.method,
         clientId: createPaymentData.clientId,
       };
 
       if (createPaymentData.dueDate) {
         paymentData.dueDate = new Date(createPaymentData.dueDate);
+      } else if (isCreditCard) {
+        // For credit card, set due date to next month
+        const nextMonth = new Date();
+        nextMonth.setMonth(nextMonth.getMonth() + 1);
+        paymentData.dueDate = nextMonth;
       }
 
       if (createPaymentData.sessionId) {
@@ -90,6 +149,22 @@ export class PaymentController {
           session: true,
         },
       });
+
+      // Notification for single credit card payment
+      if (isCreditCard) {
+        await this.prisma.notification.create({
+          data: {
+            type: 'SYSTEM',
+            status: 'SENT',
+            subject: 'Pagamento no cartão processado',
+            content: `Pagamento no cartão no valor de R$ ${paymentData.amount.toFixed(2)} processado com sucesso.`,
+            clientId: createPaymentData.clientId,
+            sessionId: createPaymentData.sessionId || null,
+            scheduledAt: new Date(),
+            sentAt: new Date(),
+          },
+        });
+      }
 
       if (newPayment.client) {
         return {
@@ -122,12 +197,15 @@ export class PaymentController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
     @Query('status') status?: string,
+    @Query('method') method?: string,
   ) {
     const pageNum = parseInt(page) || 1;
     const limitNum = parseInt(limit) || 10;
     const skip = (pageNum - 1) * limitNum;
 
-    const where = status ? { status } : {};
+    const where: any = {};
+    if (status) where.status = status;
+    if (method) where.method = method;
 
     const [payments, total] = await Promise.all([
       this.prisma.payment.findMany({
@@ -171,6 +249,44 @@ export class PaymentController {
       page: pageNum,
       totalPages: Math.ceil(total / limitNum),
     };
+  }
+
+  @Get(':id')
+  async findPaymentById(@Param('id') id: string) {
+    try {
+      const payment = await this.prisma.payment.findUnique({
+        where: { id },
+        include: {
+          client: true,
+          session: true,
+        },
+      });
+
+      if (!payment) {
+        throw new Error('Pagamento não encontrado');
+      }
+
+      return {
+        ...payment,
+        client: payment.client
+          ? {
+              ...payment.client,
+              name: {
+                firstName: payment.client.firstName,
+                lastName: payment.client.lastName,
+              },
+              address: {
+                street: payment.client.street,
+                city: payment.client.city,
+                state: payment.client.state,
+                zipCode: payment.client.zipCode,
+              },
+            }
+          : null,
+      };
+    } catch (error) {
+      throw new Error(`Erro ao buscar pagamento: ${error.message}`);
+    }
   }
 
   @Get(':id')
@@ -290,5 +406,37 @@ export class PaymentController {
       _sum: { amount: true },
     });
     return { totalAmount: result._sum.amount || 0 };
+  }
+
+  @Get('credit-card')
+  async getCreditCardPayments() {
+    try {
+      const payments = await this.prisma.payment.findMany({
+        where: { method: 'CREDIT_CARD' },
+        include: {
+          client: true,
+          session: true,
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      const transformedPayments = payments.map((payment) => {
+        if (payment.client) {
+          return {
+            ...payment,
+            client: {
+              ...payment.client,
+              name: payment.client.firstName + ' ' + payment.client.lastName,
+            },
+          };
+        }
+        return payment;
+      });
+
+      return transformedPayments;
+    } catch (error) {
+      console.error('Erro ao buscar pagamentos de cartão:', error);
+      throw error;
+    }
   }
 }

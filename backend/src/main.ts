@@ -36,7 +36,8 @@ async function bootstrap() {
 
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  const port = process.env.PORT || 3244;
-  await app.listen(port);
+  const port = Number(process.env.PORT) || 3244;
+  // Bind to 0.0.0.0 to be reachable from outside the container
+  await app.listen(port, '0.0.0.0');
 }
 bootstrap();

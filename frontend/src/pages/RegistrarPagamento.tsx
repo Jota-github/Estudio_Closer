@@ -122,6 +122,7 @@ const RegistrarPagamento: React.FC = () => {
                       method: formData.method,
                       status: formData.status,
                       dueDate: formData.dueDate,
+                      installments: formData.installments,
                     }}
                     onInputChange={handleInputChange}
                   />

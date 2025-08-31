@@ -1,8 +1,9 @@
-import { Module } from "@nestjs/common";
-import { ClientController } from "./client.controller";
-import { ClientService } from "./client.service";
-import { PrismaService } from "../../repositories/PrismaService";
-import { PostgresClientRepository } from "../../repositories/Postgres/PostgresClientRepository";
+import { Module } from '@nestjs/common';
+import { ClientController } from './client.controller';
+import { ClientService } from './client.service';
+import { PrismaService } from '../../repositories/PrismaService';
+import { PostgresClientRepository } from '../../repositories/Postgres/PostgresClientRepository';
+import { AddressService } from '../../shared/services/address.service';
 
 const CLIENT_REPOSITORY = 'CLIENT_REPOSITORY';
 
@@ -11,11 +12,12 @@ const CLIENT_REPOSITORY = 'CLIENT_REPOSITORY';
   providers: [
     PrismaService,
     ClientService,
+    AddressService,
     {
       provide: CLIENT_REPOSITORY,
       useClass: PostgresClientRepository,
     },
   ],
-  exports: [CLIENT_REPOSITORY, ClientService],
+  exports: [CLIENT_REPOSITORY, ClientService, AddressService],
 })
-export class ClientModule {} 
+export class ClientModule {}

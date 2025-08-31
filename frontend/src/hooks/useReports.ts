@@ -62,6 +62,10 @@ export const useReports = () => {
     averageSessionValue: 0,
   });
 
+  const [paymentsByMethod, setPaymentsByMethod] = useState<
+    Array<{ method: string; count: number; amount: number }>
+  >([]);
+
   // Mapeamento de cores para tipos de serviço (hex para gráficos)
   const getServiceTypeColor = useCallback(
     (serviceType: ServiceType): string => {
@@ -128,6 +132,7 @@ export const useReports = () => {
         monthlyDistributionResponse,
         topClientsResponse,
         systemMetricsResponse,
+        paymentsByMethodResponse,
       ] = await Promise.all([
         ApiService.getRevenueByMonth(
           yearParam ? parseInt(yearParam) : undefined
@@ -138,6 +143,18 @@ export const useReports = () => {
         ),
         ApiService.getTopClients(10),
         ApiService.getSystemMetrics(),
+        ApiService.getPaymentsByMethod(
+          startDateParam && endDateParam
+            ? {
+                startDate: startDateParam,
+                endDate: endDateParam,
+                status: "COMPLETED",
+              }
+            : {
+                year: yearParam ? parseInt(yearParam) : undefined,
+                status: "COMPLETED",
+              }
+        ),
       ]);
 
       setRevenueData(Array.isArray(revenueResponse) ? revenueResponse : []);
@@ -166,6 +183,10 @@ export const useReports = () => {
           averageSessionValue: 0,
         }
       );
+
+      setPaymentsByMethod(
+        Array.isArray(paymentsByMethodResponse) ? paymentsByMethodResponse : []
+      );
     } catch (error) {
       console.error("Erro ao carregar dados dos relatórios:", error);
       // Valores padrão em caso de erro
@@ -173,6 +194,7 @@ export const useReports = () => {
       setServiceTypeData([]);
       setMonthlyDistributionData([]);
       setTopClients([]);
+      setPaymentsByMethod([]);
     } finally {
       setLoading(false);
     }
@@ -248,5 +270,6 @@ export const useReports = () => {
     serviceTypePercentages,
     handleGerarRelatorio,
     refresh: fetchReportsData,
+    paymentsByMethod,
   };
 };

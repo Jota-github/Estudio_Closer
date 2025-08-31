@@ -35,6 +35,13 @@ export const useClientForm = () => {
     [errors.length]
   );
 
+  const handleAddressChange = useCallback((field: string, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  }, []);
+
   const handleImageUpload = useCallback(
     async (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
@@ -136,6 +143,7 @@ export const useClientForm = () => {
     isLoading,
     errors,
     handleInputChange,
+    handleAddressChange,
     handleImageUpload,
     handleSubmit,
     handleCancel,

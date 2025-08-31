@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Head from "next/head";
 import { Button } from "../components/ui/button";
+import { Badge } from "../components/ui/badge";
 import { ScrollHeader } from "../components/scroll-header";
 import { Input } from "../components/ui/input";
 import {
@@ -25,6 +26,12 @@ import {
   CardTitle,
 } from "../components/ui/card";
 import { Alert, AlertDescription } from "../components/ui/alert";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "../components/ui/dialog";
 import {
   Search,
   Camera,
@@ -51,13 +58,17 @@ import {
   PaymentMethod,
 } from "../types";
 import {
+  translatePaymentStatus,
+  translatePaymentMethod,
+  getPaymentStatusColor,
   getSessionStatusColor,
+} from "../utils/translations";
+import { formatCurrency, formatDate } from "../utils/utils";
+import {
   getSessionStatusLabel,
   getPhotoDeliveryStatusColor,
   getPhotoDeliveryStatusLabel,
   getServiceTypeLabel,
-  formatCurrency,
-  formatDate,
   formatDateTime,
   getPaymentMethodLabel,
 } from "../utils/helpers";
@@ -97,6 +108,9 @@ const ServicosPage: React.FC = () => {
   const [showAlert, setShowAlert] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertType, setAlertType] = useState<"success" | "error">("success");
+  const [creditCardPaymentsModalOpen, setCreditCardPaymentsModalOpen] =
+    useState(false);
+  const [creditCardPayments, setCreditCardPayments] = useState<any[]>([]);
 
   // Stats das sessões e pagamentos
   const [sessionStats, setSessionStats] = useState({
@@ -249,6 +263,22 @@ const ServicosPage: React.FC = () => {
     calculateSessionStats();
   }, [calculateSessionStats]);
 
+  const fetchCreditCardPayments = async () => {
+    try {
+      const response = await ApiService.getCreditCardPayments();
+      setCreditCardPayments(response);
+    } catch (error) {
+      console.error("Erro ao buscar pagamentos de cartão:", error);
+      showNotification("Erro ao carregar pagamentos de cartão", "error");
+    }
+  };
+
+  useEffect(() => {
+    if (creditCardPaymentsModalOpen) {
+      fetchCreditCardPayments();
+    }
+  }, [creditCardPaymentsModalOpen]);
+
   const showNotification = (message: string, type: "success" | "error") => {
     setAlertMessage(message);
     setAlertType(type);
@@ -338,18 +368,17 @@ const ServicosPage: React.FC = () => {
   }) => {
     if (!payment) return "Sem pagamento";
 
-    switch (payment.status) {
-      case PaymentStatus.COMPLETED:
-        return "Pago";
-      case PaymentStatus.PENDING:
-        const isOverdue =
-          payment.dueDate && new Date(payment.dueDate) < new Date();
-        return isOverdue ? "Em atraso" : "Pendente";
-      case PaymentStatus.CANCELLED:
-        return "Cancelado";
-      default:
-        return "Indefinido";
+    // Usar função de tradução em vez de switch manual
+    const statusText = translatePaymentStatus(payment.status);
+
+    // Verificar se está em atraso para pagamentos pendentes
+    if (payment.status === PaymentStatus.PENDING) {
+      const isOverdue =
+        payment.dueDate && new Date(payment.dueDate) < new Date();
+      return isOverdue ? "Em atraso" : statusText;
     }
+
+    return statusText;
   };
 
   const filteredSessions = Array.isArray(sessions)
@@ -470,6 +499,14 @@ const ServicosPage: React.FC = () => {
                     Nova Sessão
                   </Button>
                 </Link>
+                <Button
+                  variant="outline"
+                  onClick={() => setCreditCardPaymentsModalOpen(true)}
+                  className="ml-2"
+                >
+                  <CreditCard className="h-4 w-4 mr-2" />
+                  Pagamentos Cartão
+                </Button>
               </div>
             </div>
 
@@ -820,11 +857,21 @@ const ServicosPage: React.FC = () => {
                               <div className="flex items-center gap-2">
                                 {getPaymentStatusIcon(session.payment)}
                                 <div>
-                                  <div className="text-sm font-medium">
-                                    {getPaymentStatusText(session.payment)}
-                                  </div>
+                                  {session.payment ? (
+                                    <Badge
+                                      className={getPaymentStatusColor(
+                                        session.payment.status
+                                      )}
+                                    >
+                                      {getPaymentStatusText(session.payment)}
+                                    </Badge>
+                                  ) : (
+                                    <span className="text-sm text-muted-foreground">
+                                      Sem pagamento
+                                    </span>
+                                  )}
                                   {session.payment?.dueDate && (
-                                    <div className="text-xs text-muted-foreground">
+                                    <div className="text-xs text-muted-foreground mt-1">
                                       Venc:{" "}
                                       {formatDate(session.payment.dueDate)}
                                     </div>
@@ -841,7 +888,9 @@ const ServicosPage: React.FC = () => {
                               <div className="text-sm">
                                 {session.payment?.method ? (
                                   <span className="capitalize">
-                                    {session.payment.method}
+                                    {translatePaymentMethod(
+                                      session.payment.method
+                                    )}
                                   </span>
                                 ) : (
                                   "-"
@@ -865,12 +914,14 @@ const ServicosPage: React.FC = () => {
                                     Ver
                                   </Button>
                                 </Link>
-                                <Link href={`/servicos/${session.id}/editar`}>
-                                  <Button size="sm" variant="outline">
-                                    <Edit className="h-3 w-3 mr-1" />
-                                    Editar
-                                  </Button>
-                                </Link>
+                                {session.status !== "REFUNDED" && (
+                                  <Link href={`/servicos/${session.id}/editar`}>
+                                    <Button size="sm" variant="outline">
+                                      <Edit className="h-3 w-3 mr-1" />
+                                      Editar
+                                    </Button>
+                                  </Link>
+                                )}
                                 {(session.photoDeliveryStatus ===
                                   PhotoDeliveryStatus.NOT_DELIVERED ||
                                   session.photoDeliveryStatus ===
@@ -915,6 +966,66 @@ const ServicosPage: React.FC = () => {
           </div>
         </div>
       </SystemHeader>
+
+      {/* Modal de Pagamentos Cartão */}
+      <Dialog
+        open={creditCardPaymentsModalOpen}
+        onOpenChange={setCreditCardPaymentsModalOpen}
+      >
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CreditCard className="h-5 w-5" />
+              Pagamentos Cartão de Crédito
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="mt-4">
+            {creditCardPayments.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                Nenhum pagamento de cartão encontrado
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Cliente</TableHead>
+                    <TableHead>Valor</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Sessão</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {creditCardPayments.map((payment) => (
+                    <TableRow key={payment.id}>
+                      <TableCell>
+                        {payment.client?.name ||
+                          `${payment.client?.firstName} ${payment.client?.lastName}`}
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        {formatCurrency(payment.amount)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant="outline"
+                          className={getPaymentStatusColor(payment.status)}
+                        >
+                          {translatePaymentStatus(payment.status)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{formatDate(payment.createdAt)}</TableCell>
+                      <TableCell>
+                        {payment.session?.serviceType || "N/A"}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

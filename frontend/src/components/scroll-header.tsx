@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import React, { useState, useEffect } from "react"
-import { Button } from "./ui/button"
-import { ModeToggle } from "./mode-toggle"
-import Link from "next/link"
-import { useRouter } from "next/router"
-import { cn } from "../lib/utils"
-import { Menu, Home, Users, CreditCard, Package, FileText } from "lucide-react"
+import React, { useState, useEffect } from "react";
+import { Button } from "./ui/button";
+import { ModeToggle } from "./mode-toggle";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { cn } from "../lib/utils";
+import { Menu, Home, Users, CreditCard, Package, FileText } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -14,27 +14,27 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "./ui/sheet"
+} from "./ui/sheet";
 
 export function ScrollHeader() {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const router = useRouter()
+  const [isScrolled, setIsScrolled] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 0) {
-        setIsScrolled(true)
+        setIsScrolled(true);
       } else {
-        setIsScrolled(false)
+        setIsScrolled(false);
       }
-    }
+    };
 
-    window.addEventListener("scroll", handleScroll)
+    window.addEventListener("scroll", handleScroll);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll)
-    }
-  }, [])
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   const routes = [
     {
@@ -56,12 +56,18 @@ export function ScrollHeader() {
       active: router.pathname.startsWith("/servicos"),
     },
     {
+      href: "/pagamentos-cartao",
+      label: "Pagamentos Cartão",
+      icon: CreditCard,
+      active: router.pathname.startsWith("/pagamentos-cartao"),
+    },
+    {
       href: "/relatorios",
       label: "Relatórios",
       icon: FileText,
       active: router.pathname.startsWith("/relatorios"),
     },
-  ]
+  ];
 
   return (
     <div
@@ -82,7 +88,9 @@ export function ScrollHeader() {
             <SheetContent side="left" className="w-[300px] sm:w-[400px]">
               <SheetHeader>
                 <SheetTitle>Menu de Navegação</SheetTitle>
-                <SheetDescription>Acesse as funcionalidades do sistema</SheetDescription>
+                <SheetDescription>
+                  Acesse as funcionalidades do sistema
+                </SheetDescription>
               </SheetHeader>
               <nav className="flex flex-col gap-2 mt-6">
                 {routes.map((route) => (
@@ -91,7 +99,9 @@ export function ScrollHeader() {
                     href={route.href}
                     className={cn(
                       "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors",
-                      route.active ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+                      route.active
+                        ? "bg-accent text-accent-foreground"
+                        : "text-muted-foreground"
                     )}
                   >
                     <route.icon className="h-4 w-4" />
@@ -125,5 +135,5 @@ export function ScrollHeader() {
         </div>
       </div>
     </div>
-  )
+  );
 }

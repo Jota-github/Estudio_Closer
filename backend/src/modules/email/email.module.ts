@@ -29,7 +29,8 @@ import { PrismaModule } from '../../repositories/PrismaModule';
         },
         template: {
           dir: join(__dirname, 'templates'),
-          adapter: new HandlebarsAdapter(), // ou new PugAdapter() ou new EjsAdapter()
+          // Disable CSS inlining to avoid native optional deps in Alpine/musl images
+          adapter: new HandlebarsAdapter(undefined, { inlineCssEnabled: false }),
           options: {
             strict: true,
           },

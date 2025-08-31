@@ -27,7 +27,7 @@ import { HealthModule } from './health/health.module';
     NotificationModule,
     EmailModule,
     AutomationModule,
-  HealthModule,
+    HealthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

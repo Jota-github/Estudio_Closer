@@ -137,6 +137,11 @@ export class ApiService {
     return response.data;
   }
 
+  static async getAddressByZipCode(zipCode: string) {
+    const response = await api.get(`/clients/address/${zipCode}`);
+    return response.data;
+  }
+
   // Session endpoints
   static async getQuantityOfSessions(): Promise<{ quantity: number }> {
     const response = await api.get<{ quantity: number }>(
@@ -212,11 +217,17 @@ export class ApiService {
   }
 
   // Payment endpoints
-  static async getAllPayments(page = 1, limit = 10, status?: string) {
+  static async getAllPayments(
+    page = 1,
+    limit = 10,
+    status?: string,
+    method?: string
+  ) {
     const params = new URLSearchParams();
     params.append("page", page.toString());
     params.append("limit", limit.toString());
     if (status) params.append("status", status);
+    if (method) params.append("method", method);
 
     const response = await api.get(`/payments?${params.toString()}`);
     return response.data;
@@ -233,6 +244,7 @@ export class ApiService {
     status: string;
     method: string;
     dueDate?: string;
+    installments?: number;
     clientId: string;
     sessionId?: string;
   }) {
@@ -270,6 +282,11 @@ export class ApiService {
 
   static async updatePaymentStatus(id: string, status: string) {
     const response = await api.patch(`/payments/${id}/status`, { status });
+    return response.data;
+  }
+
+  static async getCreditCardPayments() {
+    const response = await api.get("/payments/credit-card");
     return response.data;
   }
 
@@ -372,6 +389,28 @@ export class ApiService {
   static async getResumoRelatorio() {
     const response = await api.get("/reports/resumo");
     return response.data;
+  }
+
+  static async getPaymentsByMethod(params?: {
+    year?: number;
+    startDate?: string;
+    endDate?: string;
+    status?: string;
+  }) {
+    const search = new URLSearchParams();
+    if (params?.year) search.append("year", String(params.year));
+    if (params?.startDate) search.append("startDate", params.startDate);
+    if (params?.endDate) search.append("endDate", params.endDate);
+    if (params?.status) search.append("status", params.status);
+    const qs = search.toString();
+    const response = await api.get(
+      `/reports/payments-by-method${qs ? `?${qs}` : ""}`
+    );
+    return response.data as Array<{
+      method: string;
+      count: number;
+      amount: number;
+    }>;
   }
 
   // System configuration
