@@ -19,23 +19,82 @@ export class AddressService {
         throw new Error('CEP deve ter 8 dígitos');
       }
 
-      // Consulta à API do ViaCEP
-      const response = await axios.get(
-        `https://viacep.com.br/ws/${cleanZipCode}/json/`,
-      );
+      // Primeira tentativa: ViaCEP
+      try {
+        const response = await axios.get(
+          `https://viacep.com.br/ws/${cleanZipCode}/json/`,
+          {
+            timeout: 5000, // 5 segundos
+            headers: {
+              'User-Agent': 'Closer-App/1.0'
+            }
+          }
+        );
 
-      if (response.data.erro) {
-        return null;
+        if (!response.data.erro) {
+          return {
+            street: response.data.logradouro || '',
+            city: response.data.localidade || '',
+            state: response.data.uf || '',
+            district: response.data.bairro || '',
+          };
+        }
+      } catch (viaCepError) {
+        console.warn('ViaCEP indisponível, tentando API alternativa...');
       }
 
-      return {
-        street: response.data.logradouro || '',
-        city: response.data.localidade || '',
-        state: response.data.uf || '',
-        district: response.data.bairro || '',
-      };
+      // Segunda tentativa: API WS de CEP (alternativa)
+      try {
+        const response = await axios.get(
+          `https://ws.apicep.com/cep/${cleanZipCode}.json`,
+          {
+            timeout: 5000,
+            headers: {
+              'User-Agent': 'Closer-App/1.0'
+            }
+          }
+        );
+
+        if (response.data.status === 200) {
+          return {
+            street: response.data.address || '',
+            city: response.data.city || '',
+            state: response.data.state || '',
+            district: response.data.district || '',
+          };
+        }
+      } catch (apiCepError) {
+        console.warn('API CEP alternativa também indisponível...');
+      }
+
+      // Terceira tentativa: CEP.la
+      try {
+        const response = await axios.get(
+          `https://cep.la/${cleanZipCode}`,
+          {
+            timeout: 5000,
+            headers: {
+              'User-Agent': 'Closer-App/1.0',
+              'Accept': 'application/json'
+            }
+          }
+        );
+
+        if (response.data && response.data.logradouro) {
+          return {
+            street: response.data.logradouro || '',
+            city: response.data.cidade || '',
+            state: response.data.uf || '',
+            district: response.data.bairro || '',
+          };
+        }
+      } catch (ceplaError) {
+        console.warn('CEP.la também indisponível...');
+      }
+
+      return null;
     } catch (error) {
-      console.error('Erro ao buscar CEP:', error);
+      console.error('Erro geral ao buscar CEP:', error.message);
       return null;
     }
   }

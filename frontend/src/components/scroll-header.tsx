@@ -56,12 +56,6 @@ export function ScrollHeader() {
       active: router.pathname.startsWith("/servicos"),
     },
     {
-      href: "/pagamentos-cartao",
-      label: "Pagamentos Cartão",
-      icon: CreditCard,
-      active: router.pathname.startsWith("/pagamentos-cartao"),
-    },
-    {
       href: "/relatorios",
       label: "Relatórios",
       icon: FileText,

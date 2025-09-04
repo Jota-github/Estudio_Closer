@@ -251,6 +251,38 @@ export class PaymentController {
     };
   }
 
+  @Get('credit-card')
+  async getCreditCardPayments() {
+    try {
+      const payments = await this.prisma.payment.findMany({
+        where: { method: 'CREDIT_CARD' },
+        include: {
+          client: true,
+          session: true,
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      const transformedPayments = payments.map((payment) => {
+        if (payment.client) {
+          return {
+            ...payment,
+            client: {
+              ...payment.client,
+              name: payment.client.firstName + ' ' + payment.client.lastName,
+            },
+          };
+        }
+        return payment;
+      });
+
+      return transformedPayments;
+    } catch (error) {
+      console.error('Erro ao buscar pagamentos de cartão:', error);
+      throw error;
+    }
+  }
+
   @Get(':id')
   async findPaymentById(@Param('id') id: string) {
     try {
@@ -287,38 +319,6 @@ export class PaymentController {
     } catch (error) {
       throw new Error(`Erro ao buscar pagamento: ${error.message}`);
     }
-  }
-
-  @Get(':id')
-  async findOnePayment(@Param('id') id: string) {
-    const payment = await this.prisma.payment.findUnique({
-      where: { id },
-      include: {
-        client: true,
-        session: true,
-      },
-    });
-
-    if (payment && payment.client) {
-      return {
-        ...payment,
-        client: {
-          ...payment.client,
-          name: {
-            firstName: payment.client.firstName,
-            lastName: payment.client.lastName,
-          },
-          address: {
-            street: payment.client.street,
-            city: payment.client.city,
-            state: payment.client.state,
-            zipCode: payment.client.zipCode,
-          },
-        },
-      };
-    }
-
-    return payment;
   }
 
   @Patch(':id/status')
@@ -406,37 +406,5 @@ export class PaymentController {
       _sum: { amount: true },
     });
     return { totalAmount: result._sum.amount || 0 };
-  }
-
-  @Get('credit-card')
-  async getCreditCardPayments() {
-    try {
-      const payments = await this.prisma.payment.findMany({
-        where: { method: 'CREDIT_CARD' },
-        include: {
-          client: true,
-          session: true,
-        },
-        orderBy: { createdAt: 'desc' },
-      });
-
-      const transformedPayments = payments.map((payment) => {
-        if (payment.client) {
-          return {
-            ...payment,
-            client: {
-              ...payment.client,
-              name: payment.client.firstName + ' ' + payment.client.lastName,
-            },
-          };
-        }
-        return payment;
-      });
-
-      return transformedPayments;
-    } catch (error) {
-      console.error('Erro ao buscar pagamentos de cartão:', error);
-      throw error;
-    }
   }
 }

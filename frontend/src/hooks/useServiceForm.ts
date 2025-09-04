@@ -20,7 +20,6 @@ interface FormData {
   paymentMethod: PaymentMethod;
   installments: number;
   paymentStatus: PaymentStatus;
-  interestRate: number;
   serviceDate: string;
   isServiceToday: boolean;
 }
@@ -37,7 +36,6 @@ const INITIAL_STATE: FormData = {
   paymentMethod: PaymentMethod.PIX,
   installments: 1,
   paymentStatus: PaymentStatus.PENDING,
-  interestRate: 2.5,
   serviceDate: new Date().toISOString().split("T")[0],
   isServiceToday: true,
 };
@@ -154,8 +152,7 @@ export const useServiceForm = () => {
         // Múltiplos pagamentos para parcelamento
         const installmentValues = calculateInstallmentValues(
           totalValue,
-          installmentsNum,
-          formData.interestRate
+          installmentsNum
         );
         const serviceDate = new Date(formData.serviceDate + "T00:00:00");
 

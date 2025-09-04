@@ -138,8 +138,24 @@ export class ApiService {
   }
 
   static async getAddressByZipCode(zipCode: string) {
-    const response = await api.get(`/clients/address/${zipCode}`);
-    return response.data;
+    try {
+      const response = await api.get(`/clients/address/${zipCode}`, {
+        // Timeout específico para CEP - 8 segundos
+        timeout: 8000,
+      });
+      return response.data;
+    } catch (error: any) {
+      // Melhor tratamento de erro para CEP
+      if (error.code === "ECONNABORTED" || error.message?.includes("timeout")) {
+        throw new Error("TIMEOUT: Request timeout. The server might be down or slow to respond");
+      } else if (error.response?.status === 404) {
+        throw new Error("NOT_FOUND: CEP não encontrado");
+      } else if (error.code === "ERR_NETWORK") {
+        throw new Error("NETWORK_ERROR: Erro de rede. Verifique sua conexão");
+      } else {
+        throw error;
+      }
+    }
   }
 
   // Session endpoints

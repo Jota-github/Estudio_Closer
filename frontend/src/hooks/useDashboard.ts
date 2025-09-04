@@ -1,17 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
-import { ApiService } from '@/services/api';
-
-interface DashboardStats {
-  totalClients: number;
-  newClientsThisMonth: number;
-  pendingAmount: number;
-  pendingSessions: number;
-  sessionsThisMonth: number;
-  totalSessions: number;
-  deliveredPhotos: number;
-  pendingPhotos: number;
-  totalRevenue: number;
-}
+import { useState, useEffect, useCallback } from "react";
+import { ApiService } from "@/services/api";
+import { DashboardStats } from "@/types";
 
 export const useDashboard = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -25,8 +14,8 @@ export const useDashboard = () => {
       const dashboardStats = await ApiService.getDashboardStats();
       setStats(dashboardStats);
     } catch (err: any) {
-      console.error('Erro ao carregar estatísticas:', err);
-      setError(err.response?.data?.message || 'Erro ao carregar estatísticas');
+      console.error("Erro ao carregar estatísticas:", err);
+      setError(err.response?.data?.message || "Erro ao carregar estatísticas");
     } finally {
       setLoading(false);
     }
@@ -46,22 +35,37 @@ export const useDashboard = () => {
 
   // Utility functions for formatting
   const formatCurrency = useCallback((value: number) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL'
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
     }).format(value);
   }, []);
 
-  const formatPlural = useCallback((count: number, singular: string, plural: string) => {
-    return count !== 1 ? plural : singular;
-  }, []);
+  const formatPlural = useCallback(
+    (count: number, singular: string, plural: string) => {
+      return count !== 1 ? plural : singular;
+    },
+    []
+  );
 
   // Computed values for stats descriptions
   const statsDescriptions = {
-    newClients: `${stats?.newClientsThisMonth || 0} novo${formatPlural(stats?.newClientsThisMonth || 0, '', 's')} este mês`,
-    pendingSessions: `${stats?.pendingSessions || 0} serviço${formatPlural(stats?.pendingSessions || 0, '', 's')} pendente${formatPlural(stats?.pendingSessions || 0, '', 's')}`,
+    newClients: `${stats?.newClientsThisMonth || 0} novo${formatPlural(
+      stats?.newClientsThisMonth || 0,
+      "",
+      "s"
+    )} este mês`,
+    pendingSessions: `${stats?.pendingSessions || 0} serviço${formatPlural(
+      stats?.pendingSessions || 0,
+      "",
+      "s"
+    )} pendente${formatPlural(stats?.pendingSessions || 0, "", "s")}`,
     totalSessions: `Total de ${stats?.totalSessions || 0} sessões`,
-    pendingPhotos: `${stats?.pendingPhotos || 0} pendente${formatPlural(stats?.pendingPhotos || 0, '', 's')} de entrega`,
+    pendingPhotos: `${stats?.pendingPhotos || 0} pendente${formatPlural(
+      stats?.pendingPhotos || 0,
+      "",
+      "s"
+    )} de entrega`,
   };
 
   return {
@@ -73,4 +77,4 @@ export const useDashboard = () => {
     refresh,
     clearError,
   };
-}; 
+};

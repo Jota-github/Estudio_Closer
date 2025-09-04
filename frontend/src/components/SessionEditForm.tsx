@@ -28,7 +28,6 @@ interface SessionEditFormProps {
   refunding?: boolean;
   refundAmount?: string;
   onRefundAmountChange?: (value: string) => void;
-  onPartialRefund?: () => void;
 }
 
 export const SessionEditForm: React.FC<SessionEditFormProps> = ({
@@ -43,7 +42,6 @@ export const SessionEditForm: React.FC<SessionEditFormProps> = ({
   refunding,
   refundAmount,
   onRefundAmountChange,
-  onPartialRefund,
 }) => {
   return (
     <form onSubmit={onSubmit}>
@@ -105,37 +103,16 @@ export const SessionEditForm: React.FC<SessionEditFormProps> = ({
           {/* Actions */}
           <div className="flex gap-4 pt-4 flex-col sm:flex-row">
             {canRefund && (
-              <div className="flex flex-col sm:flex-row gap-3 w-full">
-                <Input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="Valor da devolução (R$)"
-                  value={refundAmount || ""}
-                  onChange={(e) => onRefundAmountChange?.(e.target.value)}
-                  className="flex-1"
+              <div className="flex gap-3 w-full sm:w-auto">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onRefund}
+                  className="flex-1 sm:flex-none border-red-500 text-red-600 hover:text-red-700"
                   disabled={saving || refunding}
-                />
-                <div className="flex gap-3 w-full sm:w-auto">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={onPartialRefund}
-                    className="flex-1 sm:flex-none border-amber-500 text-amber-600 hover:text-amber-700"
-                    disabled={saving || refunding}
-                  >
-                    {refunding ? "Processando..." : "Devolver parcial"}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={onRefund}
-                    className="flex-1 sm:flex-none border-red-500 text-red-600 hover:text-red-700"
-                    disabled={saving || refunding}
-                  >
-                    {refunding ? "Processando..." : "Devolver total"}
-                  </Button>
-                </div>
+                >
+                  {refunding ? "Processando..." : "Reembolsar total"}
+                </Button>
               </div>
             )}
             <Button

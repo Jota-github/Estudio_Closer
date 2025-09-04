@@ -1,18 +1,16 @@
-import React from 'react';
-import { TrendingUp, DollarSign, Camera, Users, CheckCircle, Calendar, Plus, Package } from 'lucide-react';
-import { StatsCard } from '@/components/StatsCard';
-
-interface DashboardStats {
-  totalClients: number;
-  newClientsThisMonth: number;
-  pendingAmount: number;
-  pendingSessions: number;
-  sessionsThisMonth: number;
-  totalSessions: number;
-  deliveredPhotos: number;
-  pendingPhotos: number;
-  totalRevenue: number;
-}
+import React from "react";
+import {
+  TrendingUp,
+  DollarSign,
+  Camera,
+  Users,
+  CheckCircle,
+  Calendar,
+  Plus,
+  Package,
+} from "lucide-react";
+import { StatsCard } from "@/components/StatsCard";
+import { DashboardStats } from "@/types";
 
 interface DashboardStatsProps {
   stats: DashboardStats | null;
@@ -43,11 +41,15 @@ export const DashboardStatsComponent: React.FC<DashboardStatsProps> = ({
           value={stats?.totalClients || 0}
           description={statsDescriptions.newClients}
           icon={Users}
-          emptyAction={onAddClient ? {
-            label: "Adicionar primeiro cliente",
-            onClick: onAddClient,
-            icon: Plus
-          } : undefined}
+          emptyAction={
+            onAddClient
+              ? {
+                  label: "Adicionar primeiro cliente",
+                  onClick: onAddClient,
+                  icon: Plus,
+                }
+              : undefined
+          }
           emptyMessage="Comece cadastrando seu primeiro cliente"
         />
         <StatsCard
@@ -63,11 +65,15 @@ export const DashboardStatsComponent: React.FC<DashboardStatsProps> = ({
           description={statsDescriptions.totalSessions}
           icon={Camera}
           iconColor="text-blue-600"
-          emptyAction={onAddService ? {
-            label: "Registe primeira sessão",
-            onClick: onAddService,
-            icon: Package
-          } : undefined}
+          emptyAction={
+            onAddService
+              ? {
+                  label: "Registe primeira sessão",
+                  onClick: onAddService,
+                  icon: Package,
+                }
+              : undefined
+          }
           emptyMessage="Registe sua primeira sessão fotográfica"
         />
         <StatsCard
@@ -109,7 +115,18 @@ export const DashboardStatsComponent: React.FC<DashboardStatsProps> = ({
           valueColor="text-red-600"
           emptyMessage="Nenhum pagamento pendente"
         />
+        {stats?.refundedAmount && stats.refundedAmount > 0 && (
+          <StatsCard
+            title="Total Reembolsado"
+            value={formatCurrency(stats.refundedAmount)}
+            description="Valor total devolvido aos clientes"
+            icon={DollarSign}
+            iconColor="text-orange-600"
+            valueColor="text-orange-600"
+            emptyMessage="Nenhum reembolso processado"
+          />
+        )}
       </div>
     </>
   );
-}; 
+};

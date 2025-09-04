@@ -13,9 +13,9 @@ export class DashboardService {
   constructor(
     @Inject(CLIENT_REPOSITORY)
     private readonly clientRepository: IClientRepository,
-    @Inject(SESSION_REPOSITORY) 
+    @Inject(SESSION_REPOSITORY)
     private readonly sessionRepository: ISessionRepository,
-    private readonly prisma: PrismaService
+    private readonly prisma: PrismaService,
   ) {}
 
   async getStats() {
@@ -30,8 +30,9 @@ export class DashboardService {
       refundedSessions,
       totalRevenue,
       pendingPayments,
+      refundedPayments,
       deliveredPhotos,
-      pendingPhotos
+      pendingPhotos,
     ] = await Promise.all([
       this.clientRepository.getQuantityOfClients(),
       this.clientRepository.getQuantityOfNewClientsThisMonth(),
@@ -43,18 +44,22 @@ export class DashboardService {
       this.sessionRepository.getQuantityOfRefundedSessions(),
       this.prisma.payment.aggregate({
         where: { status: EPaymentStatus.COMPLETED },
-        _sum: { amount: true }
+        _sum: { amount: true },
       }),
       this.prisma.payment.aggregate({
         where: { status: EPaymentStatus.PENDING },
-        _sum: { amount: true }
+        _sum: { amount: true },
+      }),
+      this.prisma.payment.aggregate({
+        where: { status: EPaymentStatus.REFUNDED },
+        _sum: { amount: true },
       }),
       this.prisma.session.count({
-        where: { photoDeliveryStatus: 'DELIVERED' }
+        where: { photoDeliveryStatus: 'DELIVERED' },
       }),
       this.prisma.session.count({
-        where: { photoDeliveryStatus: 'NOT_DELIVERED' }
-      })
+        where: { photoDeliveryStatus: 'NOT_DELIVERED' },
+      }),
     ]);
 
     return {
@@ -68,8 +73,9 @@ export class DashboardService {
       refundedSessions,
       totalRevenue: totalRevenue._sum.amount || 0,
       pendingAmount: pendingPayments._sum.amount || 0,
+      refundedAmount: refundedPayments._sum.amount || 0,
       deliveredPhotos,
-      pendingPhotos
+      pendingPhotos,
     };
   }
 
@@ -80,35 +86,35 @@ export class DashboardService {
       include: {
         sessions: {
           take: 1,
-          orderBy: { createdAt: 'desc' }
+          orderBy: { createdAt: 'desc' },
         },
         payments: {
           take: 1,
-          orderBy: { createdAt: 'desc' }
-        }
-      }
+          orderBy: { createdAt: 'desc' },
+        },
+      },
     });
   }
 
   async getPendingPayments() {
     return this.prisma.payment.findMany({
-      where: { 
+      where: {
         OR: [
           { status: EPaymentStatus.PENDING },
           {
             AND: [
               { dueDate: { not: null } },
               { dueDate: { lt: new Date() } },
-              { status: { not: EPaymentStatus.COMPLETED } }
-            ]
-          }
-        ]
+              { status: { not: EPaymentStatus.COMPLETED } },
+            ],
+          },
+        ],
       },
       include: {
         client: true,
-        session: true
+        session: true,
       },
-      orderBy: { dueDate: 'asc' }
+      orderBy: { dueDate: 'asc' },
     });
   }
 
@@ -116,14 +122,14 @@ export class DashboardService {
     return this.prisma.session.findMany({
       where: {
         status: ESessionStatus.SCHEDULED,
-        createdAt: { gte: new Date() }
+        createdAt: { gte: new Date() },
       },
       include: {
         client: true,
-        payments: true
+        payments: true,
       },
       orderBy: { createdAt: 'desc' },
-      take: 10
+      take: 10,
     });
   }
-} 
+}

@@ -34,7 +34,7 @@ const EditSessionPage: React.FC = () => {
     hasChanges,
     clearMessages,
     handleRefund,
-    handlePartialRefund,
+
     canRefund,
   } = useEditSession();
 
@@ -112,46 +112,28 @@ const EditSessionPage: React.FC = () => {
       {canRefund && (
         <Card className="max-w-2xl mb-6">
           <CardHeader>
-            <CardTitle>Devolução</CardTitle>
+            <CardTitle>Reembolso Total</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="text-sm text-muted-foreground">
-              Disponível para estorno:{" "}
+              Valor total pago:{" "}
               <span className="font-medium text-foreground">
                 {formatCurrency(refundableRemaining)}
               </span>
             </div>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Input
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="Valor da devolução (R$)"
-                value={refundAmount}
-                onChange={(e) => setRefundAmount(e.target.value)}
-                disabled={refunding}
-              />
-              <div className="flex gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handlePartialRefund}
-                  disabled={refunding}
-                  className="border-amber-500 text-amber-600 hover:text-amber-700"
-                >
-                  {refunding ? "Processando..." : "Devolver parcial"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleRefund}
-                  disabled={refunding}
-                  className="border-red-500 text-red-600 hover:text-red-700"
-                >
-                  {refunding ? "Processando..." : "Devolver total"}
-                </Button>
-              </div>
+            <div className="text-sm text-amber-600 mb-3">
+              ⚠️ O reembolso total marcará a sessão como REEMBOLSADO e zerará o
+              saldo.
             </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleRefund}
+              disabled={refunding}
+              className="border-red-500 text-red-600 hover:text-red-700"
+            >
+              {refunding ? "Processando..." : "Reembolsar Total"}
+            </Button>
           </CardContent>
         </Card>
       )}
@@ -168,7 +150,6 @@ const EditSessionPage: React.FC = () => {
         refunding={refunding}
         refundAmount={refundAmount}
         onRefundAmountChange={setRefundAmount}
-        onPartialRefund={handlePartialRefund}
       />
 
       {/* Session Info Card */}

@@ -103,43 +103,7 @@ export const useEditSession = () => {
     [formData, session, id, router]
   );
 
-  const handleRefund = useCallback(async () => {
-    if (!session) return;
-    if (!session.id) return;
-
-    if (
-      !window.confirm(
-        "Confirmar devolução? O valor recebido será estornado e a sessão marcada como REFUNDED."
-      )
-    ) {
-      return;
-    }
-
-    try {
-      setRefunding(true);
-      setError(null);
-      setSuccess(null);
-
-      // 1) Marcar pagamento como REFUNDED (se existir)
-      if ((session as any).payments && (session as any).payments[0]) {
-        const payment = (session as any).payments[0];
-        await ApiService.updatePaymentStatus(payment.id, "REFUNDED");
-      }
-
-      // 2) Marcar sessão como REFUNDED
-      await ApiService.updateSessionStatus(id as string, "REFUNDED");
-
-      // 3) Feedback
-      setSuccess("Devolução processada com sucesso.");
-      await fetchSessionDetails();
-    } catch (err: any) {
-      console.error("Erro ao processar devolução:", err);
-      setError(err?.message || "Erro ao processar devolução.");
-    } finally {
-      setRefunding(false);
-    }
-  }, [id, session, fetchSessionDetails]);
-
+  // Calcular valores pagos e reembolsados
   const totalPaid =
     (session as any)?.payments
       ?.filter((p: any) => p.status === "COMPLETED")
@@ -150,21 +114,13 @@ export const useEditSession = () => {
       ?.reduce((sum: number, p: any) => sum + (p.amount || 0), 0) || 0;
   const refundableRemaining = Math.max(0, totalPaid - totalRefunded);
 
-  const handlePartialRefund = useCallback(async () => {
-    if (!session?.id) return;
-    const amountNumber = parseFloat(refundAmount.replace(",", "."));
-    if (!amountNumber || amountNumber <= 0) {
-      setError("Informe um valor de devolução válido.");
-      return;
-    }
-    if (amountNumber > refundableRemaining) {
-      setError("Valor de devolução maior que o disponível.");
-      return;
-    }
+  const handleRefund = useCallback(async () => {
+    if (!session) return;
+    if (!session.id) return;
 
     if (
       !window.confirm(
-        `Confirmar devolução parcial de R$ ${amountNumber.toFixed(2)}?`
+        "Confirmar reembolso total? O valor recebido será estornado e a sessão marcada como REEMBOLSADO."
       )
     ) {
       return;
@@ -175,37 +131,42 @@ export const useEditSession = () => {
       setError(null);
       setSuccess(null);
 
-      // Descobrir método e moeda padrão a partir do último pagamento concluído
-      const lastCompleted = (session as any)?.payments?.find(
-        (p: any) => p.status === "COMPLETED"
-      );
-      const method = lastCompleted?.method || "PIX";
-      const currency = "BRL";
+      // 1) Criar um pagamento de reembolso com o valor total pago
+      const totalPaidAmount = totalPaid;
 
-      await ApiService.createPayment({
-        amount: amountNumber,
-        currency,
-        status: "REFUNDED",
-        method,
-        clientId: (session as any)?.clientId,
-        sessionId: session.id,
-      });
+      if (totalPaidAmount > 0) {
+        // Descobrir método e moeda do último pagamento concluído
+        const lastCompleted = (session as any)?.payments?.find(
+          (p: any) => p.status === "COMPLETED"
+        );
+        const method = lastCompleted?.method || "PIX";
+        const currency = "BRL";
 
-      // Se zerou o disponível, marca a sessão como REFUNDED
-      if (amountNumber >= refundableRemaining) {
-        await ApiService.updateSessionStatus(session.id, "REFUNDED");
+        await ApiService.createPayment({
+          amount: totalPaidAmount,
+          currency,
+          status: "REFUNDED",
+          method,
+          clientId: (session as any)?.clientId,
+          sessionId: session.id,
+        });
       }
 
-      setSuccess("Devolução registrada com sucesso.");
-      setRefundAmount("");
+      // 2) Marcar sessão como REFUNDED
+      await ApiService.updateSessionStatus(id as string, "REFUNDED");
+
+      // 3) Feedback
+      setSuccess(
+        "Reembolso total processado com sucesso. Sessão marcada como REEMBOLSADO."
+      );
       await fetchSessionDetails();
     } catch (err: any) {
-      console.error("Erro ao processar devolução parcial:", err);
-      setError(err?.message || "Erro ao processar devolução parcial.");
+      console.error("Erro ao processar reembolso:", err);
+      setError(err?.message || "Erro ao processar reembolso.");
     } finally {
       setRefunding(false);
     }
-  }, [refundAmount, refundableRemaining, session, fetchSessionDetails]);
+  }, [id, session, totalPaid, fetchSessionDetails]);
 
   const canRefund =
     !!session && session.status !== "REFUNDED" && refundableRemaining > 0;
@@ -252,7 +213,6 @@ export const useEditSession = () => {
     hasChanges,
     clearMessages,
     handleRefund,
-    handlePartialRefund,
     canRefund,
   };
 };

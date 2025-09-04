@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -45,12 +45,20 @@ export const ClientPersonalInfo: React.FC<ClientPersonalInfoProps> = ({
     fetchAddress,
   } = useAddress();
 
+  // Use ref to track the last fetched ZIP code to prevent duplicate calls
+  const lastFetchedZip = useRef<string>("");
+
   // Auto-fetch address when ZIP code is valid and complete
   useEffect(() => {
     if (formData.cep && isValidZipCode(formData.cep)) {
-      fetchAddress(formData.cep);
+      const cleanZip = formData.cep.replace(/\D/g, "");
+      // Only fetch if this ZIP is different from the last one we fetched
+      if (cleanZip !== lastFetchedZip.current && !addressLoading) {
+        lastFetchedZip.current = cleanZip;
+        fetchAddress(formData.cep);
+      }
     }
-  }, [formData.cep, isValidZipCode, fetchAddress]);
+  }, [formData.cep]);
 
   // Update form fields when address is fetched
   useEffect(() => {
@@ -62,29 +70,21 @@ export const ClientPersonalInfo: React.FC<ClientPersonalInfoProps> = ({
   }, [addressData, onAddressChange]);
 
   const handleZipCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log("CEP Input Event:", e.target.value); // Debug log
+    const rawValue = e.target.value;
+    const formatted = formatZipCode(rawValue);
 
-    // Test with direct onInputChange first
-    onInputChange(e);
+    // Create event with formatted value
+    const formattedEvent = {
+      ...e,
+      target: {
+        ...e.target,
+        name: "cep",
+        value: formatted,
+      },
+    } as React.ChangeEvent<HTMLInputElement>;
 
-    // Format the value after the state update
-    const formatted = formatZipCode(e.target.value);
-    console.log("CEP Formatted:", formatted); // Debug log
-
-    if (formatted !== e.target.value) {
-      // Only create synthetic event if formatting changed the value
-      const syntheticEvent = {
-        ...e,
-        target: {
-          ...e.target,
-          name: "cep",
-          value: formatted,
-        },
-      } as React.ChangeEvent<HTMLInputElement>;
-
-      // Update with formatted value
-      setTimeout(() => onInputChange(syntheticEvent), 0);
-    }
+    // Call the parent onChange with formatted value
+    onInputChange(formattedEvent);
   };
   return (
     <Card className="lg:col-span-2">
@@ -131,7 +131,7 @@ export const ClientPersonalInfo: React.FC<ClientPersonalInfoProps> = ({
               <Input
                 id="cep"
                 name="cep"
-                placeholder="00000-000 (preenche automaticamente o endereço)"
+                placeholder="00000-000"
                 value={formData.cep || ""}
                 onChange={handleZipCodeChange}
                 disabled={isLoading || addressLoading}
@@ -147,7 +147,22 @@ export const ClientPersonalInfo: React.FC<ClientPersonalInfoProps> = ({
               )}
             </div>
             {addressError && (
-              <p className="text-sm text-red-500 mt-1">{addressError}</p>
+              <div className="flex items-center gap-2 mt-1">
+                <p className="text-sm text-red-500">{addressError}</p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    if (formData.cep && isValidZipCode(formData.cep)) {
+                      fetchAddress(formData.cep);
+                    }
+                  }}
+                  className="text-xs h-6 px-2"
+                >
+                  Tentar novamente
+                </Button>
+              </div>
             )}
             {addressData && (
               <p className="text-sm text-green-600 mt-1">
@@ -162,7 +177,7 @@ export const ClientPersonalInfo: React.FC<ClientPersonalInfoProps> = ({
             <Input
               id="endereco"
               name="endereco"
-              placeholder="Rua, número, complemento (preenchido automaticamente pelo CEP)"
+              placeholder="Rua, número, complemento"
               value={formData.endereco}
               onChange={onInputChange}
               disabled={isLoading}
@@ -175,7 +190,7 @@ export const ClientPersonalInfo: React.FC<ClientPersonalInfoProps> = ({
             <Input
               id="cidade"
               name="cidade"
-              placeholder="Cidade (preenchida automaticamente)"
+              placeholder="Cidade"
               value={formData.cidade}
               onChange={onInputChange}
               disabled={isLoading}
@@ -188,7 +203,7 @@ export const ClientPersonalInfo: React.FC<ClientPersonalInfoProps> = ({
             <Input
               id="estado"
               name="estado"
-              placeholder="PE (preenchido automaticamente)"
+              placeholder="PE"
               value={formData.estado}
               onChange={onInputChange}
               disabled={isLoading}

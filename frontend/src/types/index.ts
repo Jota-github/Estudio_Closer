@@ -1,8 +1,8 @@
 // Payment types and enums
-export * from './payment';
+export * from "./payment";
 
 // Session types and enums
-export * from './session';
+export * from "./session";
 
 // Common types
 export interface Client {
@@ -32,10 +32,11 @@ export interface DashboardStats {
   refundedSessions: number;
   totalRevenue: number;
   pendingAmount: number;
+  refundedAmount: number;
   deliveredPhotos: number;
   pendingPhotos: number;
 }
 
 export interface ApiResponse<T> {
   data: T;
-} 
+}

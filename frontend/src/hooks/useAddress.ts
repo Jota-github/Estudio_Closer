@@ -6,6 +6,7 @@ interface AddressData {
   city: string;
   state: string;
   district?: string;
+  zipCode?: string; // Add zipCode to track which CEP was fetched
 }
 
 interface UseAddressReturn {
@@ -48,13 +49,34 @@ export const useAddress = (): UseAddressReturn => {
       const response = await ApiService.getAddressByZipCode(zipCode);
 
       if (response.success) {
-        setAddressData(response.data);
+        // Include the zipCode in the response data
+        setAddressData({
+          ...response.data,
+          zipCode: zipCode.replace(/\D/g, ""),
+        });
       } else {
         setError(response.message || "CEP não encontrado");
         setAddressData(null);
       }
-    } catch (err) {
-      setError("Erro ao buscar CEP");
+    } catch (err: any) {
+      console.error("Erro na busca de CEP:", err);
+
+      // Better error handling using error codes and messages
+      if (err.message?.includes("TIMEOUT") || err.code === "ECONNABORTED") {
+        setError("Timeout na busca do CEP. Tente novamente.");
+      } else if (
+        err.message?.includes("NOT_FOUND") ||
+        err.response?.status === 404
+      ) {
+        setError("CEP não encontrado.");
+      } else if (
+        err.message?.includes("NETWORK_ERROR") ||
+        err.code === "ERR_NETWORK"
+      ) {
+        setError("Erro de rede. Verifique sua conexão.");
+      } else {
+        setError("CEP não encontrado ou serviço indisponível");
+      }
       setAddressData(null);
     } finally {
       setLoading(false);
