@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ClientModule } from './modules/client/client.module';
@@ -13,10 +14,12 @@ import { EmailModule } from './modules/email/email.module';
 import { AutomationModule } from './modules/automation/automation.module';
 import { PrismaModule } from './repositories/PrismaModule';
 import { HealthModule } from './health/health.module';
+import { PaymentSchedulerService } from './shared/services/payment-scheduler.service';
 
 @Module({
   imports: [
     ConfigModule.forRoot(),
+    ScheduleModule.forRoot(),
     PrismaModule,
     ClientModule,
     PaymentModule,
@@ -30,6 +33,6 @@ import { HealthModule } from './health/health.module';
     HealthModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, PaymentSchedulerService],
 })
 export class AppModule {}

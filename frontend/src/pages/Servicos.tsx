@@ -157,6 +157,44 @@ const ServicosPage: React.FC = () => {
       const mappedSessions = (
         Array.isArray(sessionsData) ? sessionsData : []
       ).map((session: any) => {
+        // Para sessões com múltiplas parcelas de cartão, vamos mostrar um resumo
+        let paymentToShow = null;
+        let paymentSummary = null;
+
+        if (session.payments && session.payments.length > 0) {
+          // Verificar se tem parcelas de cartão
+          const creditCardPayments = session.payments.filter(
+            (p: any) => p.method === "CREDIT_CARD"
+          );
+
+          if (creditCardPayments.length > 1) {
+            // Para cartão de crédito com parcelas, criar um resumo
+            const totalPaid = creditCardPayments.filter(
+              (p: any) => p.status === "COMPLETED"
+            ).length;
+            const totalInstallments = creditCardPayments[0].totalInstallments;
+            const totalAmount = creditCardPayments.reduce(
+              (sum: number, p: any) => sum + p.amount,
+              0
+            );
+
+            paymentToShow = {
+              ...creditCardPayments[0], // Usar a primeira parcela como base
+              amount: totalAmount, // Mostrar valor total
+              status: totalPaid === totalInstallments ? "COMPLETED" : "PENDING",
+            };
+
+            paymentSummary = {
+              paid: totalPaid,
+              total: totalInstallments,
+              isInstallment: true,
+            };
+          } else {
+            // Pagamento normal (não parcelado)
+            paymentToShow = session.payments[0];
+          }
+        }
+
         return {
           ...session,
           client: session.client
@@ -170,10 +208,8 @@ const ServicosPage: React.FC = () => {
                 phone: session.client.phone,
               }
             : undefined,
-          payment:
-            session.payments && session.payments.length > 0
-              ? session.payments[0]
-              : undefined,
+          payment: paymentToShow,
+          paymentSummary,
         };
       });
 
@@ -887,11 +923,19 @@ const ServicosPage: React.FC = () => {
                             <TableCell>
                               <div className="text-sm">
                                 {session.payment?.method ? (
-                                  <span className="capitalize">
-                                    {translatePaymentMethod(
-                                      session.payment.method
+                                  <div className="flex flex-col">
+                                    <span className="capitalize">
+                                      {translatePaymentMethod(
+                                        session.payment.method
+                                      )}
+                                    </span>
+                                    {session.paymentSummary?.isInstallment && (
+                                      <span className="text-xs text-blue-600 font-medium">
+                                        {session.paymentSummary.paid}/
+                                        {session.paymentSummary.total}
+                                      </span>
                                     )}
-                                  </span>
+                                  </div>
                                 ) : (
                                   "-"
                                 )}
@@ -972,56 +1016,262 @@ const ServicosPage: React.FC = () => {
         open={creditCardPaymentsModalOpen}
         onOpenChange={setCreditCardPaymentsModalOpen}
       >
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-6xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <CreditCard className="h-5 w-5" />
               Pagamentos Cartão de Crédito
+              <Badge variant="outline" className="ml-2">
+                {creditCardPayments.length} parcelas
+              </Badge>
             </DialogTitle>
+            <p className="text-sm text-muted-foreground">
+              Gerenciamento de parcelas e processamento automático mensal
+            </p>
           </DialogHeader>
 
           <div className="mt-4">
             {creditCardPayments.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                Nenhum pagamento de cartão encontrado
+              <div className="text-center py-12">
+                <CreditCard className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  Nenhum pagamento de cartão encontrado
+                </h3>
+                <p className="text-gray-500">
+                  Pagamentos parcelados aparecerão aqui quando criados
+                </p>
               </div>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Cliente</TableHead>
-                    <TableHead>Valor</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Data</TableHead>
-                    <TableHead>Sessão</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {creditCardPayments.map((payment) => (
-                    <TableRow key={payment.id}>
-                      <TableCell>
-                        {payment.client?.name ||
-                          `${payment.client?.firstName} ${payment.client?.lastName}`}
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        {formatCurrency(payment.amount)}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant="outline"
-                          className={getPaymentStatusColor(payment.status)}
-                        >
-                          {translatePaymentStatus(payment.status)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{formatDate(payment.createdAt)}</TableCell>
-                      <TableCell>
-                        {payment.session?.serviceType || "N/A"}
-                      </TableCell>
+              <div className="space-y-4">
+                {/* Botão para processar pagamentos pendentes */}
+                <div className="flex justify-between items-center">
+                  <div className="text-sm text-muted-foreground">
+                    Parcelas organizadas por data de vencimento
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      try {
+                        const response = await fetch(
+                          "http://localhost:3244/payments/credit-card/process-pending",
+                          {
+                            method: "PATCH",
+                            headers: {
+                              "Content-Type": "application/json",
+                            },
+                          }
+                        );
+
+                        if (response.ok) {
+                          const result = await response.json();
+                          showNotification(
+                            `${result.processedPayments} pagamentos processados com sucesso!`,
+                            "success"
+                          );
+                          fetchCreditCardPayments(); // Recarregar dados
+                        } else {
+                          throw new Error("Erro na resposta da API");
+                        }
+                      } catch (error) {
+                        console.error("Erro ao processar pagamentos:", error);
+                        showNotification(
+                          "Erro ao processar pagamentos",
+                          "error"
+                        );
+                      }
+                    }}
+                  >
+                    <Clock className="h-4 w-4 mr-2" />
+                    Processar Pendentes
+                  </Button>
+                </div>
+
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Cliente</TableHead>
+                      <TableHead>Parcela</TableHead>
+                      <TableHead>Valor</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Vencimento</TableHead>
+                      <TableHead>Sessão</TableHead>
+                      <TableHead>Tipo</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {creditCardPayments.map((payment) => (
+                      <TableRow key={payment.id}>
+                        <TableCell>
+                          <div>
+                            <div className="font-medium">
+                              {payment.client?.name ||
+                                `${payment.client?.firstName} ${payment.client?.lastName}`}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {payment.client?.email}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <Badge
+                              variant={
+                                payment.installmentInfo?.isFirst
+                                  ? "default"
+                                  : "outline"
+                              }
+                              className="text-xs"
+                            >
+                              {payment.installmentInfo?.current}/
+                              {payment.installmentInfo?.total}
+                            </Badge>
+                            {payment.installmentInfo?.isFirst && (
+                              <span className="text-xs text-blue-600 font-medium">
+                                1ª Parcela
+                              </span>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          {formatCurrency(payment.amount)}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={
+                              payment.status === "COMPLETED"
+                                ? "default"
+                                : "secondary"
+                            }
+                            className={
+                              payment.status === "COMPLETED"
+                                ? "bg-green-100 text-green-800 border-green-200"
+                                : payment.status === "PENDING"
+                                ? "bg-yellow-100 text-yellow-800 border-yellow-200"
+                                : "bg-gray-100 text-gray-800 border-gray-200"
+                            }
+                          >
+                            {payment.status === "COMPLETED"
+                              ? "Pago"
+                              : payment.status === "PENDING"
+                              ? "Pendente"
+                              : translatePaymentStatus(payment.status)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm">
+                            {payment.dueDate
+                              ? formatDate(payment.dueDate)
+                              : "-"}
+                            {payment.status === "PENDING" &&
+                              payment.dueDate &&
+                              new Date(payment.dueDate) < new Date() && (
+                                <div className="text-xs text-red-600 font-medium">
+                                  Em atraso
+                                </div>
+                              )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm">
+                            {payment.session?.serviceType
+                              ? getServiceTypeLabel(payment.session.serviceType)
+                              : "N/A"}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            <CreditCard className="h-3 w-3 text-blue-600" />
+                            <span className="text-xs text-muted-foreground">
+                              Cartão
+                            </span>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+
+                {/* Resumo estatístico */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6 pt-4 border-t">
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground">
+                            Total Parcelas
+                          </p>
+                          <p className="text-2xl font-bold">
+                            {creditCardPayments.length}
+                          </p>
+                        </div>
+                        <CreditCard className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground">
+                            Pagas
+                          </p>
+                          <p className="text-2xl font-bold text-green-600">
+                            {
+                              creditCardPayments.filter(
+                                (p) => p.status === "COMPLETED"
+                              ).length
+                            }
+                          </p>
+                        </div>
+                        <CheckCircle className="h-4 w-4 text-green-600" />
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground">
+                            Pendentes
+                          </p>
+                          <p className="text-2xl font-bold text-yellow-600">
+                            {
+                              creditCardPayments.filter(
+                                (p) => p.status === "PENDING"
+                              ).length
+                            }
+                          </p>
+                        </div>
+                        <Clock className="h-4 w-4 text-yellow-600" />
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground">
+                            Valor Total
+                          </p>
+                          <p className="text-2xl font-bold text-blue-600">
+                            {formatCurrency(
+                              creditCardPayments.reduce(
+                                (sum, p) => sum + p.amount,
+                                0
+                              )
+                            )}
+                          </p>
+                        </div>
+                        <DollarSign className="h-4 w-4 text-blue-600" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
             )}
           </div>
         </DialogContent>

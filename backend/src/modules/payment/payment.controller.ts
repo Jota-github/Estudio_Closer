@@ -71,26 +71,47 @@ export class PaymentController {
       const isCreditCard = createPaymentData.method === 'CREDIT_CARD';
       const installments = Number(createPaymentData.installments || 1);
 
-      // Handle credit card installments: create one payment per month
+      // Handle credit card installments: create parent payment and installments
       if (isCreditCard && installments > 1) {
         const createdPayments = [] as any[];
-        const baseDate = new Date(); // Always use current date as base
+        const baseDate = new Date();
 
         // Calculate installment amount (divide total by number of installments)
         const installmentAmount =
           parseFloat(createPaymentData.amount.toString()) / installments;
 
+        // Create parent payment record for tracking
+        const parentPayment = await this.prisma.payment.create({
+          data: {
+            amount: parseFloat(createPaymentData.amount.toString()),
+            currency: createPaymentData.currency,
+            status: 'COMPLETED', // Parent payment for reference
+            method: createPaymentData.method,
+            clientId: createPaymentData.clientId,
+            sessionId: createPaymentData.sessionId || null,
+            totalInstallments: installments,
+          },
+        });
+
+        // Create installment payments
         for (let i = 0; i < installments; i++) {
           const dueDate = new Date(baseDate);
           dueDate.setMonth(baseDate.getMonth() + i + 1); // Start from next month
 
+          const isFirstInstallment = i === 0;
+          const status = isFirstInstallment ? 'COMPLETED' : 'PENDING'; // First installment is already paid
+
           const installmentData: any = {
             amount: installmentAmount,
             currency: createPaymentData.currency,
-            status: 'COMPLETED', // Credit card payments are always considered paid immediately
+            status,
             method: createPaymentData.method,
             clientId: createPaymentData.clientId,
             dueDate,
+            installmentNumber: i + 1,
+            totalInstallments: installments,
+            parentPaymentId: parentPayment.id,
+            isFirstInstallment,
           };
 
           if (createPaymentData.sessionId) {
@@ -102,13 +123,19 @@ export class PaymentController {
           });
           createdPayments.push(created);
 
-          // Register a system notification for each credit card payment entry
+          // Register notification for each installment
+          const notificationContent = isFirstInstallment
+            ? `Primeira parcela (${i + 1}/${installments}) no valor de R$ ${installmentAmount.toFixed(2)} processada com sucesso.`
+            : `Parcela ${i + 1}/${installments} no valor de R$ ${installmentAmount.toFixed(2)} agendada para ${dueDate.toLocaleDateString('pt-BR')}.`;
+
           await this.prisma.notification.create({
             data: {
               type: 'SYSTEM',
               status: 'SENT',
-              subject: 'Pagamento no cartão processado',
-              content: `Parcela ${i + 1}/${installments} no valor de R$ ${installmentData.amount.toFixed(2)} processada com sucesso. Vencimento: ${dueDate.toLocaleDateString('pt-BR')}.`,
+              subject: isFirstInstallment
+                ? 'Primeira parcela processada'
+                : 'Parcela agendada',
+              content: notificationContent,
               clientId: createPaymentData.clientId,
               sessionId: createPaymentData.sessionId || null,
               scheduledAt: new Date(),
@@ -117,7 +144,7 @@ export class PaymentController {
           });
         }
 
-        return { payments: createdPayments };
+        return { parentPayment, installments: createdPayments };
       }
 
       // Single payment flow
@@ -255,30 +282,111 @@ export class PaymentController {
   async getCreditCardPayments() {
     try {
       const payments = await this.prisma.payment.findMany({
-        where: { method: 'CREDIT_CARD' },
+        where: {
+          method: 'CREDIT_CARD',
+        },
         include: {
           client: true,
           session: true,
+          parentPayment: true,
         },
-        orderBy: { createdAt: 'desc' },
+        orderBy: [
+          { parentPaymentId: 'asc' },
+          { installmentNumber: 'asc' },
+          { createdAt: 'desc' },
+        ],
       });
 
       const transformedPayments = payments.map((payment) => {
-        if (payment.client) {
-          return {
-            ...payment,
-            client: {
-              ...payment.client,
-              name: payment.client.firstName + ' ' + payment.client.lastName,
-            },
-          };
-        }
-        return payment;
+        const clientName = payment.client
+          ? `${payment.client.firstName} ${payment.client.lastName}`
+          : 'Cliente não encontrado';
+
+        return {
+          ...payment,
+          client: {
+            ...payment.client,
+            name: clientName,
+          },
+          installmentInfo: {
+            current: payment.installmentNumber,
+            total: payment.totalInstallments,
+            isFirst: payment.installmentNumber === 1,
+          },
+        };
       });
 
       return transformedPayments;
     } catch (error) {
       console.error('Erro ao buscar pagamentos de cartão:', error);
+      throw error;
+    }
+  }
+
+  @Patch('credit-card/process-pending')
+  async processPendingCreditCardPayments() {
+    try {
+      const today = new Date();
+      
+      // Find pending credit card payments where dueDate has passed
+      const pendingPayments = await this.prisma.payment.findMany({
+        where: {
+          method: 'CREDIT_CARD',
+          status: 'PENDING',
+          dueDate: {
+            lte: today, // Pagamentos com vencimento até hoje
+          },
+        },
+        include: {
+          client: true,
+          session: true,
+          parentPayment: true,
+        },
+      });
+
+      console.log(`Encontrados ${pendingPayments.length} pagamentos pendentes com vencimento até ${today.toLocaleDateString('pt-BR')}`);
+
+      const processedPayments = [];
+
+      for (const payment of pendingPayments) {
+        // Update payment status to COMPLETED
+        const updated = await this.prisma.payment.update({
+          where: { id: payment.id },
+          data: {
+            status: 'COMPLETED',
+            updatedAt: new Date(),
+          },
+        });
+
+        // Create notification
+        await this.prisma.notification.create({
+          data: {
+            type: 'SYSTEM',
+            status: 'SENT',
+            subject: 'Parcela processada automaticamente',
+            content: `Parcela ${payment.installmentNumber}/${payment.totalInstallments} no valor de R$ ${payment.amount.toFixed(2)} foi processada automaticamente.`,
+            clientId: payment.clientId,
+            sessionId: payment.sessionId,
+            scheduledAt: new Date(),
+            sentAt: new Date(),
+          },
+        });
+
+        processedPayments.push(updated);
+      }
+
+      return {
+        message: `${processedPayments.length} pagamentos processados com sucesso`,
+        processedPayments: processedPayments.length,
+        details: processedPayments.map((p) => ({
+          id: p.id,
+          clientId: p.clientId,
+          amount: p.amount,
+          installment: `${p.installmentNumber}/${p.totalInstallments}`,
+        })),
+      };
+    } catch (error) {
+      console.error('Erro ao processar pagamentos pendentes:', error);
       throw error;
     }
   }

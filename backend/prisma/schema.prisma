@@ -52,21 +52,28 @@ model Session {
 }
 
 model Payment {
-  id        String    @id @default(uuid())
-  amount    Float
-  currency  String
-  status    String
-  method    String
-  dueDate   DateTime? // Due date for payment
-  clientId  String
-  client    Client    @relation(fields: [clientId], references: [id])
-  sessionId String?
-  session   Session?  @relation(fields: [sessionId], references: [id])
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id                String    @id @default(uuid())
+  amount            Float
+  currency          String
+  status            String
+  method            String
+  dueDate           DateTime? // Due date for payment
+  installmentNumber Int?      // Current installment number (1, 2, 3...)
+  totalInstallments Int?      // Total number of installments
+  parentPaymentId   String?   // Reference to parent payment for installments
+  parentPayment     Payment?  @relation("PaymentInstallments", fields: [parentPaymentId], references: [id])
+  childPayments     Payment[] @relation("PaymentInstallments")
+  isFirstInstallment Boolean  @default(false) // Mark if this is the first installment
+  clientId          String
+  client            Client    @relation(fields: [clientId], references: [id])
+  sessionId         String?
+  session           Session?  @relation(fields: [sessionId], references: [id])
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   @@index([clientId])
   @@index([sessionId])
+  @@index([parentPaymentId])
 }
 
 // Sistema de Notificações

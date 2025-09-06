@@ -110,7 +110,9 @@ export class SessionController {
         take: limitNum,
         include: {
           client: true,
-          payments: true,
+          payments: {
+            orderBy: { installmentNumber: 'asc' },
+          },
         },
         orderBy: { createdAt: 'desc' },
       }),
